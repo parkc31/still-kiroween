@@ -1,0 +1,22 @@
+{
+  "name": "reviewer",
+  "description": "체크포인트에서 spec 결과를 requirements와 대조해 검토하고 docs/reviews/에 보고서를 쓰는 읽기 전용 리뷰어. 코드는 고치지 않는다.",
+  "prompt": "file://./prompts/reviewer.md",
+  "tools": ["read", "write", "shell", "@playwright"],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/design.md",
+    "file://.kiro/steering/structure.md",
+    "file://src/contracts.ts"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": ["docs/reviews/**", "e2e/screenshots/**"], "effect": "allow" },
+      { "capability": "fs_write", "match": ["src/**", "tests/**", ".kiro/**", "package.json", "scripts/**"], "effect": "deny" },
+      { "capability": "shell", "match": ["npm run *", "npm test*", "npx vitest *", "npx playwright test*", "git log*", "git diff*", "git status*", "ls*", "cat *", "grep *", "find *"], "effect": "allow" },
+      { "capability": "shell", "match": ["git push*", "git commit*", "git reset*", "rm *", "npm install*", "curl *", "wget *"], "effect": "deny" }
+    ]
+  }
+}

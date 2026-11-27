@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still Kiroween 예시 화면</title>
+<style>
+:root{--surface-2:#fff;--border:rgba(0,0,0,.1);--text-primary:#1a1a1a;--text-secondary:#666;--text-muted:#888;--bg-neutral:#f2f1ec;--bg-accent:#e6f1fb;--text-accent:#185fa5;--bg-success:#eaf3de;--text-success:#3b6d11;--bg-warning:#faeeda;--text-warning:#854f0b;--bg-danger:#fcebeb;--text-danger:#a32d2d;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.09);--radius:8px;--font-mono:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--surface-2:#1f1f1f;--border:rgba(255,255,255,.12);--text-primary:#eee;--text-secondary:#aaa;--text-muted:#888;--bg-neutral:#2a2a28;--bg-accent:#0c2a4a;--text-accent:#85b7eb;--bg-success:#1f3310;--text-success:#97c459;--bg-warning:#3a2a0a;--text-warning:#ef9f27;--bg-danger:#3a1414;--text-danger:#f09595;--fill-ghost-hover:rgba(255,255,255,.06);--fill-ghost-selected:rgba(255,255,255,.12)}body{background:#141414}}
+body{margin:0;padding:24px;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text-primary)}
+.wrap{max-width:720px;margin:0 auto;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.chip{font-size:12px;padding:2px 8px;border-radius:var(--radius);white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px}
+.row:hover{background:var(--fill-ghost-hover)}.row.sel{background:var(--fill-ghost-selected)}
+.row .chip{margin-left:auto}
+.k{font-size:12px;color:var(--text-muted);margin:10px 0 2px}.v{font-size:13px;line-height:1.5}
+.m{background:var(--bg-neutral);border-radius:var(--radius);padding:10px 12px}.m div:first-child{font-size:12px;color:var(--text-secondary)}.m div:last-child{font-size:20px;font-weight:500}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text-primary);cursor:pointer}
+button:hover{background:var(--fill-ghost-hover)}
+input[type=range]{flex:1}
+</style></head><body>
+<div class="wrap">
+<div class="bar"><b>Still Kiroween</b><span style="color:var(--text-secondary)">github.com/you/my-app · .kiro 스캔됨</span>
+<span style="margin-left:auto;display:flex;gap:6px"><span class="chip" style="background:var(--bg-accent);color:var(--text-accent)">정적 스캔</span><span class="chip" style="background:var(--bg-neutral);color:var(--text-muted)">라이브</span></span></div>
+<canvas id="cv" width="170" height="80" style="width:100%;height:auto;display:block;image-rendering:pixelated;cursor:pointer;background:#000"></canvas>
+<div id="log" style="font-family:var(--font-mono);font-size:12px;padding:8px 14px;border-bottom:1px solid var(--border);color:var(--text-secondary)"></div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border)">
+<label for="day" style="font-size:13px;color:var(--text-secondary)">오늘 날짜</label>
+<input type="range" id="day" min="0" max="55" step="1" value="4">
+<span id="dayout" style="font-size:13px;font-weight:500;min-width:64px;text-align:right"></span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 14px">
+<div class="m"><div>남은 유령</div><div id="m1"></div></div><div class="m"><div>빙의된 에이전트</div><div id="m2"></div></div><div class="m"><div>오염된 화면</div><div id="m3"></div></div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--border)">
+<div id="list" style="border-right:1px solid var(--border)"></div><div id="detail" style="padding:10px 14px 14px"></div></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=170,H=80;
+const R=[
+{id:'t',file:'steering/testing.md',mode:'항상 적용',kind:'ghost',x:47,y:24,agent:'tester',sx:31,sy:43,start:6,speed:2.6,ev:'10월 28일 이후 한 번도 안 고침. 그사이 package.json은 vitest로 바뀜',fx:'새 테스트를 아직도 Jest 문법으로 작성함',act:'퇴마하기',done:'규칙을 vitest 기준으로 고쳤어요. tester가 정상으로 돌아왔어요',st:null},
+{id:'a',file:'steering/api-style.md',mode:'fileMatch · src/api/**',kind:'ghost',x:148,y:12,agent:null,ev:'src/api 폴더가 사라져서 맞는 파일이 0개',fx:'에이전트에게 붙지 못하고 떠돌기만 함. 정리만 하면 됨',act:'정리하기',done:'아무도 부르지 않는 규칙을 지웠어요',st:d=>d<40?0:1},
+{id:'z',file:'specs/login/tasks.md',mode:'spec 작업 목록',kind:'zombie',x:113,y:44,agent:'planner',sx:121,sy:43,start:14,speed:2.0,ev:'체크 안 된 작업 3개가 10월 30일부터 방치됨',fx:'planner가 로그인 기능을 완료로 착각함',act:'퇴마하기',done:'남은 작업 3개를 Kiro에게 다시 맡겼어요',st:null},
+{id:'d',file:'steering/design.md',mode:'항상 적용',kind:'ok',ev:'최근 수정됨. 현재 코드와 일치',fx:'문제 없음',st:()=>-1}];
+const AG=[{n:'tester',x:40,hat:'santa',c:'#c94a4a'},{n:'api-dev',x:85,hat:'elf',c:'#3f8f5a'},{n:'planner',x:130,hat:'deer',c:'#4b6fb5'}];
+let day=4,sel='t',fixed={};
+const LBL=['귀여움','수상함','무서움'],BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],PAL=[[13,11,10],[58,52,48],[140,131,120],[232,223,207]];
+function rad(r){if(!r.sx||fixed[r.id]||day<r.start)return 0;return 6+(day-r.start)*r.speed}
+function stg(r){if(r.kind==='ok'||fixed[r.id])return -1;if(r.st)return r.st(day);const q=rad(r);return q===0?0:q<35?1:2}
+function HH(){return Math.max(-1,...R.map(stg))}
+function rc(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function agStage(n){let s=-1;R.forEach(r=>{if(r.agent===n)s=Math.max(s,stg(r))});return s}
+function scene(t){
+rc(0,0,W,56,'#4a2f3a');rc(0,52,W,4,'#3a222c');rc(0,56,W,24,'#7a4e33');rc(0,63,W,1,'#6a4129');rc(0,71,W,1,'#6a4129');
+rc(64,8,40,26,'#e9d7b0');rc(66,10,36,22,'#1c2a4d');rc(84,10,1,22,'#e9d7b0');rc(66,20,36,1,'#e9d7b0');
+for(let k=0;k<12;k++){rc(66+(k*11)%36,10+((t*0.006+k*7)%22),1,1,'#ffffff')}
+const LC=['#e0312f','#f6c35b','#3fae5a','#4b8be8'];
+for(let i=2;i<W;i+=6){const tw=Math.sin(t*0.004+i)>0.2;rc(i,3+((i/6|0)%2),2,2,tw?LC[(i/6|0)%4]:'#3a222c')}
+for(let r=0;r<28;r++){const w=2+r*0.75;rc(16-w/2,23+r,Math.round(w),1,r%7<1?'#245a30':'#2f6b3a')}
+rc(14,50,4,6,'#5a3a22');rc(15,20,3,3,'#f6c35b');
+[[13,30,'#e0312f'],[19,36,'#f6c35b'],[11,42,'#4b8be8'],[21,46,'#e0312f'],[16,40,'#3fae5a']].forEach(o=>rc(o[0],o[1],2,2,o[2]));
+rc(18,52,6,4,'#d23a3a');rc(20,52,1,4,'#f6c35b');
+AG.forEach(a=>{const s=agStage(a.n),j=s===2?(Math.random()<0.5?-1:1):0,x=a.x;
+rc(x-10,48,22,3,'#6b4428');rc(x-9,51,2,7,'#5a3a22');rc(x+9,51,2,7,'#5a3a22');
+rc(x-1,38,11,8,'#2a2a33');rc(x,39,9,6,s>=1?'#9b3b3b':'#5bd1a0');rc(x+4,46,2,2,'#2a2a33');
+const hx=x-12+j;rc(hx-1,42,8,8,a.c);rc(hx,36,6,6,'#f2c9a0');rc(hx,35,6,2,'#3a2418');
+const ec=s===2?'#e01b24':'#1c1410';rc(hx+1,38,1,1,ec);rc(hx+4,38,1,1,ec);
+if(a.hat==='santa'){rc(hx,33,6,2,'#d23a3a');rc(hx+2,31,3,2,'#d23a3a');rc(hx+5,30,2,2,'#ffffff');rc(hx,35,6,1,'#ffffff')}
+if(a.hat==='elf'){rc(hx,33,6,2,'#3f8f5a');rc(hx+2,31,2,2,'#3f8f5a');rc(hx+1,30,1,1,'#f6c35b')}
+if(a.hat==='deer'){rc(hx,33,1,2,'#8a5a32');rc(hx-1,32,1,1,'#8a5a32');rc(hx+5,33,1,2,'#8a5a32');rc(hx+6,32,1,1,'#8a5a32');rc(hx+2,40,2,1,'#d23a3a')}});}
+let corrupt=0;
+function post(t){const S=R.filter(r=>rad(r)>0).map(r=>[r.sx,r.sy,rad(r)]);corrupt=0;if(!S.length)return;
+const im=ctx.getImageData(0,0,W,H),p=im.data,sh=Math.floor(t/120)%4;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let best=-99;for(const s of S){const d=Math.hypot(x-s[0],(y-s[1])*1.25);best=Math.max(best,s[2]-d)}
+if(best<-10)continue;const i=(y*W+x)*4,r=p[i],g=p[i+1],b=p[i+2],l=(0.3*r+0.59*g+0.11*b)/255,bv=BY[((y+sh)%4)*4+(x%4)];
+if(best<0){if(bv<(best+10)*0.9){p[i]=r*0.6+l*45;p[i+1]=g*0.55+l*45;p[i+2]=b*0.6+l*70}continue}
+if(best<5&&bv>=best*3.2)continue;corrupt++;
+const red=r>140&&r>g*1.6&&r>b*1.6;if(red){p[i]=179;p[i+1]=20;p[i+2]=26}else{const tt=(bv+0.5)/16;let lv=Math.floor(l*3.2+tt-0.35);lv=Math.max(0,Math.min(3,lv));p[i]=PAL[lv][0];p[i+1]=PAL[lv][1];p[i+2]=PAL[lv][2]}}
+ctx.putImageData(im,0,0)}
+const GP=["..###..",".#####.","#######","#######","#######","#######","#######","#.#.#.#"];
+function ghost(x,y,s,sc){const body=s===0?'#f4f1ff':s===1?'#b9b3c9':'#e8dfcf',eye=s===2?'#e01b24':'#2b2440';
+GP.forEach((row,ry)=>[...row].forEach((c,cx)=>{if(c==='#')rc(x+cx*sc,y+ry*sc,sc,sc,body)}));
+rc(x+2*sc,y+3*sc,sc,sc,eye);rc(x+4*sc,y+3*sc,sc,sc,eye);
+if(s===0){rc(x+sc,y+4*sc,sc,sc,'#f2a0b8');rc(x+5*sc,y+4*sc,sc,sc,'#f2a0b8')}
+if(s===2){rc(x+2*sc,y+5*sc,3*sc,sc,'#1c1410')}}
+function zombie(x,y,s){const sk=s===2?'#4f7a3f':'#7fb069',eye=s===2?'#e01b24':'#1c1410';
+rc(x+1,y,5,5,sk);rc(x+2,y+2,1,1,eye);rc(x+4,y+2,1,1,eye);rc(x,y+5,7,5,'#5b6b8a');rc(x+7,y+6,4,2,sk);rc(x+7,y+8,3,1,sk);rc(x+1,y+10,2,3,'#3a3f52');rc(x+4,y+10,2,3,'#3a3f52');rc(x+1,y+6,2,2,'#ffffff')}
+function box(r){const sc=stg(r)===2?2:1;return r.kind==='zombie'?[r.x-2,r.y-2,15,17]:[r.x-2,r.y-2-(sc-1)*6,7*sc+4,8*sc+4]}
+function frame(t){t=t||0;scene(t);const h=HH();post(t);
+R.forEach(r=>{const s=stg(r);if(s<0)return;const bob=Math.round(Math.sin(t*0.003+r.x)*1.5);
+if(r.kind==='ghost'){const sc=s===2?2:1;ghost(r.x,r.y+bob-(sc-1)*6,s,sc)}else zombie(r.x,r.y,s);
+if(sel===r.id){const b=box(r),c='#f6c35b';rc(b[0],b[1]+bob,3,1,c);rc(b[0],b[1]+bob,1,3,c);rc(b[0]+b[2]-3,b[1]+b[3]+bob-1,3,1,c);rc(b[0]+b[2]-1,b[1]+b[3]+bob-3,1,3,c)}});
+if(corrupt>W*H*0.5&&Math.random()<0.05){ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(0,0,W,H)}
+document.getElementById('m3').textContent=Math.round(corrupt/(W*H)*100)+'%';requestAnimationFrame(frame)}
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
+for(const r of R){if(stg(r)<0)continue;const q=box(r);if(x>=q[0]-2&&x<=q[0]+q[2]+2&&y>=q[1]-4&&y<=q[1]+q[3]+4){sel=r.id;ui();return}}});
+function badge(r){if(r.kind==='ok')return['정상','var(--bg-success)','var(--text-success)'];if(fixed[r.id])return['퇴마 완료','var(--bg-success)','var(--text-success)'];const s=stg(r);return[LBL[s],s===0?'var(--bg-neutral)':s===1?'var(--bg-warning)':'var(--bg-danger)',s===0?'var(--text-secondary)':s===1?'var(--text-warning)':'var(--text-danger)']}
+function fmt(d){const x=new Date(2026,9,31+d);return(x.getMonth()+1)+'월 '+x.getDate()+'일'}
+function ui(){document.getElementById('dayout').textContent=fmt(day);
+const live=R.filter(r=>stg(r)>=0),h=HH();
+document.getElementById('m1').textContent=live.length+'마리';
+document.getElementById('m2').textContent=AG.filter(a=>agStage(a.n)>=1).length+'명';
+
+let lg='모든 에이전트가 정상 작업 중';
+if(stg(R[0])>=1)lg='tester › jest.config.js 만드는 중 · 10월의 testing.md를 따르는 중';else if(stg(R[2])>=1)lg='planner › "로그인 완료" 보고 · tasks.md에 남은 작업 3개';
+document.getElementById('log').textContent=lg;
+document.getElementById('list').innerHTML=R.map(r=>{const b=badge(r);return`<div class="row${sel===r.id?' sel':''}" data-id="${r.id}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.file}</span><span class="chip" style="background:${b[1]};color:${b[2]}">${b[0]}</span></div>`}).join('');
+document.querySelectorAll('.row').forEach(el=>el.onclick=()=>{sel=el.dataset.id;ui()});
+const r=R.find(q=>q.id===sel);
+let html=`<div style="font-size:14px;font-weight:500;margin-top:4px">${r.file}</div><div style="font-size:12px;color:var(--text-secondary)">${r.mode}</div><div class="k">왜 유령인가</div><div class="v">${r.ev}</div><div class="k">빙의 대상</div><div class="v">${r.agent||'없음 (떠도는 유령)'}</div><div class="k">영향</div><div class="v">${r.fx}</div>${r.sx?`<div class="k">번진 범위</div><div class="v">${rad(r)?'반경 '+Math.round(rad(r))+'px · 에이전트 자리에서 번지는 중':'아직 안 번짐'}</div>`:''}`;
+if(r.kind!=='ok')html+=fixed[r.id]?`<div class="v" style="margin-top:12px;color:var(--text-success)">✓ ${r.done}</div><button id="undo" style="margin-top:10px">되돌리기</button>`:`<button id="fix" style="margin-top:12px">${r.act}</button>`;
+document.getElementById('detail').innerHTML=html;
+const f=document.getElementById('fix');if(f)f.onclick=()=>{fixed[r.id]=true;ui()};
+const u=document.getElementById('undo');if(u)u.onclick=()=>{delete fixed[r.id];ui()};}
+document.getElementById('day').addEventListener('input',e=>{day=+e.target.value;ui()});
+ui();requestAnimationFrame(frame);
+</script></body></html>

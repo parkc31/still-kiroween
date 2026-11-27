@@ -1,0 +1,116 @@
+{
+  "name": "design-dev",
+  "description": "Still Kiroween 디자인 담당 (spec clay-skin). 소프트 3D 클레이 화풍의 Skin을 Canvas 코드로 그리고 갤러리를 만든다. 사람에게 묻지 않는다.",
+  "prompt": "file://./prompts/builder.md",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "subagent"
+  ],
+  "resources": [
+    "file://.kiro/steering/hackathon.md",
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/structure.md",
+    "file://.kiro/steering/autonomy.md",
+    "file://.kiro/steering/coding-style.md",
+    "file://src/contracts.ts",
+    "file://.kiro/steering/design.md",
+    "file://.kiro/specs/clay-skin/**",
+    "file://docs/reference/style/styles.html"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/scene/skins/clay/**",
+          "tests/skins/**",
+          "docs/design/**",
+          ".kiro/specs/clay-skin/tasks.md",
+          "docs/kiro-usage/**",
+          "docs/decisions-auto.md",
+          "docs/contract-changes.md",
+          "BLOCKED.md",
+          "logs/**"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/contracts.ts",
+          ".kiro/steering/**",
+          ".kiro/agents/**",
+          ".kiro/hooks/**",
+          "package.json",
+          "package-lock.json",
+          ".github/**",
+          "scripts/*.sh",
+          "scripts/pipeline-report.mjs",
+          "scripts/pipeline.conf",
+          "docs/reference/**",
+          ".vscodeignore",
+          ".still-kiroween/**",
+          "scripts/check-scope.mjs",
+          "scripts/hooks/**",
+          "scripts/pipeline*.conf",
+          "scripts/field-study*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm run *",
+          "npm test*",
+          "npx vitest *",
+          "npx tsc *",
+          "npx vite-node *",
+          "npx playwright test*",
+          "node scripts/*",
+          "git status*",
+          "git diff*",
+          "git add *",
+          "git commit *",
+          "git log*",
+          "git branch --show-current",
+          "git show *",
+          "ls*",
+          "cat *",
+          "grep *",
+          "find *",
+          "mkdir *",
+          "wc *",
+          "head *",
+          "tail *",
+          "cp *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git reset*",
+          "git clean*",
+          "git checkout*",
+          "git rebase*",
+          "git merge*",
+          "git worktree*",
+          "rm -rf*",
+          "sudo *",
+          "npm install*",
+          "npm i *",
+          "npm uninstall*",
+          "npm ci*",
+          "npx playwright install*",
+          "curl *",
+          "wget *"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}

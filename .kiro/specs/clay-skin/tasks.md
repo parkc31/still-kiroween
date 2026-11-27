@@ -1,0 +1,29 @@
+# Implementation Plan — clay-skin (spec E)
+
+> 규칙: `.kiro/steering/autonomy.md`. 소유: `src/scene/skins/clay/**`, `tests/skins/**`, `docs/design/**`.
+> 담당 에이전트: design-dev. 기준: design.md "화풍 — 확정". 이미지 파일 금지, Canvas 코드만.
+
+- [ ] 1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`) + 테스트 하네스(가짜 2D context)
+  - 검증: `npx vitest run tests/skins/shapes.test.ts`
+  - _Requirements: 1.2, 1.3_
+- [ ] 2. 방 배경과 책상 (`room.ts`)
+  - 검증: `npx vitest run tests/skins/room.test.ts`
+  - _Requirements: 3.1_
+- [ ] 3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)
+  - 검증: `npx vitest run tests/skins/agent.test.ts`
+  - _Requirements: 2.1, 2.2, 2.3_
+- [ ] 4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)
+  - 검증: `npx vitest run tests/skins/props.test.ts`
+  - _Requirements: 3.2_
+- [ ] 5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)
+  - 검증: `npx vitest run tests/skins/ghost.test.ts tests/skins/badge.test.ts`
+  - _Requirements: 3.3_
+- [ ] 6. `index.ts`로 Skin 조립 + 결정성·성능 테스트
+  - 검증: `npx vitest run tests/skins/index.test.ts`
+  - _Requirements: 1.1, 1.3, 4.3_
+- [ ] 7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다
+  - 검증: `npm run build`
+  - _Requirements: 4.1_
+- [ ]* 8. 갤러리 스크린샷 저장
+  - 검증: `npx playwright test tests/skins/gallery.e2e.ts`
+  - _Requirements: 4.2_

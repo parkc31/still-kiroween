@@ -1,0 +1,100 @@
+{
+  "name": "still-kiroween",
+  "version": "0.1.0",
+  "description": "Your .kiro is haunted. Stale Kiro rules become ghosts that possess your agents and spread pixel horror the longer you ignore them.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm run test && npm run build && npm run build:ext",
+    "e2e": "playwright test",
+    "snapshot": "node scripts/snapshot.mjs",
+    "self-scan": "node scripts/snapshot.mjs . src/samples/still-kiroween.json still-kiroween && vite-node scripts/self-scan-summary.ts",
+    "status": "bash scripts/status.sh",
+    "build:ext": "node scripts/build-ext.mjs",
+    "package": "npm run build && npm run build:ext && vsce package --no-dependencies --allow-missing-repository",
+    "report": "node scripts/pipeline-report.mjs",
+    "demo-repo": "bash scripts/make-demo-repo.sh"
+  },
+  "dependencies": {
+    "picomatch": "^4.0.2",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "@types/picomatch": "^3.0.1",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "fast-check": "^3.23.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=20",
+    "vscode": "^1.90.0"
+  },
+  "displayName": "Still Kiroween",
+  "publisher": "parkchan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<you>/still-kiroween"
+  },
+  "main": "./dist-ext/extension.js",
+  "categories": [
+    "Linters",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "kiro",
+    "steering",
+    "spec",
+    "agents",
+    "halloween"
+  ],
+  "activationEvents": [
+    "workspaceContains:.kiro"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "stillKiroween",
+          "title": "Still Kiroween",
+          "icon": "media/ghost.svg"
+        }
+      ]
+    },
+    "views": {
+      "stillKiroween": [
+        {
+          "type": "webview",
+          "id": "stillKiroween.room",
+          "name": "Haunted Office"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "stillKiroween.rescan",
+        "title": "Still Kiroween: Rescan .kiro"
+      },
+      {
+        "command": "stillKiroween.exorcise",
+        "title": "Still Kiroween: Exorcise ghost"
+      },
+      {
+        "command": "stillKiroween.showReport",
+        "title": "Still Kiroween: Show pipeline report"
+      }
+    ]
+  }
+}

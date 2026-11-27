@@ -1,0 +1,118 @@
+{
+  "name": "scanner-dev",
+  "description": "Still Kiroween 판정 엔진(spec A) 담당. spec `ghost-scanner`의 작업을 하나씩 검증 통과까지 혼자 구현하고 커밋한다. 사람에게 묻지 않는다.",
+  "prompt": "file://./prompts/builder.md",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "subagent"
+  ],
+  "resources": [
+    "file://.kiro/steering/hackathon.md",
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/structure.md",
+    "file://.kiro/steering/autonomy.md",
+    "file://.kiro/steering/coding-style.md",
+    "file://src/contracts.ts",
+    "file://.kiro/specs/ghost-scanner/**"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "power/**",
+          "src/scanner/**",
+          "tests/scanner/**",
+          "scripts/snapshot.mjs",
+          "scripts/self-scan-summary.ts",
+          "docs/scanner.md",
+          "src/samples/still-kiroween.json",
+          ".kiro/specs/ghost-scanner/tasks.md",
+          "docs/kiro-usage/**",
+          "docs/decisions-auto.md",
+          "docs/contract-changes.md",
+          "BLOCKED.md",
+          "logs/**"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/contracts.ts",
+          ".kiro/steering/**",
+          ".kiro/agents/**",
+          ".kiro/hooks/**",
+          "package.json",
+          "package-lock.json",
+          ".github/**",
+          "scripts/*.sh",
+          "scripts/pipeline-report.mjs",
+          "scripts/pipeline.conf",
+          "docs/reference/**",
+          ".vscodeignore",
+          ".still-kiroween/**",
+          "scripts/check-scope.mjs",
+          "scripts/hooks/**",
+          "scripts/pipeline*.conf",
+          "scripts/field-study*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm run *",
+          "npm test*",
+          "npx vitest *",
+          "npx tsc *",
+          "npx vite-node *",
+          "npx playwright test*",
+          "node scripts/*",
+          "git status*",
+          "git diff*",
+          "git add *",
+          "git commit *",
+          "git log*",
+          "git branch --show-current",
+          "git show *",
+          "ls*",
+          "cat *",
+          "grep *",
+          "find *",
+          "mkdir *",
+          "wc *",
+          "head *",
+          "tail *",
+          "cp *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git reset*",
+          "git clean*",
+          "git checkout*",
+          "git rebase*",
+          "git merge*",
+          "git worktree*",
+          "rm -rf*",
+          "sudo *",
+          "npm install*",
+          "npm i *",
+          "npm uninstall*",
+          "npm ci*",
+          "npx playwright install*",
+          "curl *",
+          "wget *"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}

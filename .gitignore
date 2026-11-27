@@ -1,0 +1,12 @@
+node_modules/
+dist/
+logs/
+test-results/
+playwright-report/
+e2e/screenshots/*.png
+.DS_Store
+*.local
+# 주의: .kiro/ 는 절대 여기에 넣지 않는다 (Kiroween 제출 조건)
+.still-kiroween/
+dist-ext/
+*.vsix

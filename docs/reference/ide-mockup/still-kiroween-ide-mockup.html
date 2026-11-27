@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still Kiroween — IDE extension mockup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f14;color:#d8d6e3;font-family:-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.note{max-width:1280px;margin:16px auto 8px;font-size:13px;color:#9a97ad;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.note b{color:#e9e6f5}.note input{width:260px}
+.ide{width:1280px;height:780px;margin:0 auto;display:grid;grid-template-columns:48px 230px 1fr 470px;grid-template-rows:34px 1fr 24px;border:1px solid #2a2836;border-radius:10px;overflow:hidden;background:#16151d}
+.title{grid-column:1/5;background:#121118;border-bottom:1px solid #26242f;display:flex;align-items:center;padding:0 14px;font-size:12px;color:#8e8aa3;gap:10px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.act{background:#121118;border-right:1px solid #26242f;display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:18px;color:#6f6b85;font-size:18px}
+.act .on{color:#c9b8ff}
+.exp{background:#14131a;border-right:1px solid #26242f;font-size:12.5px;padding:10px 0;overflow:hidden}
+.exp h4{margin:0 12px 8px;font-size:11px;letter-spacing:.08em;color:#8e8aa3;font-weight:600}
+.f{padding:3px 12px 3px calc(12px + var(--d,0)*12px);display:flex;gap:6px;align-items:center;white-space:nowrap;color:#bdb9cf}
+.f.sel{background:#2a2540;color:#fff}.f .g{margin-left:auto;font-size:11px}
+.ed{background:#18171f;display:flex;flex-direction:column;min-width:0;position:relative}
+.tabs{display:flex;background:#121118;border-bottom:1px solid #26242f;font-size:12.5px}
+.tab{padding:8px 14px;border-right:1px solid #26242f;color:#8e8aa3}.tab.on{background:#18171f;color:#fff;border-top:2px solid #a78bfa}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:21px;padding:10px 0;flex:1}
+.ln{display:flex}.ln .n{width:46px;text-align:right;padding-right:14px;color:#55526a}.ln .gut{width:18px;font-size:12px}
+.ln .t{white-space:pre;color:#cfcbe0}.k{color:#c39bff}.s{color:#9fdfa0}.c{color:#6c6884}
+.sq{text-decoration:underline wavy #e5534b;text-underline-offset:4px}
+.hover{position:absolute;left:26px;top:215px;width:470px;background:#211f2b;border:1px solid #3b3750;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:12.5px;padding:12px 14px;line-height:1.55}
+.hover .h{display:flex;gap:8px;align-items:center;font-weight:600;color:#fff;margin-bottom:6px}
+.badge{font-size:11px;padding:1px 7px;border-radius:5px;font-weight:600}
+.scary{background:#4a1518;color:#ff8f87}.sus{background:#46350f;color:#f2c063}.cute{background:#2b2a3a;color:#c9c5dc}.ok{background:#173a22;color:#7fdc93}
+.hover code{background:#16151d;padding:1px 5px;border-radius:4px;font-size:12px}
+.qf{margin-top:10px;display:flex;gap:8px}.qf span{background:#2d2548;border:1px solid #4b3f7a;color:#e3d8ff;border-radius:6px;padding:4px 10px;font-size:12px}
+.prob{border-top:1px solid #26242f;background:#14131a;font-size:12px;padding:8px 14px;color:#9a97ad;height:110px}
+.prob div{padding:2px 0}.prob .e{color:#ff8f87}.prob .w{color:#f2c063}
+.panel{background:#15141c;border-left:1px solid #26242f;display:flex;flex-direction:column;min-width:0}
+.ph{padding:9px 14px;font-size:11px;letter-spacing:.08em;color:#8e8aa3;font-weight:600;border-bottom:1px solid #26242f;display:flex;align-items:center}
+.ph span{margin-left:auto;letter-spacing:0;font-weight:500;color:#c9c5dc}
+canvas{display:block;width:470px;height:294px;cursor:pointer}
+.sec{padding:10px 14px;border-top:1px solid #26242f;font-size:12.5px}
+.sec h5{margin:0 0 8px;font-size:11px;letter-spacing:.08em;color:#8e8aa3;font-weight:600}
+.ag{display:grid;grid-template-columns:18px 92px 1fr 64px;gap:8px;align-items:center;padding:3px 0}
+.bar{height:6px;background:#2a2836;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#a78bfa}
+.gh{display:flex;gap:8px;align-items:center;padding:3px 0;color:#cfcbe0}.gh .badge{margin-left:auto}
+.status{grid-column:1/5;background:#5b3fc4;color:#fff;font-size:12px;display:flex;align-items:center;gap:18px;padding:0 12px}
+.status.bad{background:#7a1f22}
+.sub{max-width:1280px;margin:34px auto 60px;padding:0 4px}
+.sub h2{font-size:20px;margin:0 0 4px;color:#fff}.sub p.l{color:#9a97ad;margin:0 0 18px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.card{background:#16151d;border:1px solid #2a2836;border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 10px;font-size:15px;color:#fff}
+.dp-title{font-size:22px;font-weight:700;color:#fff}.dp-tag{color:#c9b8ff;margin:4px 0 12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.links span{border:1px solid #3b3750;border-radius:999px;padding:4px 11px;font-size:12px;color:#d8d6e3}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 6px;border-bottom:1px solid #26242f;text-align:left}th{color:#8e8aa3;font-weight:500;font-size:12px}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:#fff;font-weight:600}
+.tl{display:grid;grid-template-columns:70px 1fr;gap:6px 12px;font-size:13px}.tl b{color:#c9b8ff;font-variant-numeric:tabular-nums}
+.ex{font-size:11px;color:#8e8aa3;margin-top:8px}
+ul.d{margin:0;padding-left:18px;font-size:13px;line-height:1.75}
+</style></head><body>
+<div class="note"><b>Mockup</b> 실제 화면 아님 · 날짜는 진짜 날짜로 자동 계산되지만, 목업에서는 슬라이더로 방치 일수를 흉내냄
+<label>방치 일수 <input id="days" type="range" min="0" max="62" value="20"> <b id="dv"></b></label>
+<button id="exo">testing.md 퇴마</button></div>
+<div class="ide">
+ <div class="title"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>&nbsp; north-pole/gift-tracker — Kiro IDE (mockup)</div>
+ <div class="act"><div>⧉</div><div>⌕</div><div>⑂</div><div class="on">👻</div></div>
+ <div class="exp"><h4>EXPLORER</h4>
+  <div class="f" style="--d:0">▾ .kiro</div><div class="f" style="--d:1">▾ agents</div>
+  <div class="f" style="--d:2">tester.json</div><div class="f" style="--d:2">api-dev.json</div><div class="f" style="--d:2">planner.json</div>
+  <div class="f" style="--d:1">▾ steering</div>
+  <div class="f sel" style="--d:2">testing.md <span class="g" id="g1">👻</span></div><div class="f" style="--d:2">code-style.md <span class="g">👻</span></div>
+  <div class="f" style="--d:2">api-style.md <span class="g">👻</span></div><div class="f" style="--d:2">design.md</div>
+  <div class="f" style="--d:1">▸ specs</div><div class="f" style="--d:1">▸ hooks</div>
+  <div class="f" style="--d:0">▸ src</div><div class="f" style="--d:0">package.json</div><div class="f" style="--d:0">pnpm-lock.yaml</div>
+ </div>
+ <div class="ed">
+  <div class="tabs"><div class="tab on">testing.md</div><div class="tab">list.test.ts</div></div>
+  <div class="code" id="code"></div>
+  <div class="hover" id="hover">
+   <div class="h">👻 Possessed rule <span class="badge scary" id="hb">Scary</span></div>
+   <div><b>Why it's a ghost</b> · package.json uses <code>vitest</code>, not <code>jest</code>.</div>
+   <div><b>Possesses</b> · tester <span style="color:#8e8aa3">(GPT-5.6 Sol)</span></div>
+   <div><b>Neglected</b> · <span id="hd"></span> days since Oct 28</div>
+   <div class="qf"><span>Quick Fix: Exorcise (Jest → Vitest)</span><span>Show evidence</span></div>
+  </div>
+  <div class="prob"><div style="color:#d8d6e3;margin-bottom:4px">PROBLEMS · Still Kiroween</div>
+   <div class="e" id="p1">⛔ testing.md:6 manifest-conflict — rule says Jest, repo uses Vitest</div>
+   <div class="w">⚠ code-style.md:4 dead-path — src/legacy/helpers.ts no longer exists</div>
+   <div class="w">⚠ api-style.md:3 zero-match — fileMatch src/api/** matches 0 files</div></div>
+ </div>
+ <div class="panel">
+  <div class="ph">STILL KIROWEEN <span id="phs"></span></div>
+  <canvas id="cv" width="940" height="588"></canvas>
+  <div class="sec"><h5>PIPELINE · scripts/kiro-loop.sh × 3</h5>
+   <div class="ag"><span>🎅</span><span>tester</span><div class="bar"><i style="width:61%"></i></div><span style="color:#8e8aa3">11/18</span></div>
+   <div class="ag"><span>🧝</span><span>api-dev</span><div class="bar"><i style="width:44%"></i></div><span style="color:#8e8aa3">4/9</span></div>
+   <div class="ag"><span>🦌</span><span>planner</span><div class="bar"><i style="width:27%"></i></div><span style="color:#8e8aa3">3/11</span></div>
+  </div>
+  <div class="sec"><h5>GHOSTS</h5>
+   <div class="gh">testing.md → tester <span class="badge" id="b1"></span></div>
+   <div class="gh">code-style.md → api-dev <span class="badge" id="b2"></span></div>
+   <div class="gh">api-style.md (wandering) <span class="badge" id="b3"></span></div>
+  </div>
+ </div>
+ <div class="status" id="sb"></div>
+</div>
+
+<div class="sub">
+ <h2>제출 결과물 미리보기</h2>
+ <p class="l">Devpost 페이지 한 장 + 링크 4개. 아래 숫자는 <b>예시</b>이고, 실제 값은 파이프라인 실행 기록에서 자동 집계됨.</p>
+ <div class="grid">
+  <div class="card">
+   <div class="dp-title">Still Kiroween</div>
+   <div class="dp-tag">Your .kiro is haunted. Built by a controlled pipeline of Kiro agents while its author studied for exams.</div>
+   <div class="links"><span>▶ YouTube demo (2:50)</span><span>🌐 Web demo</span><span>🧩 Open VSX / .vsix</span><span>⌥ GitHub (MIT, /.kiro public)</span></div>
+   <h3>Pipeline report</h3>
+   <table>
+    <tr><th>Metric</th><th style="text-align:right">Value</th></tr>
+    <tr><td>Spec tasks completed by agents without human edits</td><td class="num">36 / 38</td></tr>
+    <tr><td>Human interventions (checkpoints + unblocks)</td><td class="num">4</td></tr>
+    <tr><td>Dangerous commands denied by agent permissions</td><td class="num">17</td></tr>
+    <tr><td>Stalls caught and auto-stopped (BLOCKED.md)</td><td class="num">2</td></tr>
+    <tr><td>Parallel agents · models</td><td class="num">3 · Sol / Sonnet / Luna</td></tr>
+    <tr><td>Unit + property-based tests</td><td class="num">214</td></tr>
+    <tr><td>Wall-clock build time · Kiro credits used</td><td class="num">31 h · 420</td></tr>
+   </table>
+   <div class="ex">예시 값. kiro-loop.sh가 남기는 상태 파일을 집계해 README와 Devpost에 같은 표가 들어감.</div>
+  </div>
+  <div class="card">
+   <h3>3분 데모 영상 구성</h3>
+   <div class="tl">
+    <b>0:00</b><span>"Halloween's over. Your October rules aren't." 아늑한 크리스마스 오피스, 에이전트 3명이 일하는 중</span>
+    <b>0:15</b><span>문제: Jest라고 적힌 10월 규칙을 따라 tester가 틀린 테스트를 짬</span>
+    <b>0:35</b><span>유령 등장 → 편집기 물결 밑줄, 마우스 올리면 근거</span>
+    <b>0:55</b><span>방치 재생: 두루마리에서 번지는 오염, 틈 사이 실루엣</span>
+    <b>1:25</b><span>마지막 단계: 방이 무너지고 에이전트까지 깨짐</span>
+    <b>1:40</b><span>Quick Fix 퇴마 → 도트가 거꾸로 맞춰지며 크리스마스 복귀</span>
+    <b>2:00</b><span>반전: "이 앱도 사람이 아니라 이 Kiro 에이전트들이 만들었다" → Pipeline report</span>
+    <b>2:30</b><span>우리 저장소 자체를 스캔(도그푸딩) → 실제 유령 퇴마</span>
+    <b>2:50</b><span>링크와 끝</span>
+   </div>
+   <h3 style="margin-top:18px">저장소에 들어가는 것</h3>
+   <ul class="d">
+    <li><code>/.kiro</code> steering 6개 · spec 3개 · builder/reviewer 에이전트 · hook</li>
+    <li><code>extension/</code> Kiro IDE 확장 (패널 + 진단 + Quick Fix)</li>
+    <li><code>web/</code> 같은 패널의 웹 데모 (심사용 URL)</li>
+    <li><code>docs/PIPELINE_REPORT.md</code> 숫자표와 실행 로그 요약</li>
+    <li><code>docs/KIRO_USAGE.md</code> Kiro 활용 글 원문</li>
+   </ul>
+  </div>
+ </div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const W=470,H=294;ctx.scale(2,2);
+let days=20,fixed=false;
+const scroll={x:250,y:58};
+const AG=[{n:'tester',m:'GPT-5.6 Sol',hat:'#d23a3a',body:'#c94a4a',home:{x:118,y:205},poss:true},
+          {n:'api-dev',m:'Claude Sonnet',hat:'#3f8f5a',body:'#3f8f5a',home:{x:250,y:214},poss:false},
+          {n:'planner',m:'GPT-5.6 Luna',hat:'#8a5a32',body:'#4b6fb5',home:{x:380,y:205},poss:false}];
+AG.forEach((a,i)=>{a.x=a.home.x;a.y=a.home.y;a.tx=a.x;a.ty=a.y;a.ph=i*1.7});
+function radius(){if(fixed)return 0;if(days<=7)return 0;return Math.min(420,6+(days-7)*5.2)}
+function stage(){const r=radius();return r===0?0:r<70?1:r<180?2:3}
+function finalStage(){return !fixed&&days>=52}
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],PAL=[[13,11,10],[58,52,48],[140,131,120],[232,223,207]];
+function rr(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function room(t){
+ let g=ctx.createLinearGradient(0,0,0,170);g.addColorStop(0,'#5a3646');g.addColorStop(1,'#43283a');ctx.fillStyle=g;ctx.fillRect(0,0,W,170);
+ g=ctx.createLinearGradient(0,170,0,H);g.addColorStop(0,'#8a5a3c');g.addColorStop(1,'#6b4430');ctx.fillStyle=g;ctx.fillRect(0,170,W,H-170);
+ ctx.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<W;i+=42)ctx.fillRect(i,170,1.5,H);
+ rr(330,26,108,82,8,'#efe0bd');rr(336,32,96,70,5,'#1f2f57');ctx.fillStyle='#efe0bd';ctx.fillRect(383,32,2,70);ctx.fillRect(336,66,96,2);
+ for(let k=0;k<18;k++){const sx=338+(k*37)%92,sy=34+((t*.02+k*13)%66);ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(sx,sy,1.3,0,7);ctx.fill()}
+ ctx.strokeStyle='#2c1d27';ctx.lineWidth=1.2;ctx.beginPath();for(let x=0;x<=W;x+=4)ctx.lineTo(x,12+Math.sin(x/38)*6);ctx.stroke();
+ const LC=['#ff5a4f','#ffd166','#5ee08a','#6ea8ff'];for(let i=0;i<24;i++){const x=10+i*20,y=12+Math.sin(x/38)*6+4;const on=Math.sin(t*.004+i*1.3)>-.2;ctx.fillStyle=on?LC[i%4]:'#3b2632';ctx.beginPath();ctx.ellipse(x,y,3,4,0,0,7);ctx.fill();if(on){ctx.fillStyle=LC[i%4]+'33';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill()}}
+ ctx.fillStyle='#2b6b3d';for(let l=0;l<4;l++){ctx.beginPath();ctx.moveTo(42,58+l*28);ctx.lineTo(10-l*2,108+l*28);ctx.lineTo(74+l*2,108+l*28);ctx.fill()}
+ rr(37,176,10,18,2,'#5a3a22');ctx.fillStyle='#ffd166';ctx.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5,b=a+Math.PI/5;ctx.lineTo(42+Math.cos(a)*8,54+Math.sin(a)*8);ctx.lineTo(42+Math.cos(b)*3.5,54+Math.sin(b)*3.5)}ctx.fill();
+ [[30,95,'#ff5a4f'],[54,120,'#6ea8ff'],[36,150,'#ffd166'],[60,165,'#ff5a4f'],[22,170,'#5ee08a']].forEach(o=>{ctx.fillStyle=o[2];ctx.beginPath();ctx.arc(o[0],o[1],3.4,0,7);ctx.fill()});
+ rr(14,184,26,20,3,'#d23a3a');ctx.fillStyle='#ffd166';ctx.fillRect(25,184,4,20);
+ // cursed scroll on wall
+ ctx.save();ctx.translate(scroll.x,scroll.y);ctx.rotate(-.05);rr(-20,-16,40,44,4,fixed?'#efe6cf':'#e8dcc0');ctx.fillStyle='#b9a77f';ctx.fillRect(-22,-18,44,5);ctx.fillRect(-22,25,44,5);
+ ctx.fillStyle='#7b6a4c';for(let i=0;i<5;i++)ctx.fillRect(-13,-7+i*6,i===2?20:26,2);if(!fixed&&days>7){ctx.fillStyle='#b3141a';ctx.font='bold 9px sans-serif';ctx.fillText('jest',-12,8)}ctx.restore();
+ ctx.fillStyle='#d8c7a6';ctx.font='7px sans-serif';ctx.fillText('testing.md',scroll.x-17,scroll.y+40);
+ [[118,214],[250,222],[380,214]].forEach(d=>{rr(d[0]-34,d[1],68,9,3,'#6b4428');ctx.fillStyle='#4f3220';ctx.fillRect(d[0]-30,d[1]+9,4,26);ctx.fillRect(d[0]+26,d[1]+9,4,26);rr(d[0]-4,d[1]-26,30,22,3,'#2a2a33');ctx.fillStyle='#5bd1a0';ctx.fillRect(d[0]-1,d[1]-23,24,15)});
+}
+function agent(a,t,glitch){
+ const bob=Math.sin(t*.008+a.ph)*1.2;let x=a.x,y=a.y+bob;
+ const draw=(ox,tint)=>{ctx.save();ctx.translate(x+ox,y);if(tint){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55}
+  rr(-11,-6,22,24,8,tint||a.body);ctx.fillStyle=tint||'#f2c9a0';ctx.beginPath();ctx.arc(0,-16,10,0,7);ctx.fill();
+  ctx.fillStyle=tint||'#3a2418';ctx.beginPath();ctx.arc(0,-19,10,Math.PI,0);ctx.fill();
+  ctx.fillStyle=tint||a.hat;ctx.beginPath();ctx.moveTo(-10,-22);ctx.lineTo(10,-22);ctx.lineTo(6,-36);ctx.fill();ctx.fillStyle=tint||'#fff';ctx.beginPath();ctx.arc(6,-37,3,0,7);ctx.fill();
+  const red=glitch&&Math.random()<.5;ctx.fillStyle=tint||(red?'#e01b24':'#1c1410');ctx.beginPath();ctx.arc(-4,-15,1.7,0,7);ctx.arc(4,-15,1.7,0,7);ctx.fill();
+  ctx.fillStyle=tint||'#e88a8a';ctx.beginPath();ctx.arc(-7,-11,1.6,0,7);ctx.arc(7,-11,1.6,0,7);ctx.fill();ctx.restore()};
+ if(glitch){draw(-2.5,'#ff2a3a');draw(2.5,'#20e0d0');draw(0)}else draw(0);
+ // badge
+ const label=a.m;ctx.font='600 8.5px -apple-system,sans-serif';const w=ctx.measureText(label).width+10;
+ let bx=x-w/2,by=y-58;if(a.poss&&!fixed&&days>7&&Math.random()<.08)bx+=Math.random()*6-3;
+ rr(bx,by,w,13,6,'rgba(20,18,28,.85)');ctx.fillStyle=(glitch&&Math.random()<.3)?'#ff6b6b':'#e9e1ff';
+ let txt=label;if(glitch)txt=txt.split('').map(c=>Math.random()<.25?'▒░▓#'[Math.random()*4|0]:c).join('');ctx.fillText(txt,bx+5,by+9.5);
+ if(a.done&&t-a.done<1400){ctx.fillStyle='#7fdc93';ctx.font='bold 10px sans-serif';ctx.fillText('✓ task done',x-26,y-64-(t-a.done)/80)}
+}
+function thread(a,t){if(!a.poss||fixed||days<=7)return;ctx.save();ctx.strokeStyle='rgba(179,20,26,.75)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.lineDashOffset=-t*.02;ctx.beginPath();ctx.moveTo(scroll.x,scroll.y+20);
+ const mx=(scroll.x+a.x)/2,my=(scroll.y+a.y)/2-10;ctx.quadraticCurveTo(mx+Math.sin(t*.003)*12,my,a.x,a.y-40);ctx.stroke();ctx.restore()}
+function corrupt(t){
+ const r=radius();if(r<=0)return 0;const cell=4,img=ctx.getImageData(0,0,W*2,H*2),src=img.data;const fin=finalStage();
+ const prot=AG.map(a=>({x:a.x-22,y:a.y-62,w:44,h:84}));const sh=Math.floor(t/140)%4;let n=0,tot=0;
+ const k=Math.min(1,Math.max(0,(days-18)/40));const sil={x:scroll.x-20+(AG[0].x+40-scroll.x)*k+Math.sin(t*.0013)*10,y:118+k*30};
+ const silOn=days>18&&(Math.sin(t*.0031)>-.35||Math.random()<.2);
+ for(let y=0;y<H;y+=cell)for(let x=0;x<W;x+=cell){tot++;const d=Math.hypot(x-scroll.x,(y-scroll.y)*1.15),e=r-d;
+  if(e<-14)continue;const bv=BY[(((y/cell)|0)+sh)%4*4+(((x/cell)|0)%4)];
+  if(!fin&&prot.some(p=>x>p.x&&x<p.x+p.w&&y>p.y&&y<p.y+p.h))continue;
+  if(e<0){if(bv<(e+14)*.6){ctx.fillStyle='rgba(20,10,20,.18)';ctx.fillRect(x,y,cell,cell)}continue}
+  if(e<12&&bv>=e*1.4)continue;
+  const i=((y*2+2)*W*2+(x*2+2))*4,R=src[i],G=src[i+1],B=src[i+2],l=(0.3*R+0.59*G+0.11*B)/255;
+  let col;if(R>150&&R>G*1.6&&R>B*1.6)col=[179,20,26];else{let lv=Math.floor(l*3.2+(bv+.5)/16-.35);lv=Math.max(0,Math.min(3,lv));col=PAL[lv]}
+  if(silOn){const sx=x-sil.x,sy=y-sil.y;const inS=(Math.abs(sx)<12-Math.max(0,sy)/8&&sy>-44&&sy<44)||Math.hypot(sx,sy+56)<14||(Math.abs(sx)<30&&sy>-36&&sy<-28)||(Math.abs(Math.abs(sx)-28)<4&&sy>-36&&sy<0);if(inS){col=[4,3,3];if(Math.hypot(sx+5,sy+58)<3||Math.hypot(sx-5,sy+58)<3)col=[240,30,36]}}
+  if(Math.random()<.015*Math.min(3,days/15))col=[0,0,0];
+  ctx.fillStyle=`rgb(${col})`;ctx.fillRect(x,y,cell,cell);n++}
+ return n/tot}
+let last=0,ratio=0;
+function frame(t){
+ AG.forEach(a=>{if(Math.hypot(a.tx-a.x,a.ty-a.y)<1){if(Math.random()<.006){a.tx=a.home.x+(Math.random()*60-30);a.ty=a.home.y+(Math.random()*16-8);if(Math.random()<.4)a.done=t}}a.x+=(a.tx-a.x)*.02;a.y+=(a.ty-a.y)*.02});
+ room(t);AG.forEach(a=>thread(a,t));ratio=corrupt(t);AG.forEach(a=>agent(a,t,finalStage()||(a.poss&&stage()>=3&&!fixed&&Math.random()<.04)));
+ if(finalStage()&&Math.random()<.05){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H)}
+ if(t-last>250){last=t;ui()}requestAnimationFrame(frame)}
+const LB=['Cute','Suspicious','Scary'],CL=['cute','sus','scary'];
+function setB(el,s){el.textContent=s<0?'Exorcised':LB[s];el.className='badge '+(s<0?'ok':CL[s])}
+function ui(){document.getElementById('dv').textContent=days+'일';const s=stage();const s1=fixed?-1:Math.min(2,s===0?0:s>=2?2:1);
+ setB(document.getElementById('b1'),s1);setB(document.getElementById('b2'),0);setB(document.getElementById('b3'),days<=7?0:1);
+ setB(document.getElementById('hb'),s1);document.getElementById('hd').textContent=27+days;
+ document.getElementById('hover').style.display=fixed?'none':'block';document.getElementById('p1').style.display=fixed?'none':'block';document.getElementById('g1').textContent=fixed?'':'👻';
+ document.getElementById('phs').textContent=Math.round(ratio*100)+'% haunted';
+ const sb=document.getElementById('sb');sb.className='status'+(finalStage()?' bad':'');
+ sb.innerHTML=`<span>👻 ${fixed?2:3} ghosts</span><span>🤖 3 agents · 18/38 tasks</span><span>🛡 17 commands denied</span><span>✋ 1 human intervention</span><span style="margin-left:auto">${finalStage()?'The whole office is rotting':'Still Kiroween'}</span>`;
+ const L=['---','inclusion: always','---','','# Testing rules',`${fixed?'Write every unit test with <span class="k">Vitest</span>.':'<span class="sq">Write every unit test with <span class="k">Jest</span>.</span>'}`,'Run <span class="s">`pnpm test`</span> before committing.','','<span class="c">&lt;!-- written 2026-10-28 --&gt;</span>'];
+ document.getElementById('code').innerHTML=L.map((l,i)=>`<div class="ln"><span class="n">${i+1}</span><span class="gut">${i===5&&!fixed?'👻':''}</span><span class="t">${l}</span></div>`).join('')}
+document.getElementById('days').oninput=e=>{days=+e.target.value;ui()};
+document.getElementById('exo').onclick=e=>{fixed=!fixed;e.target.textContent=fixed?'되돌리기':'testing.md 퇴마';ui()};
+const q=new URLSearchParams(location.search);if(q.get('days'))days=+q.get('days');if(q.get('fixed'))fixed=true;document.getElementById('days').value=days;
+ui();requestAnimationFrame(frame);
+</script></body></html>

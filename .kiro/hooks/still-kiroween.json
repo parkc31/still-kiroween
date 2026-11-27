@@ -1,0 +1,28 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "self-haunt-scan",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/(steering/[^/]+\\.md|agents/[^/]+\\.(json|md)|hooks/[^/]+|specs/.+/tasks\\.md)$",
+      "action": { "type": "command", "command": "node scripts/hooks/self-scan.mjs {{filePath}}" },
+      "timeout": 60,
+      "enabled": true
+    },
+    {
+      "name": "pipeline-session-stop",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "node scripts/hooks/log-hook.mjs Stop" },
+      "timeout": 10,
+      "enabled": true
+    },
+    {
+      "name": "pipeline-write-audit",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "node scripts/hooks/log-hook.mjs PostToolUse:write" },
+      "timeout": 10,
+      "enabled": true
+    }
+  ]
+}
