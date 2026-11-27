@@ -24,7 +24,7 @@
 3. WHEN `.kiro/agents/*.json`을 읽으면 THEN 시스템은 `name`(없으면 파일 이름)과 `resources` 중 `file://`로 시작하는 항목을 접두사를 뗀 glob으로 읽어야 한다. 깨진 JSON은 건너뛴다.
 4. WHEN `.kiro/agents/*.md`에 front matter가 있으면 THEN 시스템은 같은 방식으로 `name`과 `resources`를 읽어야 한다.
 5. WHEN `.kiro/hooks/*.kiro.hook`(예전 형식: `enabled`, `when.type`, `when.patterns`, `then.type`, `then.command|prompt`) 또는 `.kiro/hooks/*.json`(v1: `version`, `hooks[].name|trigger|matcher|action`)을 읽으면 THEN 시스템은 형식(legacy | v1), 켜짐 여부, 트리거, 그리고 command 안의 상대 스크립트 경로(`.sh`, `.mjs`, `.js`, `.ts`, `.py`로 끝나는 토큰)를 뽑아야 한다.
-6. WHEN `.kiro/agents/*.json`을 읽으면 THEN 시스템은 `toolsSettings`·`allowedTools`·`permissions` 최상위 키가 있는지와 그 줄 번호를 함께 기록해야 한다.
+6. WHEN `.kiro/agents/*.json`을 읽으면 THEN 시스템은 `toolsSettings`·`allowedTools`·`permissions`·`kiroUpgrade` 최상위 키가 있는지, 그 줄 번호, `toolsSettings.shell.deniedCommands` 목록, `permissions.rules`의 shell deny `match` 목록을 함께 기록해야 한다. 또한 `.kiro/settings/cli.json`의 `chat.disableInheritingDefaultResources` 값을 읽어 빙의 계산에 넘긴다.
 
 ## Requirement 3 — 유령 판정 5종
 **User Story:** 사용자로서, 증거가 확실한 규칙만 유령으로 보이길 원한다. 그래야 화면을 믿을 수 있다.
@@ -32,7 +32,10 @@
 #### Acceptance Criteria
 1. `dead-path`: WHEN steering 본문의 백틱 경로, 상대 마크다운 링크, `#[[file:경로]]`가 가리키는 경로가 `files`에도 없고 그 경로로 시작하는 파일도 없으면 THEN 증거를 만들어야 한다. URL, glob(`*`), 절대 경로, 확장자도 슬래시도 없는 토큰, 코드 블록 안 명령어는 경로로 보지 않는다.
 2. `legacy-hook`: WHEN `.kiro/hooks/` 안 파일 이름이 `.kiro.hook`으로 끝나고, JSON의 `enabled`가 false가 아니며, `when.type`이 `userTriggered`가 아니면 THEN 증거를 만들어야 한다 (excerpt: `when.type` 줄). JSON이 깨졌으면 증거 대신 건너뛴다.
-3. `legacy-agent`: WHEN `.kiro/agents/*.json`에 최상위 `toolsSettings` 또는 `allowedTools`가 있으면 THEN 증거를 만들어야 한다. `permissions`가 없으면 message는 "CLI V3 skips this profile until /upgrade-agent converts it.", 있으면 "toolsSettings is ignored by CLI V3 and IDE 1.0, so its allow/deny rules are not enforced.".
+3. `legacy-agent`: WHEN `.kiro/agents/*.json`에 최상위 `toolsSettings` 또는 `allowedTools`가 있으면 THEN 증거를 만들어야 한다. 세 경우로 나눈다 (2026-11-28 Kiro CLI 3.6.2 실측: 예전 프로필은 첫 로드 때 V3로 자동 변환되고, `deniedCommands`는 `permissions` deny로 옮겨지며, 예전 블록과 `kiroUpgrade` 메타데이터가 파일에 남는다):
+   - (a) **불일치** — `toolsSettings.shell.deniedCommands`의 항목 중, 정규식→glob 변환(끝의 `.*`→`*`) 후 `permissions.rules`의 `capability: "shell", effect: "deny"` `match`에 없는 것이 있으면: message "toolsSettings denies `<cmd>`, but Kiro only reads permissions — this command is allowed.", maxStage scary.
+   - (b) **일치** — `permissions`가 있고 불일치가 없으면: message "toolsSettings/allowedTools are no longer read; edit permissions instead.", maxStage suspicious.
+   - (c) **미변환** — `permissions`가 없으면: message "Kiro will rewrite this profile on its next load; review the generated permissions.", maxStage suspicious.
 4. `zero-match`: WHEN steering이 `inclusion: fileMatch`이고 모든 패턴이 `files`의 어떤 파일과도 맞지 않으면 THEN 증거를 만들어야 한다.
 5. `broken-hook`: WHEN v1 hook 파일(`.kiro/hooks/*.json`, `version: "v1"`)의 `command` 액션이 가리키는 스크립트 경로가 `files`에 없으면 THEN 증거를 만들어야 한다 (`{{filePath}}` 같은 템플릿 토큰은 경로로 보지 않는다).
 6. 각 증거는 영어 `message` 한 문장, 원문 `excerpt`(최대 160자), 알 수 있으면 `line`을 가져야 한다.
@@ -60,8 +63,8 @@
 **User Story:** 사용자로서, 유령을 없애려면 무엇을 고쳐야 하는지 복사 가능한 형태로 받고 싶다.
 
 #### Acceptance Criteria
-1. 시스템은 증거 코드별로 product.md "퇴마" 규칙에 맞는 `title`, `diff`(unified diff, `--- a/경로`, `+++ b/경로`, `@@` 헤더 포함), `note`, 그리고 확장이 바로 적용할 `edits`(줄 번호와 새 텍스트, 삭제는 null)를 만들어야 한다. 자동 적용이 위험한 경우(dead-path의 새 경로 선택, legacy-hook, legacy-agent)는 `edits`를 비운다.
-2. `legacy-hook` diff는 tech.md 트리거 대응표로 옮긴 새 v1 파일(`--- /dev/null`, `+++ b/.kiro/hooks/<name>.json`)이어야 하고, `edits`는 비운다. `legacy-agent`는 `note`에 `/upgrade-agent <name>`을, diff에 `toolsSettings` 거부 규칙을 `permissions.rules`의 deny로 옮긴 예시를 보여 준다.
+1. 시스템은 증거 코드별로 product.md "퇴마" 규칙에 맞는 `title`, `diff`(unified diff, `--- a/경로`, `+++ b/경로`, `@@` 헤더 포함), `note`, 그리고 확장이 바로 적용할 `edits`(줄 번호와 새 텍스트, 삭제는 null)를 만들어야 한다. 자동 적용이 위험한 경우(dead-path의 새 경로 선택, legacy-hook, legacy-agent (c))는 `edits`를 비운다.
+2. `legacy-hook` diff는 tech.md 트리거 대응표로 옮긴 새 v1 파일(`--- /dev/null`, `+++ b/.kiro/hooks/<name>.json`)이어야 하고, `edits`는 비운다. `legacy-agent` (a)(b)는 `toolsSettings`에만 있던 금지 명령을 `permissions.rules` deny에 추가하고 `allowedTools`·`toolsSettings` 블록을 지우는 diff와 `edits`(자동 적용 가능), (c)는 `edits`를 비우고 `note`에 `/upgrade-agent <name>`.
 3. 같은 입력이면 같은 출력이어야 한다.
 
 ## Requirement 7 — 스냅샷 도구 (scripts/snapshot.mjs)

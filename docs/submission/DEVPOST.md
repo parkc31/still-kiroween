@@ -14,9 +14,9 @@ Linters check if your Kiro rules are valid. Still Kiroween checks if they're sti
 
 ## Inspiration
 Halloween is over, but the `.kiro` folder I wrote in October is still there — and my agents still obey it.
-While preparing this project I noticed something unsettling: files in `.kiro/` don't tell you when they stop working. A steering file keeps pointing at a path that was deleted. A hook written before Kiro 1.0 sits in `.kiro/hooks/` looking perfectly healthy, but it needs migrating before Kiro 1.0 runs it again. An agent profile written for CLI 2.x still has a `git push` ban in `toolsSettings` — a field CLI V3 doesn't read.
+While preparing this project I noticed something unsettling: files in `.kiro/` don't tell you when they stop working. A steering file keeps pointing at a path that was deleted. A hook written before Kiro 1.0 sits in `.kiro/hooks/` looking perfectly healthy, but it needs migrating before Kiro 1.0 runs it again. And when Kiro CLI upgrades an old agent profile to V3, it keeps the old `toolsSettings` block in the file — a block Kiro no longer reads. Add a ban there later and the file says "denied" while the command runs anyway.
 
-So I sampled public GitHub repos that ship a `.kiro/` folder. Among 150 random repos, **82% of the ones with hooks still had pre-1.0 `.kiro.hook` files**, and **71% of the ones with agent profiles had a profile CLI V3 skips** until it's upgraded. [[main study: X% of N repos had at least one ghost — docs/field-study/RESULTS.md]]
+So I sampled public GitHub repos that ship a `.kiro/` folder. Among 150 random repos, **82% of the ones with hooks still had pre-1.0 `.kiro.hook` files**, and **71% of the ones with agent profiles still carried pre-V3 `allowedTools`/`toolsSettings` fields**. [[main study: X% of N repos had at least one ghost — docs/field-study/RESULTS.md]]
 
 Rules that look alive but aren't are exactly what a ghost is. So I built a haunted office for them.
 
@@ -26,13 +26,13 @@ Still Kiroween is a **Kiro IDE extension** (plus a web demo of the same panel fo
 - It scans `.kiro/` and finds five kinds of ghosts — rules that look alive but no longer work:
   - **dead-path**: steering that points at files that no longer exist
   - **legacy-hook**: pre-1.0 hooks that Kiro 1.0 asks you to migrate
-  - **legacy-agent**: agent profiles CLI V3 skips, or whose `toolsSettings` deny rules are silently ignored
+  - **legacy-agent**: agent profiles whose old `toolsSettings` say a command is denied while the rules Kiro actually reads allow it
   - **zero-match**: `fileMatch` steering whose pattern matches no file, so it never loads
   - **broken-hook**: hooks that call a script that isn't there
 - Each ghost appears in a cozy, claymation-style Christmas office. Your `.kiro/agents` are the characters at their desks.
-- A ghost **possesses** the agents that actually load its rule. A zombie agent is the one CLI V3 never runs.
+- A ghost **possesses** the agents that actually load its rule. A zombie agent is one whose written rules are not the rules it runs with.
 - The longer a rule is neglected (from its real git history), the further a 1-bit dithered rot spreads from its prop on the wall. Healthy agents stay protected until the very last stage, when a silhouette steps through the cracks.
-- Every ghost shows the evidence in the editor (diagnostics, hover) and can be **exorcised**. A Quick Fix edits the file, or shows the migration (`/upgrade-agent`, the v1 hook JSON) when an automatic edit would be unsafe. Christmas comes back, piece by piece.
+- Every ghost shows the evidence in the editor (diagnostics, hover) and can be **exorcised**. A Quick Fix edits the file, or shows the migration (the v1 hook JSON) when an automatic edit would be unsafe. Christmas comes back, piece by piece.
 - When my agent pipeline is running, the characters get up and work, wearing badges of the model they run on.
 
 Nothing leaves your machine: no server, no API keys, no AI calls. It is static analysis of your own files.
@@ -61,7 +61,7 @@ The numbers, generated from the run logs (`docs/PIPELINE_REPORT.md`):
 | Kiro credits used | [[n]] |
 
 ## Challenges we ran into
-- **My own config was haunted.** While checking the official docs I found that headless `kiro-cli` runs default to the V2 harness, which would have ignored every V3 permission rule I wrote. My own IDE hooks were also in the pre-1.0 format. Both became test cases.
+- **My own config was haunted.** Headless `kiro-cli` runs default to the V2 harness, which would have ignored every V3 permission rule I wrote. My own IDE hooks were in the pre-1.0 format. And on the first real run, Kiro CLI silently rewrote eight old agent profiles to V3 — the agent then committed those changes along with its task, and my harness flagged it as an out-of-scope write. All three became test cases.
 - **Agents say "done" too early.** Self-reported completion wasn't enough, so the harness verifies every checked task. [[example of a caught false completion]]
 - **Making horror readable.** Rot spreads from the rule's prop, not from the agents, so the screen never blames a healthy agent. Only the final stage breaks everything.
 - [[one real blocker from BLOCKED.md and how it was resolved]]

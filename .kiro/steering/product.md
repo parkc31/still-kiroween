@@ -36,7 +36,7 @@ Kiro 에이전트를 몰래 잘못 이끄는 `.kiro`의 낡은 규칙을 크리�
 |---|---|---|---|
 | `dead-path` | possessing | steering이 가리키는 상대 경로(백틱 경로, 상대 링크, `#[[file:...]]`)가 없음 → 에이전트가 없는 파일을 따르라는 지시를 받는다 | scary |
 | `legacy-hook` | zombie | `.kiro/hooks/*.kiro.hook`(Kiro 1.0 이전 형식)이고 켜져 있음(`enabled`가 false 아님), `userTriggered` 아님 → Kiro IDE 1.0은 마이그레이션을 요구하고, CLI V3는 `.kiro/hooks/*.json`(v1)만 읽는다 | scary |
-| `legacy-agent` | zombie | `.kiro/agents/*.json`에 `toolsSettings`나 `allowedTools`가 있음. `permissions`가 없으면 CLI V3가 프로필 자체를 건너뛰고, 있어도 `toolsSettings`의 허용·거부 규칙은 읽히지 않는다 | scary |
+| `legacy-agent` | zombie | `.kiro/agents/*.json`에 `toolsSettings`나 `allowedTools`가 남아 있음. Kiro CLI 3.6+는 이런 프로필을 첫 로드 때 V3로 자동 변환하지만 예전 블록을 지우지 않고, V3·IDE 1.0은 `toolsSettings`를 읽지 않는다. **`toolsSettings`의 금지 명령 중 `permissions` deny에 없는 것이 있으면 "금지라고 적혀 있지만 실제로는 허용"** → scary. 그 밖(내용 일치, 또는 `permissions`가 아직 없어 다음 로드 때 자동 변환될 예정) → suspicious | 경우에 따라 |
 | `zero-match` | wandering | `inclusion: fileMatch` 패턴과 맞는 파일 0개 → 절대 로드되지 않는 규칙 | suspicious |
 | `broken-hook` | wandering | v1 hook(`.kiro/hooks/*.json`)이 가리키는 스크립트가 없음 | suspicious |
 - 판정 대상 규칙 파일: `.kiro/steering/*.md`, `.kiro/hooks/*`, `.kiro/agents/*.json`. spec 작업 목록은 판정하지 않는다.
@@ -45,7 +45,7 @@ Kiro 에이전트를 몰래 잘못 이끄는 `.kiro`의 낡은 규칙을 크리�
 
 ## 빙의
 - 에이전트 = `.kiro/agents/*.json|*.md`. 없으면 기본 `kiro` 하나.
-- 규칙 → 에이전트: (1) 에이전트 `resources`의 `file://` glob이 규칙 파일과 맞으면 빙의. (2) 기본 에이전트는 always steering, 맞는 파일이 있는 fileMatch steering에 빙의. (3) always steering은 모든 커스텀 에이전트에도 빙의한다 — 커스텀 에이전트는 기본으로 steering을 상속하기 때문(문서). 상속을 끄는 설정은 저장소 밖에 있어 보이지 않으므로 기본값을 가정하고, 패널에 "assumes default steering inheritance"를 작게 표시한다. (4) `legacy-agent`는 그 에이전트 자신에게 빙의한다(그 캐릭터가 좀비). (5) `legacy-hook`과 wandering은 아무에게도 빙의하지 않는다.
+- 규칙 → 에이전트: (1) 에이전트 `resources`의 `file://` glob이 규칙 파일과 맞으면 빙의. (2) 기본 에이전트는 always steering, 맞는 파일이 있는 fileMatch steering에 빙의. (3) always steering은 모든 커스텀 에이전트에도 빙의한다 — 커스텀 에이전트는 기본으로 steering을 상속하기 때문(문서). 단 `.kiro/settings/cli.json`에 `"chat.disableInheritingDefaultResources": true`가 있으면 상속하지 않으므로 resources에 적힌 것만 빙의한다. 이 파일이 없을 때만 패널에 "assumes default steering inheritance"를 작게 표시한다. (4) `legacy-agent`는 그 에이전트 자신에게 빙의한다(그 캐릭터가 좀비). (5) `legacy-hook`과 wandering은 아무에게도 빙의하지 않는다.
 
 ## 캐릭터 (에이전트)
 - `.kiro/agents`에 정의된 에이전트가 **항상** 캐릭터로 자기 자리에 있다 (누구나 설치 즉시 의미 있는 화면).
@@ -66,7 +66,7 @@ Kiro 에이전트를 몰래 잘못 이끄는 `.kiro`의 낡은 규칙을 크리�
 - 확장에서는 진짜 오늘 날짜. 웹 데모는 샘플의 `scannedAt` + "Let it rot" 재생(0 → 마지막 단계를 20초에).
 
 ## 퇴마 (exorcism)
-- 증거 코드별 제안: dead-path(줄 삭제 + 새 경로 고르라는 주석), legacy-hook(v1 JSON으로 옮긴 새 파일 내용 diff + "또는 Agent Hooks 패널의 업그레이드 배지"), legacy-agent("`kiro-cli`에서 `/upgrade-agent <name>`" + `toolsSettings`의 거부 규칙을 `permissions.rules` deny로 옮긴 예시), zero-match(패턴 삭제 제안), broken-hook(경로 줄 표시).
+- 증거 코드별 제안: dead-path(줄 삭제 + 새 경로 고르라는 주석), legacy-hook(v1 JSON으로 옮긴 새 파일 내용 diff + "또는 Agent Hooks 패널의 업그레이드 배지"), legacy-agent(`toolsSettings`에만 있는 금지 명령을 `permissions.rules` deny로 옮기고 `allowedTools`·`toolsSettings` 블록을 지우는 diff — 자동 적용 가능. `permissions`가 아직 없으면 "`/upgrade-agent <name>` 또는 다음 로드 때 자동 변환, 생성된 권한 검토" note), zero-match(패턴 삭제 제안), broken-hook(경로 줄 표시).
 - 확장: Quick Fix로 실제 파일 편집 (사용자가 누르는 동작). 웹 데모: 세션 안에서만 사라지고 diff 복사.
 - 퇴마 연출: 깨진 조각이 거꾸로 맞춰지며 그 자리만 크리스마스로 돌아온다.
 
@@ -74,7 +74,7 @@ Kiro 에이전트를 몰래 잘못 이끄는 `.kiro`의 낡은 규칙을 크리�
 **확정 (2026-11-27): 소프트 3D 클레이 + 벅샷 룰렛식 공포.** 세부는 design.md. 세부 에셋은 디자인 에이전트(spec `clay-skin`)가 만들고 사람이 G1에서 갤러리로 확인한다.
 
 ## 샘플 / 데모 저장소
-1. `haunted-demo` — 데모용 가짜 저장소(유령 5종: code-style.md dead-path→api-dev, security-review.kiro.hook legacy-hook, tester.json legacy-agent→tester, api-style.md zero-match, lint-on-save.json broken-hook). 화면에 "Demo" 표시. `scripts/make-demo-repo.sh`가 커밋 날짜를 과거로 맞춘 실제 git 저장소로도 만든다 (확장 영상 촬영용).
+1. `haunted-demo` — 데모용 가짜 저장소(유령 5종: code-style.md dead-path→api-dev, security-review.kiro.hook legacy-hook, tester.json legacy-agent(toolsSettings에만 `npm publish` 금지 → 실제로는 허용)→tester, api-style.md zero-match, lint-on-save.json broken-hook). 화면에 "Demo" 표시. `scripts/make-demo-repo.sh`가 커밋 날짜를 과거로 맞춘 실제 git 저장소로도 만든다 (확장 영상 촬영용).
 2. `christmas-ready` — 유령 0개.
 3. `still-kiroween` — 이 저장소 자체(도그푸딩). 실제 결과만, 조작 금지.
 

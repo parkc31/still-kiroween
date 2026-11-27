@@ -8,10 +8,10 @@
 > Hi! I'm building a Kiroween entry that flags Kiro config files that look alive but no longer take effect. Two quick questions so I don't report false positives:
 >
 > 1. In Kiro IDE 1.0, does a legacy `.kiro/hooks/*.kiro.hook` file (old `when`/`then` format, `enabled: true`, not `userTriggered`) still fire before it's migrated with the upgrade badge — or does it stay inactive until migrated? And does Kiro CLI V3 ever read `.kiro.hook` files, or only `.kiro/hooks/*.json` (v1)?
-> 2. For a custom agent JSON that has `toolsSettings`/`allowedTools` but no `permissions` block: the docs say CLI V3 skips the profile until `/upgrade-agent`. What does the user actually see when they run `kiro-cli chat --v3 --agent <name>` with such a profile — an error / exit code 4, or a silent fallback to the default agent?
+> 2. I noticed CLI 3.6.2 auto-upgrades a legacy agent JSON to V3 on load and keeps the old `allowedTools`/`toolsSettings` blocks in the file (plus `kiroUpgrade`). Is it intended that those old blocks stay, and is it right that anything added to `toolsSettings` afterwards is ignored (only `permissions` is read)?
 >
 > Thanks — the docs were great, I just want the tool to be exactly right.
 
 ## 답에 따라 바꿀 것
 - 1번이 "마이그레이션 전에도 실행된다"면: legacy-hook을 zombie(scary) → wandering(suspicious)로 낮추고 메시지를 "will stop working / should be migrated"로 바꾼다 (product.md, ghost-scanner requirements 3.2).
-- 2번이 "기본 에이전트로 조용히 넘어간다"면: 이게 더 무서운 이야기다. 영상 전후 비교 문구를 "you think tester is running, but Kiro silently used the default agent"로 바꾼다.
+- 2번이 "아니다, 변환 뒤에도 toolsSettings를 읽는다"면: legacy-agent (a)를 suspicious로 낮추고 영상 전후 비교 1을 legacy-hook으로 바꾼다. (12/3 녹화 전에 tester로 직접 확인하면 답이 없어도 된다)

@@ -65,7 +65,7 @@ const md = `# Pipeline Report — Still Kiroween
 | Spec tasks checked off by agents (events) | **${tot.byAgent} / ${tot.total}** (${pct}%) |
 | Spec tasks done (tasks.md) | ${tot.done} / ${tot.total} |
 | Human interventions (scripts/human.sh) | **${human.length}** |
-| Commands denied by agent permissions (log match) | **${denied}** |
+| Commands denied by agent permissions (seen in logs, lower bound) | **${denied}** |
 | Harness re-verified agent "done" claims (\`npm run verify\`) | ${vOk + vFail} checks · **${vFail} false completions caught** · ${vFixed} fixed by the agent itself |
 | Writes outside the agent's allowed folders (post-check) | **${scope}** |
 | Fatal stops (agent unavailable) | ${fatal} |

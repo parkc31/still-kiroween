@@ -21,7 +21,7 @@ tests/panel/*.test.ts, e2e/panel.spec.ts, README.md
 
 ## 샘플 만들기
 - `haunted-demo.json`은 손으로 쓰지 않는다. 사람이 `npm run demo-repo`로 만든 데모 git 저장소를 `node scripts/snapshot.mjs ../still-kiroween-demo src/samples/haunted-demo.json north-pole/gift-tracker --demo`로 스냅샷한다 (main 전용 작업). 통합 전에는 `fakes.ts`가 같은 모양의 작은 가짜 스냅샷을 쓴다.
-- 기대 결과(haunted-demo): 유령 5개 — code-style.md(dead-path→api-dev, 그리고 always라 모든 에이전트), security-review.kiro.hook(legacy-hook, zombie), tester.json(legacy-agent→tester), api-style.md(zero-match, wandering), lint-on-save.json(broken-hook, wandering). healthy: testing.md, design.md.
+- 기대 결과(haunted-demo): 유령 5개 — code-style.md(dead-path→api-dev, 그리고 always라 모든 에이전트), security-review.kiro.hook(legacy-hook, zombie), tester.json(legacy-agent (a): toolsSettings에만 npm publish 금지 → scary, →tester), api-style.md(zero-match, wandering), lint-on-save.json(broken-hook, wandering). healthy: testing.md, design.md.
 - `runs/demo.jsonl`: 사람이 실제 파이프라인을 돌린 뒤 `.still-kiroween/events.jsonl`에서 일부를 복사 (main 전용 작업).
 
 ## 테스트

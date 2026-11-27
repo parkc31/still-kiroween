@@ -32,6 +32,7 @@ I treated Kiro as a team I had to manage, not a chat box. I wrote the rules (ste
 ## Agent hooks
 - One Kiro 1.0 hook file (`.kiro/hooks/still-kiroween.json`) works in both IDE and CLI: re-scan on rule save (`PostFileSave`), log each session end (`Stop`), audit writes (`PostToolUse`). All are command actions, so they cost no credits. Fired [[n]] times.
 - My own first hooks were in the pre-1.0 `.kiro.hook` format. That discovery became one of the product's five ghost types.
+- On the first real run, Kiro CLI 3.6.2 silently upgraded eight old agent profiles to V3 — and kept their old `toolsSettings` blocks, which it no longer reads. That became the `legacy-agent` ghost.
 
 ## MCP
 - The `reviewer` agent uses **Playwright MCP** to open the web demo, take screenshots at each rot stage and write a review to `docs/reviews/`. [[what it caught]]

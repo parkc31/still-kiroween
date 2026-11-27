@@ -66,4 +66,10 @@ description: 기술 스택, 명령어, 의존성 고정, 테스트 규칙, Kiro 
 | postTaskExecution | PostTaskExec |
 | userTriggered | (없음 — manual steering 파일로 대체. 판정 제외) |
 - 예전 `when.patterns`(glob 배열) → v1 `matcher`(정규식) 변환은 퇴마 diff에서 `note`로 "check the regex"를 붙인다. `then.type`: `askAgent` → `agent`(prompt), `runCommand` → `command`.
-- 에이전트: "CLI V3 and IDE 1.0 don't read `toolsSettings`." `allowedTools`는 CLI 2.x 필드. 둘 중 하나가 있고 `permissions`가 없는 JSON 프로필은 CLI V3가 `/upgrade-agent`로 바꿀 때까지 건너뛴다.
+- 에이전트: "CLI V3 and IDE 1.0 don't read `toolsSettings`." `allowedTools`는 CLI 2.x 필드.
+- **실측 (2026-11-28, Kiro CLI 3.6.2)**: `permissions`가 없는 예전 JSON 프로필은 건너뛰지 않고 **첫 로드 때 자동으로 V3로 변환**된다. 로그: `[agent] Upgraded …/tester.json to the V3 format; the original is saved as …/tester.json.bak`. 변환 결과:
+  - `toolsSettings.shell.deniedCommands: ["git push.*"]` → `permissions.rules`에 `{ "capability": "shell", "match": ["git push*"], "effect": "deny" }` (끝의 `.*` → `*`)
+  - `allowedTools: ["read","shell"]` → `fs_read` allow, `shell` allow(전체)
+  - 예전 `allowedTools`·`toolsSettings` 블록은 **그대로 남고**, `"kiroUpgrade": { "revision", "fingerprint", "source" }`가 추가된다. 원본은 `.json.bak`.
+  - 그래서 변환 뒤 `toolsSettings`에 추가한 금지 명령은 아무 효과가 없다 → legacy-agent (a) 판정.
+- 워크스페이스 설정은 `.kiro/settings/cli.json`에 저장된다. 예: `{ "chat.disableInheritingDefaultResources": true }`. 같은 폴더의 `cli.json.lock`은 커밋하지 않는다(.gitignore).

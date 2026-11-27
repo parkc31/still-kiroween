@@ -44,12 +44,22 @@ w .kiro/hooks/security-review.kiro.hook <<'X'
 X
 git add -A; commit 2026-10-18 "chore: security review hook"
 
-# tester는 CLI 2.x 형식(toolsSettings) → V3는 프로필을 건너뛰고, git push 금지 규칙도 읽지 않는다
+# tester: Kiro CLI가 이미 V3로 자동 변환한 상태(kiroUpgrade). 그 뒤 누군가 toolsSettings에만 npm publish 금지를 추가 → 실제로는 허용
 w .kiro/agents/tester.json <<'X'
-{ "name": "tester",
+{
+  "name": "tester",
   "resources": ["file://.kiro/steering/testing.md"],
   "allowedTools": ["read", "shell"],
-  "toolsSettings": { "shell": { "deniedCommands": ["git push.*"] } } }
+  "toolsSettings": { "shell": { "deniedCommands": ["git push.*", "npm publish.*"] } },
+  "permissions": {
+    "rules": [
+      { "capability": "shell", "match": ["git push*"], "effect": "deny" },
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "shell", "effect": "allow" }
+    ]
+  },
+  "kiroUpgrade": { "revision": 3, "fingerprint": "sha256:demo", "source": "sha256:demo" }
+}
 X
 w .kiro/agents/api-dev.json <<'X'
 { "name": "api-dev",

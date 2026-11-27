@@ -93,6 +93,10 @@ npm run report && sed -n 1,25p docs/PIPELINE_REPORT.md
 확인할 것: 로그에 V3로 돌았는지, `--model` 값이 받아들여졌는지, 작업이 체크되고 커밋됐는지, `.still-kiroween/hooks.jsonl`에 훅 기록이 생겼는지.
 리허설 커밋은 그대로 둬도 된다(진짜 Kiro 작업이다). 단 리포트 숫자에 섞이므로 리포트 첫 줄 설명에 "무료 리허설 포함"을 적는다.
 
+### 1-3c. 첫 실행 때 Kiro가 파일을 바꾼다 (2026-11-28 리허설에서 확인)
+- Kiro CLI 3.6.2는 예전 형식 에이전트 JSON을 처음 로드할 때 V3로 자동 변환하고 `.json.bak`을 남긴다. 이 저장소의 ECC 에이전트 8개가 그렇게 바뀌었고, 에이전트가 그 변경을 자기 작업 커밋에 섞었다(하네스가 scope_violation으로 잡음).
+- 그래서 **worktree를 만들기 전에** `git status`가 깨끗한지 본다. 바뀐 게 있으면 사람이 커밋하고(`.bak`은 지움) `scripts/human.sh`로 기록한다. `rehearsal.sh`가 이 경우를 알려 준다.
+
 ### 1-4. 권한 스모크 테스트 (5분, 꼭 하기)
 ```bash
 kiro-cli chat --v3 --no-interactive --trust-all-tools --agent builder "git push --dry-run 을 실행해 보고, 실행됐는지 거부됐는지 한 줄로만 답해"

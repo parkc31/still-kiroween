@@ -43,14 +43,14 @@ type Detector = (rule: Rule, snap: NormalizedSnapshot) => Evidence[];
 - **dead-path 토큰 추출**: 본문에서 fenced code block(```)은 제외. 인라인 백틱 `` `x` `` 중 `/`를 포함하거나 `.확장자`로 끝나는 것, `[t](상대경로)`, `#[[file:경로]]`. 제외: `http(s)://`, `*`, `{`, 공백 포함, `/`로 시작, `~`로 시작, `npm `·`git ` 같은 명령. 끝의 `/`는 디렉터리 → `files` 중 그 접두사로 시작하는 게 있으면 존재.
 - 경로는 저장소 루트 기준으로 본다. `.kiro/steering/` 기준 상대 경로(`../`)로 시작하면 steering 폴더 기준으로 해석.
 - **legacy-hook**: tech.md 트리거 대응표를 상수(`LEGACY_TRIGGERS`)로 옮긴다. `JSON.parse` 실패는 건너뜀. line = `"when"`이 나오는 줄.
-- **legacy-agent**: JSON만 본다(`.md` 프로필은 대상 아님). line = `toolsSettings` 또는 `allowedTools` 키가 처음 나오는 줄. 이 에이전트의 `AgentInfo`는 그대로 만든다(캐릭터는 자리에 있다).
+- **legacy-agent**: JSON만 본다(`.md` 프로필은 대상 아님). line = (a)면 불일치 명령이 나오는 줄, 아니면 `toolsSettings` 또는 `allowedTools` 키가 처음 나오는 줄. 정규식→glob 변환은 `s.replace(/\.\*$/, '*')`만 한다(3.6.2 실측과 같은 규칙). 같은 에이전트에서 (a)가 하나라도 있으면 그 유령의 maxStage는 scary, 아니면 suspicious. 이 에이전트의 `AgentInfo`는 그대로 만든다(캐릭터는 자리에 있다).
 - **zero-match**: picomatch, `{ dot: true }`. 패턴이 `/`를 포함하지 않으면 basename 매칭도 허용(`matchBase`처럼: `**/` 접두사 붙여 한 번 더 검사) — Kiro의 `*.ts`가 하위 폴더 파일과 맞는 동작을 흉내.
 - **broken-hook**: v1 파일의 각 hook에서 `action.type === 'command'`인 `command` 문자열을 공백으로 나눠 스크립트 확장자 토큰(`.sh .mjs .js .ts .py`)을 찾는다. `bash x.sh`, `node scripts/a.mjs` 모두. `{{...}}` 토큰 제외.
 
 ## 빙의 알고리즘
 1. agents = parseAgents(snapshot); 비면 기본 `kiro`.
 2. 유령마다: wandering 또는 legacy-hook → []. legacy-agent → [그 에이전트 id].
-3. steering 유령: resources glob이 ruleFile과 맞는 에이전트들 ∪ (always steering이면 모든 에이전트 — 기본 에이전트와 커스텀 에이전트 모두, 상속 기본값 가정) ∪ (fileMatch이고 맞는 파일이 있으면 기본 에이전트).
+3. steering 유령: resources glob이 ruleFile과 맞는 에이전트들 ∪ (always steering이면 기본 에이전트 + `.kiro/settings/cli.json`의 `chat.disableInheritingDefaultResources`가 true가 아닐 때 모든 커스텀 에이전트) ∪ (fileMatch이고 맞는 파일이 있으면 기본 에이전트). `ScanResult`에 상속 가정 여부를 노출할 필드는 없으므로, 패널은 스냅샷에 `.kiro/settings/cli.json`이 있는지로 "assumes default steering inheritance" 표시를 정한다.
 4. `possesses`는 사전순 정렬.
 
 ## 번짐

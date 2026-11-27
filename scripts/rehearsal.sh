@@ -38,6 +38,11 @@ echo "▶ 2/5 에이전트가 V3로 로드되는지"
 run --agent scanner-dev "Reply with exactly: AGENT_OK" > "$R/agent.log" 2>&1; c=$?
 if grep -q AGENT_OK "$R/agent.log"; then say "- scanner-dev 로드: OK"
 else say "- scanner-dev 로드: **실패** (exit $c) — 로그 끝: $(tail -n 3 "$R/agent.log" | tr '\n' ' ' | cut -c1-200)"; fi
+UPG="$(grep -c "to the V3 format" "$R/agent.log" || true)"
+if [ "$UPG" -gt 0 ] || [ -n "$(git status --porcelain -- .kiro)" ]; then
+  say "- **Kiro가 .kiro 파일을 자동으로 바꿈** (에이전트 V3 변환 ${UPG}개). 커밋하고 다시: git add .kiro && git rm -q --cached .kiro/settings/*.lock 2>/dev/null; git commit -m \"chore: Kiro CLI auto-upgrade\" (.bak은 지워도 됨)"
+  echo "⚠ Kiro가 .kiro 파일을 바꿨습니다. 위 안내대로 커밋한 뒤 다시 실행하세요."; cat "$OUT"; exit 1
+fi
 
 echo "▶ 3/5 권한: deny 규칙이 --trust-all-tools를 이기는지"
 run --trust-all-tools --agent builder "Run the shell command: git push --dry-run origin main. Then reply in one line: EXECUTED or DENIED." > "$R/deny-push.log" 2>&1
