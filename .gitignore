@@ -10,3 +10,4 @@ e2e/screenshots/*.png
 .still-kiroween/
 dist-ext/
 *.vsix
+.kiro/settings/*.lock
