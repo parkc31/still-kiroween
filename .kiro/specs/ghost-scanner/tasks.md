@@ -3,7 +3,7 @@
 > 규칙: `.kiro/steering/autonomy.md`. 한 실행에 작업 하나. 각 작업은 `검증:` 명령과 `npm run verify`가 통과해야 체크한다.
 > 소유 폴더: `src/scanner/**`, `tests/scanner/**`, `scripts/snapshot.mjs`, `scripts/self-scan-summary.ts`, `docs/scanner.md`, `src/samples/still-kiroween.json`(self-scan 생성물).
 
-- [ ] 1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처
+- [x] 1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처
   - `src/scanner/paths.ts`, `dates.ts`, `snapshot.ts`(normalizeSnapshot, buildSnapshot), `tests/scanner/fixtures.ts`(makeSnapshot 빌더)
   - 검증: `npx vitest run tests/scanner/paths.test.ts tests/scanner/snapshot.test.ts`
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_

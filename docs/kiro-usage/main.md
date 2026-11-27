@@ -1,0 +1,6 @@
+# Kiro 활용 기록 — main 브랜치
+
+## 2024-11-27
+- **기능**: spec-driven development (ghost-scanner task 1)
+- **내용**: paths, dates, snapshot 정규화 모듈과 테스트 픽스처 작성 (44개 테스트)
+- **결과**: 스냅샷 정규화 로직 완성, buildSnapshot 도우미로 확장·스크립트·테스트가 같은 형식 공유
