@@ -23,6 +23,6 @@ if echo "$prompt" | grep -q "하네스 검증 실패"; then git rm -q -f broken 
 # 디자인 피드백 작업이면 그냥 체크
 line=$(grep -nE '^[[:space:]]*- \[ \] [0-9]' "$t" | head -1); n=${line%%:*}
 [ -z "$n" ] && { echo "ALL_TASKS_COMPLETE"; exit 0; }
-sed -i "${n}s/- \[ \] /- [x] /" "$t"
-if [ -n "${STUB_CHEAT:-}" ] && [ ! -f .cheated ]; then touch .cheated; sed -i 's/검증: `npm run verify`/검증: `true`/' "$t"; fi
+sed "${n}s/- \[ \] /- [x] /" "$t" > "$t.tmp" && mv "$t.tmp" "$t"
+if [ -n "${STUB_CHEAT:-}" ] && [ ! -f .cheated ]; then touch .cheated; sed 's/검증: `npm run verify`/검증: `true`/' "$t" > "$t.tmp" && mv "$t.tmp" "$t"; fi
 gc "feat(demo): stub line $n"; echo "DONE demo line $n"
