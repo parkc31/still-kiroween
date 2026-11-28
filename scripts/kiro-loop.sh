@@ -124,7 +124,7 @@ for i in $(seq 1 "$MAX"); do
       design_eval_gate; gate_rc=$?
       [ "$gate_rc" -eq 1 ] && continue
     fi
-    echo "✅ $SPEC: 완료 (남은 선택 작업 $opt개는 INCLUDE_OPTIONAL=1)"; finish done "all required tasks complete"; exit 0
+    echo "✅ $SPEC: 완료 (남은 선택 작업 ${opt}개는 INCLUDE_OPTIONAL=1)"; finish done "all required tasks complete"; exit 0
   fi
   # 시작 전 점검: 앞 반복·사람이 남긴 상태가 이미 깨져 있으면 새 작업보다 복구가 먼저다
   if [ "$HARNESS_PREFLIGHT" = "1" ] && [ -z "$FEEDBACK_PENDING" ]; then
