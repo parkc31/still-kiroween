@@ -1,5 +1,7 @@
 # 자율 실행 런북 — Kiro에게 Still Kiroween을 통째로 맡기는 법
 
+> **크레딧이 오는 날부터 제출까지 순서만 보려면 `docs/GO.md`.** 이 문서는 근거와 상세.
+
 > 이 문서는 **사람(박찬)용**이다. Kiro가 따르는 규칙은 `.kiro/steering/autonomy.md`에 따로 있다.
 > 목표: 크레딧이 들어오면 명령 몇 줄로 Kiro가 문서만 보고 spec 5개를 끝까지 구현하게 하고, 사람은 정해진 체크포인트 3번만 개입한다.
 
@@ -122,7 +124,9 @@ npm run demo-repo              # ../still-kiroween-demo : 커밋 날짜를 10월
 - 패널 spec(C) 8번 작업이 이걸 스냅샷해 웹 데모 샘플로 쓰고, 영상 촬영 때 Kiro IDE로 이 폴더를 열면 확장이 진짜 날짜 기준으로 유령과 번짐을 보여준다.
 
 ### 1-6. 디자인 (확정: 소프트 3D 클레이 + 벅샷 룰렛식 공포)
-- 세부 에셋은 디자인 에이전트 `design-dev`가 spec `clay-skin`으로 만든다. 사람은 G1에서 `src/scene/skins/clay/gallery.html`을 보고 고칠 점을 숫자로 적는다.
+- 세부 에셋은 디자인 에이전트 `design-dev`가 spec `clay-skin`으로 만든다. 입체감 규칙은 design.md "입체감 레시피"(Canvas 2D로 깊이를 만든다).
+- **평가자 루프(2026-11-28):** 만든 에이전트와 다른 `reviewer`가 갤러리를 열어 `docs/design/RUBRIC.md`로 4기준(depth·craft·horror·originality, 1~5)을 채점한다. 하나라도 4점 미만이면 "고칠 것"이 `9.N` 작업으로 추가돼 반복(최대 3회). 근거: 자기 결과를 후하게 평가하는 경향 때문에 별도 평가자를 까칠하게 조율하는 편이 쉽다 (Anthropic "Harness design for long-running application development").
+- 사람은 G1에서 갤러리를 보고 최종 판단한다. 진짜 3D가 필요하면 `docs/design/CLAY3D-OPTION.md`.
 
 ### 1-7. spec 검토 — 가장 중요한 30분
 에이전트는 spec이 틀려도 끝까지 간다. 그래서 병목은 실행이 아니라 **시작 전 spec 검토**다.
@@ -163,6 +167,10 @@ scripts/kiro-loop.sh kiro-extension  # main 전용: 실제 엔진 통합, 패키
 | `KIRO_FLAGS` | `chat --v3 --no-interactive [--trust-all-tools]` | 직접 주면 위 설정 무시. **--v3 빼지 말 것** |
 | `PIPELINE_CONF` | `scripts/pipeline.conf` | 모델 배정 파일 (Free 플랜이면 `scripts/pipeline.free.conf`) |
 | `HARNESS_VERIFY` | `1` | 작업이 체크되면 루프가 직접 `npm run verify`. 실패하면 다음 반복이 먼저 고친다 (`verify_failed` → `verify_fixed`) |
+| `HARNESS_PREFLIGHT` | `1` | 반복 시작 때(커밋이 바뀌었으면) 먼저 `npm run verify`. 이미 깨졌으면 새 작업 없이 복구만 (`preflight_failed`) |
+| `HARNESS_INTEGRITY` | `1` | 반복이 끝나면 `scripts/check-integrity.mjs`: tasks.md 체크박스 외 변경, 테스트 삭제·skip·`@ts-ignore`, 테스트 개수 감소를 잡아 되돌리게 함 (`integrity_violation`) |
+| `DESIGN_EVAL` / `DESIGN_EVAL_SPECS` / `DESIGN_EVAL_MAX` | `1` / `clay-skin` / `3` | 필수 작업이 끝나면 별도 reviewer가 `docs/design/RUBRIC.md`로 채점. 4점 미만이면 `9.N` 피드백 작업을 추가해 반복 |
+| `DESIGN_EVAL_MIN` · `REVIEW_MODEL` · `DESIGN_EVAL_PORT` | `4` · (기본 모델) · `5199` | 통과 점수 · 평가자 모델 · 갤러리 dev 서버 포트 |
 | `KIRO_AGENT` | `builder` | 사용할 에이전트 |
 | `ITER_TIMEOUT` | `45m` | 작업 하나 제한 시간 (macOS는 `brew install coreutils` 해야 적용) |
 | `STALL_LIMIT` | `2` | 진행 없는 반복이 몇 번이면 멈출지 |
@@ -192,7 +200,7 @@ scripts/kiro-loop.sh kiro-extension  # main 전용: 실제 엔진 통합, 패키
 | 12/5(토) 07:00 | 하드 마감 | — |
 
 **전후 비교 장면 (영상의 핵심 증거, 데모 저장소에서 진짜로 찍는다)**
-- legacy-agent: `kiro-cli chat --v3 --agent tester ...` → V3가 프로필을 건너뛴다(문서 기준. 실제로 어떤 메시지·종료 코드가 나오는지는 G2에서 확인, 4가 예상). 퇴마(`/upgrade-agent tester`) 뒤 다시 → 실행되고, `git push`를 시키면 거부됨.
+- legacy-agent (2026-11-28 실측으로 고침): Kiro CLI 3.6.2는 예전 프로필을 **건너뛰지 않고 첫 로드 때 V3로 자동 변환**하되 `toolsSettings`는 파일에 남긴다. 그 뒤 `toolsSettings`에만 `npm publish` 금지를 적으면 파일은 "금지"인데 `tester` 에이전트가 `npm publish --dry-run`을 **실행한다**. 녹화 전에 이 동작을 진짜로 확인하고(미검증), 퇴마(금지를 `permissions` deny로 옮김) 뒤 같은 요청이 거부되는 것까지 찍는다.
 - legacy-hook: `src/api/new.ts`를 만들어도 보안 리뷰가 안 뜸 → 퇴마(v1 JSON으로 옮김) 뒤 같은 동작 → 훅이 뜸.
 
 크레딧이 12/3 이후에 오면: 범위 줄이는 순서(노션 실행 계획) — Open VSX → replay → 배지·상태바 → e2e → 마지막 스킨 단계.

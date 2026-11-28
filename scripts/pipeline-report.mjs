@@ -52,6 +52,8 @@ if (args.includes('--tests')) {
 const credits = arg('--credits') ?? '-';
 const hookFires = existsSync(join(sk, 'hooks.jsonl')) ? readFileSync(join(sk, 'hooks.jsonl'), 'utf8').split('\n').filter(Boolean).length : 0;
 const vOk = count('verified'), vFail = count('verify_failed'), vFixed = count('verify_fixed'), scope = count('scope_violation'), fatal = count('fatal');
+const pre = count('preflight_failed'), integ = count('integrity_violation');
+const dPass = count('design_eval_pass'), dFail = count('design_eval_fail'), dGive = count('design_eval_giveup');
 const pct = tot.total ? Math.round((tot.byAgent / tot.total) * 100) : 0;
 
 const md = `# Pipeline Report — Still Kiroween
@@ -67,7 +69,10 @@ const md = `# Pipeline Report — Still Kiroween
 | Human interventions (scripts/human.sh) | **${human.length}** |
 | Commands denied by agent permissions (seen in logs, lower bound) | **${denied}** |
 | Harness re-verified agent "done" claims (\`npm run verify\`) | ${vOk + vFail} checks · **${vFail} false completions caught** · ${vFixed} fixed by the agent itself |
+| Broken states caught before a new task started (pre-flight verify) | **${pre}** |
+| Tampering with tasks.md / tests caught (integrity check) | **${integ}** |
 | Writes outside the agent's allowed folders (post-check) | **${scope}** |
+| Design evaluator rounds (separate reviewer agent, rubric) | ${dPass + dFail} · ${dFail} below threshold · ${dPass} passed${dGive ? ` · ${dGive} gave up (human decides)` : ''} |
 | Fatal stops (agent unavailable) | ${fatal} |
 | Hook firings (\`.kiro/hooks/still-kiroween.json\`, IDE + CLI) | ${hookFires} |
 | Stalls caught and auto-stopped | ${rows.reduce((a, r) => a + r.blocked, 0)} |
@@ -77,6 +82,16 @@ const md = `# Pipeline Report — Still Kiroween
 | Unit + property-based tests | ${tests} |
 | Wall-clock span of recorded runs | ${hours} h |
 | Kiro credits used | ${credits} |
+
+## What each guard caught
+| Guard | Caught | What it means |
+|---|---|---|
+| Deny rules (permissions) | ${denied}+ | commands the agent tried that Kiro refused (lower bound from logs) |
+| Pre-flight verify | ${pre} | an earlier task left the build broken; the next session had to repair it first |
+| Post-task verify | ${vFail} | agent checked a task off but \`npm run verify\` failed |
+| Integrity check | ${integ} | agent changed tasks.md or weakened tests instead of fixing the code |
+| Scope check | ${scope} | agent wrote outside its folders |
+| Design evaluator | ${dFail} | a separate agent scored the gallery below the bar and sent it back |
 
 ## By spec
 | Spec | Agent | Model | Done | By agent | Iterations | Blocked/stalled |

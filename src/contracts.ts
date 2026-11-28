@@ -127,7 +127,9 @@ export interface PipelineEvent {
   spec: string;
   agent: string;
   model: string;
-  type: 'loop_start' | 'iteration_start' | 'task_done' | 'blocked' | 'stalled' | 'timeout' | 'waiting_merge' | 'loop_done' | 'human' | 'verified' | 'verify_failed' | 'verify_fixed' | 'scope_violation' | 'fatal';
+  type: 'loop_start' | 'iteration_start' | 'task_done' | 'blocked' | 'stalled' | 'timeout' | 'waiting_merge' | 'loop_done' | 'human' | 'verified' | 'verify_failed' | 'verify_fixed' | 'scope_violation' | 'fatal'
+    | 'preflight_failed' | 'integrity_violation'
+    | 'design_eval_start' | 'design_eval_pass' | 'design_eval_fail' | 'design_eval_skipped' | 'design_eval_giveup';
   task?: string;
   note?: string;
 }

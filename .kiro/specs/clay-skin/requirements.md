@@ -24,3 +24,12 @@
 1. `src/scene/skins/clay/gallery.html`(+ `gallery.ts`): 캐릭터 4명 × 포즈 5종, 소품 3종 × 단계 3종, 배지·작은 유령·실루엣, 전체 방 3상태(평상시 / 번지는 중 / 마지막 단계 — 번짐은 `docs/reference/style/styles.html`의 haunt 방식으로 흉내).
 2. Playwright로 갤러리 스크린샷을 `docs/design/gallery-<날짜>.png`에 저장하는 스크립트 `tests/skins/gallery.e2e.ts`(e2e 설정 재사용 불가하면 `node scripts/` 대신 vitest에서 생략하고 BLOCKED에 사람 확인 요청).
 3. 성능: 전체 방 한 프레임 그리기 6ms 이하(480×300, DPR 2 기준 측정).
+
+## Requirement 5 — 입체감 (2026-11-28 추가)
+**배경:** "그냥 2D 같다"는 피드백. 진짜 3D로 바꾸지 않고 Canvas 2D 안에서 깊이를 만든다. 전환 여부는 G1에서 사람이 정한다.
+1. 모든 형태는 design.md "입체감 레시피" 1~4(키 라이트 일관, 접지 그림자, 림 라이트, 겹침 그림자)를 따라야 한다 (SHALL). 외곽선은 쓰지 않는다.
+2. 배경과 전경은 `c.t`에 맞춰 서로 반대로 ±0.6 논리 픽셀 이내로 천천히 움직여야 한다(시차). WHEN `reducedMotion`이면 THEN 움직이지 않아야 한다. 같은 `c.t`면 같은 그림이어야 한다.
+3. 전구와 모니터 화면 주변에 반경 12 논리 픽셀 이내의 빛 번짐이 있어야 한다.
+4. `shapes.ts`의 `softShadow()`, `rimLight()`, `glow()`가 이 효과를 한 곳에서 만들고, 다른 파일은 직접 그라데이션을 새로 만들지 않는다 (질감 일관성).
+5. 입체감 요소를 넣어도 6ms 성능 한도(Requirement 4.3)를 지켜야 한다.
+6. 평가 루프: 필수 작업이 끝나면 하네스가 평가자(reviewer)를 불러 `docs/design/RUBRIC.md`로 채점한다. 4개 기준 모두 4점 이상이면 통과, 아니면 "고칠 것"이 작업 `9.N`으로 추가된다(최대 3회). 이 작업의 `고칠 것` 밖은 건드리지 않는다.

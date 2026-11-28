@@ -21,6 +21,9 @@
 #   ITER_TIMEOUT(45m) STALL_LIMIT(2) INCLUDE_OPTIONAL(0)
 #   HARNESS_VERIFY(1) 작업이 체크되면 하네스가 npm run verify를 직접 돌려 확인. 실패하면 다음 반복 프롬프트에 실패 내용을 넣는다.
 #   VERIFY_TIMEOUT(15m)
+#   HARNESS_PREFLIGHT(1) 반복을 시작할 때마다(커밋이 바뀌었으면) 먼저 npm run verify. 앞 작업이 깨뜨린 상태에서 새 작업을 쌓지 않는다.
+#   HARNESS_INTEGRITY(1) 반복이 끝나면 scripts/check-integrity.mjs. tasks.md 체크박스 외 변경, 테스트 삭제·skip·@ts-ignore, 테스트 개수 감소를 잡아 되돌리게 한다.
+#   DESIGN_EVAL(1) DESIGN_EVAL_SPECS("clay-skin") 필수 작업이 끝나면 scripts/design-eval.sh(평가자 에이전트)로 채점. 미달이면 피드백 작업을 tasks.md에 추가하고 계속(최대 DESIGN_EVAL_MAX=3회).
 # ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
 SPEC="${1:?spec 이름이 필요합니다. 예: scripts/kiro-loop.sh ghost-scanner}"
@@ -30,6 +33,11 @@ KIRO_TRUST="${KIRO_TRUST:-all}"
 if [ "$KIRO_TRUST" = "scoped" ]; then DEFAULT_FLAGS="chat --v3 --no-interactive"; else DEFAULT_FLAGS="chat --v3 --no-interactive --trust-all-tools"; fi
 KIRO_FLAGS="${KIRO_FLAGS:-$DEFAULT_FLAGS}"
 HARNESS_VERIFY="${HARNESS_VERIFY:-1}"
+HARNESS_PREFLIGHT="${HARNESS_PREFLIGHT:-1}"
+HARNESS_INTEGRITY="${HARNESS_INTEGRITY:-1}"
+DESIGN_EVAL="${DESIGN_EVAL:-1}"
+DESIGN_EVAL_SPECS="${DESIGN_EVAL_SPECS:-clay-skin}"
+DESIGN_EVAL_MAX="${DESIGN_EVAL_MAX:-3}"
 VERIFY_TIMEOUT="${VERIFY_TIMEOUT:-15m}"
 KIRO_MODEL_FLAG="${KIRO_MODEL_FLAG---model}"
 ITER_TIMEOUT="${ITER_TIMEOUT:-45m}"
@@ -88,11 +96,49 @@ trap 'status stopped "${i:-0}" ""; event loop_done "" "interrupted"; exit 130' I
 
 echo "▶ $SPEC · 에이전트 $AGENT · 모델 $MODEL_NAME · 브랜치 $BRANCH · 남은 필수 $(open_required) · 선택 $(open_optional)"
 event loop_start "" "branch=$BRANCH max=$MAX"
-stall=0; i=0; FEEDBACK_PENDING=""
+stall=0; i=0; FEEDBACK_PENDING=""; FEEDBACK_HEAD=""; LAST_OK_SHA=""; INT_BASE="$BASE_SHA"; INT_PENDING=""
+
+# 디자인 평가 한 회차. 0=계속 진행(통과·건너뜀·횟수 소진), 1=피드백 작업을 추가했으니 루프를 이어간다
+design_eval_gate() {
+  local n out rc
+  n=$(( $(ls docs/reviews/design-eval-*.json 2>/dev/null | wc -l | tr -d ' ') + 1 ))
+  event design_eval_start "" "round=$n"
+  out="$(bash "$ROOT/scripts/design-eval.sh" "$n" "$SPEC" 2>&1)"; rc=$?
+  echo "$out" | tail -n 3 | sed 's/^/   │ /'
+  if [ "$rc" -eq 0 ]; then event design_eval_pass "" "round=$n $(echo "$out" | grep -E '^SCORES' | tail -1)"; return 0; fi
+  if [ "$rc" -ne 1 ]; then event design_eval_skipped "" "$(echo "$out" | tail -1 | cut -c1-200)"; return 0; fi
+  event design_eval_fail "" "round=$n $(echo "$out" | grep -E '^SCORES' | tail -1)"
+  if [ "$n" -ge "$DESIGN_EVAL_MAX" ]; then
+    echo "- [$SPEC] $(date '+%Y-%m-%d %H:%M') | 디자인 평가 ${n}회차에도 미달 | docs/reviews/design-eval-$n.md | G1에서 사람이 갤러리를 보고 판단" >> BLOCKED.md
+    event design_eval_giveup "" "round=$n"; return 0
+  fi
+  printf '\n- [ ] 9.%s 디자인 평가 %s회차 피드백 반영 — docs/reviews/design-eval-%s.md 의 "고칠 것"만 고친다 (범위 확장 금지)\n  - 검증: `npm run verify`\n' "$n" "$n" "$n" >> "$TASKS"
+  git add "$TASKS" docs/reviews docs/design >/dev/null 2>&1; git commit -qm "chore(harness): design-eval round $n feedback task" >/dev/null 2>&1 || true
+  INT_BASE="$(git rev-parse HEAD 2>/dev/null || echo "$INT_BASE")"
+  return 1
+}
 for i in $(seq 1 "$MAX"); do
   req="$(open_required)"; opt="$(open_optional)"
   if [ "$req" -eq 0 ] && { [ "$opt" -eq 0 ] || [ "${INCLUDE_OPTIONAL:-0}" != "1" ]; }; then
+    if [ "$DESIGN_EVAL" = "1" ] && [ -f "$ROOT/scripts/design-eval.sh" ] && printf ' %s ' "$DESIGN_EVAL_SPECS" | grep -q " $SPEC "; then
+      design_eval_gate; gate_rc=$?
+      [ "$gate_rc" -eq 1 ] && continue
+    fi
     echo "✅ $SPEC: 완료 (남은 선택 작업 $opt개는 INCLUDE_OPTIONAL=1)"; finish done "all required tasks complete"; exit 0
+  fi
+  # 시작 전 점검: 앞 반복·사람이 남긴 상태가 이미 깨져 있으면 새 작업보다 복구가 먼저다
+  if [ "$HARNESS_PREFLIGHT" = "1" ] && [ -z "$FEEDBACK_PENDING" ]; then
+    cur_sha="$(git rev-parse HEAD 2>/dev/null || echo none)"
+    if [ "$cur_sha" != "$LAST_OK_SHA" ]; then
+      PLOG="$SK/logs/${SPEC}-$(date +%m%d-%H%M%S)-it${i}-preflight.log"
+      # shellcheck disable=SC2086
+      if $VTO npm run verify >"$PLOG" 2>&1; then LAST_OK_SHA="$cur_sha"
+      else
+        event preflight_failed "$(first_open)" "$PLOG"; FEEDBACK="$(tail -n 40 "$PLOG")"; FEEDBACK_PENDING="1"
+        FEEDBACK_HEAD="[하네스 시작 전 점검 실패] 새 작업을 시작하기 전에 npm run verify가 이미 실패한다. 새 작업을 하지 말고 먼저 아래 실패를 고쳐 verify를 통과시킨 뒤 'fix(<spec>): ...'로 커밋하라. 테스트를 지우거나 약하게 만들지 마라."
+        echo "✗ 시작 전 점검 실패 → 이번 반복은 복구만 ($PLOG)"
+      fi
+    fi
   fi
   before=$((req + opt)); task="$(first_open)"; before_checked="$(checked_lines)"
   status working "$i" "$task"; event iteration_start "$task"
@@ -102,9 +148,9 @@ for i in $(seq 1 "$MAX"); do
   FULL_PROMPT="$PROMPT"
   if [ -n "$FEEDBACK" ]; then FULL_PROMPT="$PROMPT
 
-[하네스 검증 실패] 직전 반복에서 체크된 작업이 있었지만 하네스가 직접 돌린 npm run verify가 실패했다.
-새 작업을 시작하지 말고, 먼저 아래 실패를 고쳐 verify를 통과시킨 뒤 'fix(<spec>): ...'로 커밋하라.
---- verify 출력 끝부분 ---
+${FEEDBACK_HEAD:-[하네스 검증 실패] 직전 반복에서 체크된 작업이 있었지만 하네스가 직접 돌린 npm run verify가 실패했다.
+새 작업을 시작하지 말고, 먼저 아래 실패를 고쳐 verify를 통과시킨 뒤 'fix(<spec>): ...'로 커밋하라.}
+--- 하네스 출력 ---
 $FEEDBACK"; fi
   # ${arr[@]+...}: macOS 기본 bash 3.2에서 빈 배열 + set -u 오류를 피한다
   $TO "$KIRO_BIN" $KIRO_FLAGS --agent "$AGENT" ${MODEL_ARGS[@]+"${MODEL_ARGS[@]}"} "$FULL_PROMPT" >"$LOG" 2>&1
@@ -122,6 +168,15 @@ $FEEDBACK"; fi
   # 새로 체크된 작업마다 task_done
   newly="$(comm -13 <(printf '%s\n' "$before_checked" | sort) <(checked_lines | sort))"
   printf '%s\n' "$newly" | while IFS= read -r t; do [ -n "$t" ] && event task_done "$t"; done
+  # 무결성 검사: 통과를 만들려고 작업 목록·테스트를 건드렸는지 (되돌릴 때까지 기준 커밋을 옮기지 않는다)
+  INT_FEEDBACK=""
+  if [ "$HARNESS_INTEGRITY" = "1" ] && [ -n "$INT_BASE" ] && [ -f "$ROOT/scripts/check-integrity.mjs" ]; then
+    viol="$(node "$ROOT/scripts/check-integrity.mjs" "$INT_BASE" 2>/dev/null || true)"
+    if [ -n "$viol" ]; then
+      event integrity_violation "$task" "$(printf '%s' "$viol" | tr '\n\t' '  ' | cut -c1-300)"
+      INT_FEEDBACK="$viol"; echo "⚠ 무결성 위반: $(printf '%s' "$viol" | head -n 3 | tr '\t' ' ')"
+    else INT_BASE="$(git rev-parse HEAD 2>/dev/null || echo "$INT_BASE")"; fi
+  fi
   # 쓰기 범위 사후 검사: 에이전트 allow 목록 밖 파일을 바꿨는지 (deny 목록은 Kiro가 막고, 그 밖은 여기서 잡는다)
   if [ -n "$BASE_SHA" ] && [ -f "$ROOT/scripts/check-scope.mjs" ]; then
     outside="$(node "$ROOT/scripts/check-scope.mjs" "$AGENT" "$BASE_SHA" 2>/dev/null || true)"
@@ -137,12 +192,17 @@ $FEEDBACK"; fi
     VLOG="$SK/logs/${SPEC}-$(date +%m%d-%H%M%S)-it${i}-verify.log"
     # shellcheck disable=SC2086
     if $VTO npm run verify >"$VLOG" 2>&1; then
-      event verified "$task"; FEEDBACK_PENDING=""; [ -n "$was_pending" ] && { fixed=1; event verify_fixed "$task"; }
+      event verified "$task"; FEEDBACK_PENDING=""; LAST_OK_SHA="$(git rev-parse HEAD 2>/dev/null || echo none)"; [ -n "$was_pending" ] && { fixed=1; event verify_fixed "$task"; }
     else
-      event verify_failed "$task" "$VLOG"; FEEDBACK="$(tail -n 40 "$VLOG")"; FEEDBACK_PENDING="1"
+      event verify_failed "$task" "$VLOG"; FEEDBACK="$(tail -n 40 "$VLOG")"; FEEDBACK_PENDING="1"; FEEDBACK_HEAD=""
       echo "✗ 하네스 verify 실패 → 다음 반복에서 먼저 고치게 함 ($VLOG)"
     fi
   fi
+  if [ -n "$INT_FEEDBACK" ]; then
+    FEEDBACK="$INT_FEEDBACK
+$FEEDBACK"; FEEDBACK_PENDING="1"; fixed=0
+    FEEDBACK_HEAD="[하네스 무결성 위반] 직전 반복이 검사 자체를 바꿨다(위 목록). 새 작업을 하지 말고: tasks.md는 기준 커밋(git show ${INT_BASE:0:8}:<경로>)의 원문으로 되돌리고 체크박스만 바꿔라, 삭제한 테스트는 복원하고, skip·@ts-ignore는 지우고 실제로 고쳐 통과시켜라. 끝나면 'fix(<spec>): restore integrity'로 커밋하라."
+  elif [ -z "$FEEDBACK" ] && [ -z "$FEEDBACK_PENDING" ]; then FEEDBACK_HEAD=""; fi
   if grep -qE '^BLOCKED' "$LOG" || tail -n 1 "$LOG" | grep -q BLOCKED; then event blocked "$task"; status blocked "$i" "$task"; fi
   after=$(( $(open_required) + $(open_optional) ))
   # 진행 = (새로 체크됨 && verify 통과) 또는 (직전 verify 실패를 고침)

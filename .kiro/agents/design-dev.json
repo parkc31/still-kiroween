@@ -54,6 +54,12 @@
           ".vscodeignore",
           ".still-kiroween/**",
           "scripts/check-scope.mjs",
+          "scripts/check-integrity.mjs",
+          "scripts/design-eval.mjs",
+          "scripts/shot-gallery.mjs",
+          "tests/harness/**",
+          "docs/design/RUBRIC.md",
+          "docs/reviews/**",
           "scripts/hooks/**",
           "scripts/pipeline*.conf",
           "scripts/field-study*"

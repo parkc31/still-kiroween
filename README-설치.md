@@ -1,6 +1,6 @@
 # 설치와 실행 — 이 순서대로만 하면 된다
 
-자세한 설명은 **`docs/AUTONOMY.md`**. 여기에는 칠 명령만 적는다. (macOS 기준, 2026-11-27 새 폴더에서 처음부터 끝까지 시험함)
+**크레딧이 오는 날부터 제출까지의 순서는 `docs/GO.md`**, 자세한 설명은 **`docs/AUTONOMY.md`**. 여기에는 칠 명령만 적는다. (macOS 기준, 2026-11-27 새 폴더에서 처음부터 끝까지 시험함)
 
 ## A. 크레딧 오기 전 (총 40분)
 
@@ -25,6 +25,9 @@ bash scripts/rehearsal.sh --free            # 모델 ID가 헷갈리면 먼저 -
 
 # 5) 데모 저장소 (1분, 영상 촬영용)
 npm run demo-repo
+
+# 6) 안전장치 점검 (1분, 크레딧 안 씀) — 마지막 줄이 SELFTEST PASS여야 한다
+bash scripts/loop-selftest.sh
 ```
 
 ## B. 크레딧 들어온 날 (15분)

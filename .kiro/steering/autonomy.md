@@ -31,6 +31,7 @@ description: 사람 없이 혼자 끝까지 일하는 규칙. 작업 단위, 완
 
 ## 금지
 - `git push`, `git reset --hard`, `git clean`, `rm -rf`, `npm install`, `package.json` 수정, `src/contracts.ts` 수정, `.kiro/steering`·`.kiro/agents` 수정, 다른 spec 소유 폴더 수정 (structure.md)
+- `tasks.md`의 체크박스 외 변경(작업 추가·삭제·`검증:` 줄 수정), 테스트 파일 삭제, `.skip`·`.only`·`@ts-ignore` 추가, 테스트 개수 줄이기 — 하네스가 매 반복 확인하고 되돌리게 한다. 디자인 평가 피드백 작업(`9.N`)은 하네스가 추가한다.
 - 네트워크 요청이 필요한 테스트
 - 사람에게 질문하기, 확인 기다리기
 
