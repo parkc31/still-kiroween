@@ -9,7 +9,7 @@
 - [x] 2. git 날짜 조회 + 캐시 (exec 주입)
   - 검증: `npx vitest run tests/extension/gitDates.test.ts`
   - _Requirements: 1.2, 1.3_
-- [ ] 3. 진단·호버·상태 표시줄 문구 (순수)
+- [x] 3. 진단·호버·상태 표시줄 문구 (순수)
   - 검증: `npx vitest run tests/extension/diagnostics.test.ts tests/extension/hover.test.ts tests/extension/statusBar.test.ts`
   - _Requirements: 2.1, 2.2, 2.5_
 - [ ] 4. Quick Fix 편집 계산 (순수)
