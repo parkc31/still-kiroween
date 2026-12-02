@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import type { AgentLook, SkinContext } from '../../src/contracts';
+import { clay } from '../../src/scene/skins/clay';
+import { createClayImageSkin } from '../../src/scene/skins/clay-image';
+import { ASSET_NAMES, createImageLibrary, type AssetName, type ImageLibrary } from '../../src/scene/skins/clay-image/library';
+import { gptVariant, mascotAsset, mascotFamily } from '../../src/scene/skins/clay-image/mascots';
+import { ASSET_URLS } from '../../src/scene/skins/clay-image/urls';
+import { createFakeContext, type CanvasCall } from './fake-context';
+
+function look(model: string | null, index = 0): AgentLook {
+  return { agentId: 'a', displayName: 'A', model, index };
+}
+
+function libraryWith(ready: readonly AssetName[]): ImageLibrary {
+  const images = new Map(ready.map((name) => [name, { name } as unknown as CanvasImageSource]));
+  return { get: (name) => images.get(name) ?? null };
+}
+
+function context(): { c: SkinContext; readonly calls: readonly CanvasCall[] } {
+  const fake = createFakeContext();
+  return { c: { ctx: fake.ctx, t: 0, reducedMotion: false }, get calls() { return fake.calls; } };
+}
+
+const drawImages = (calls: readonly CanvasCall[]) => calls.filter((call) => call.name === 'drawImage');
+
+describe('clay image skin mascots', () => {
+  it('chooses the mascot family from the running model name', () => {
+    expect(mascotFamily(look('Claude Opus'))).toBe('claude');
+    expect(mascotFamily(look('Grok 4'))).toBe('grok');
+    expect(['GPT-5.6 Sol', 'Terra', 'Luna'].map((model) => mascotFamily(look(model)))).toEqual(['gpt', 'gpt', 'gpt']);
+    expect([0, 1, 2, 3].map((index) => mascotFamily(look(null, index)))).toEqual(['gpt', 'claude', 'grok', 'gpt']);
+  });
+
+  it('maps GPT sub-models to their charm and every family to its pose image', () => {
+    expect(['GPT-5.6 Sol', 'GPT Terra', 'GPT Luna', null].map(gptVariant)).toEqual(['sun', 'leaf', 'moon', 'sun']);
+    expect(mascotAsset('grok', 'blocked')).toBe('grok-blocked');
+  });
+
+  it('declares a bundled URL for every asset name', () => {
+    expect(Object.keys(ASSET_URLS).sort()).toEqual([...ASSET_NAMES].sort());
+    expect(ASSET_NAMES).toHaveLength(25);
+  });
+});
+
+describe('clay image skin drawing', () => {
+  it('draws the pose image at the logical 64x96 size with the feet on the baseline', () => {
+    const skin = createClayImageSkin(libraryWith(['claude-working']), clay);
+    const scene = context();
+    skin.drawAgent(scene.c, look('Claude Opus'), 100, 200, 'working', 0);
+    const [call] = drawImages(scene.calls);
+    expect(drawImages(scene.calls)).toHaveLength(1);
+    expect(call?.args.slice(1)).toEqual([68, 108, 64, 96]);
+  });
+
+  it('hangs the charm on GPT mascots only', () => {
+    const skin = createClayImageSkin(libraryWith(['gpt-seated', 'ornament-moon', 'claude-seated']), clay);
+    const gpt = context();
+    skin.drawAgent(gpt.c, look('GPT Luna'), 100, 200, 'seated', 0);
+    expect(drawImages(gpt.calls)).toHaveLength(2);
+    const claude = context();
+    skin.drawAgent(claude.c, look('Claude Opus'), 100, 200, 'seated', 0);
+    expect(drawImages(claude.calls)).toHaveLength(1);
+  });
+
+  it('stands still when reduced motion is requested', () => {
+    const skin = createClayImageSkin(libraryWith(['grok-celebrate']), clay);
+    const draw = (frame: number) => {
+      const fake = createFakeContext();
+      skin.drawAgent({ ctx: fake.ctx, t: 0, reducedMotion: true }, look('Grok'), 50, 150, 'celebrate', frame);
+      return drawImages(fake.calls)[0]?.args;
+    };
+    expect(draw(0.25)).toEqual(draw(0.75));
+  });
+
+  it('grays rule props by stage and restores them while exorcising', () => {
+    const skin = createClayImageSkin(libraryWith(['prop-clock']), clay);
+    const scary = context();
+    skin.drawProp(scary.c, 'clock', 80, 70, 'scary', 0);
+    expect(drawImages(scary.calls)).toHaveLength(1);
+    expect(scary.calls.some((call) => call.name === 'set:filter' && String(call.args[0]).includes('grayscale'))).toBe(true);
+    const restoring = context();
+    skin.drawProp(restoring.c, 'clock', 80, 70, 'scary', 0.5);
+    expect(drawImages(restoring.calls)).toHaveLength(2);
+  });
+});
+
+describe('clay image skin fallback', () => {
+  it('uses the code-drawn clay skin for everything while no image is ready', () => {
+    const skin = createClayImageSkin(libraryWith([]), clay);
+    const scene = context();
+    skin.drawBackground(scene.c, 480, 300);
+    skin.drawProp(scene.c, 'scroll', 40, 42, 'cute', 0);
+    skin.drawDesk(scene.c, 100, 268);
+    skin.drawAgent(scene.c, look(null), 100, 250, 'seated', 0);
+    skin.drawSilhouette(scene.c, 200, 250, 1);
+    skin.drawMiniGhost(scene.c, 60, 200);
+    expect(scene.calls.length).toBeGreaterThan(0);
+    expect(drawImages(scene.calls)).toHaveLength(0);
+  });
+
+  it('never loads images where no Image constructor exists', () => {
+    const library = createImageLibrary(ASSET_URLS);
+    expect(ASSET_NAMES.every((name) => library.get(name) === null)).toBe(true);
+  });
+
+  it('reports an image only after it has decoded', () => {
+    const images: { complete: boolean; naturalWidth: number; src: string; decoding: string }[] = [];
+    const library = createImageLibrary(ASSET_URLS, () => {
+      const image = { complete: false, naturalWidth: 0, src: '', decoding: '' };
+      images.push(image);
+      return image as unknown as HTMLImageElement;
+    });
+    expect(library.get('desk')).toBeNull();
+    images.forEach((image) => Object.assign(image, { complete: true, naturalWidth: 10 }));
+    expect(library.get('desk')).not.toBeNull();
+    expect(images).toHaveLength(25);
+  });
+});

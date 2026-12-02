@@ -73,6 +73,7 @@ export function createFakeContext(options: FakeContextOptions = {}): FakeCanvas 
     scale: method('scale'),
     setTransform: method('setTransform'),
     transform: method('transform'),
+    drawImage: method('drawImage'),
     fillText: method('fillText'),
     strokeText: method('strokeText'),
     setLineDash: method('setLineDash'),

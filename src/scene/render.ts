@@ -11,6 +11,7 @@ import {
   type FieldSource,
 } from './field';
 import { glitchAt, glitchBadgeText } from './glitch';
+import { roundProtectedCorners } from './protection';
 import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type SceneLayout } from './layout';
 import { silhouetteAt, silhouetteMask, type Silhouette } from './silhouette';
 const CELL_SIZE = 4;
@@ -66,11 +67,30 @@ export function renderFrame(
   drawProps(frameContext, layout.props, options.state, effects, skin);
   drawDesks(frameContext, layout.agents, skin);
   drawActors(frameContext, layout.agents, options.state, actors, options.phase, final, skin);
-  drawHauntingField(ctx, field, skin, sources, effects);
+  drawHauntingField(ctx, roundedField(field, layout, sources, options, final), skin, sources, effects);
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
   drawPossessionThreads(ctx, layout, options.state, skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
   return { layout, field, actors, silhouettes, hauntedRatio: field.ratio };
+}
+function roundedField(
+  field: FieldResult,
+  layout: SceneLayout,
+  sources: readonly FieldSource[],
+  options: RenderFrameOptions,
+  final: boolean,
+): FieldResult {
+  if (final || field.ratio === 0 && !sources.some((source) => source.spread > 0)) return field;
+  const areas = layout.agents.map((placement) => placement.protectedArea);
+  const unprotected = computeField({
+    sources,
+    protectedAreas: [],
+    cellSize: CELL_SIZE,
+    phase: options.phase,
+    reducedMotion: options.state.reducedMotion,
+    final,
+  });
+  return roundProtectedCorners(field, unprotected, areas);
 }
 interface RenderSource extends FieldSource {
   ghostId: string;

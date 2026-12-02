@@ -1,10 +1,10 @@
 import type { CreateSceneFn, ExorciseFn, HauntingAtFn, ScanFn, Skin } from '../contracts';
 import { exorcise as createExorcism, hauntingAt as calculateHaunting, scan as scanSnapshot } from '../scanner';
 import { createScene as createProductionScene } from '../scene';
-import { clay } from '../scene/skins/clay';
+import { clayImage } from '../scene/skins/clay-image';
 import { placeholderSkin } from '../scene/skins/placeholder';
 
-const preferredSkin: Skin | null = clay;
+const preferredSkin: Skin | null = clayImage;
 const sceneSkin = preferredSkin ?? placeholderSkin;
 
 /** The panel's only scanner and scene integration boundary. */

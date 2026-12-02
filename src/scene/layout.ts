@@ -8,23 +8,23 @@ import {
 
 const MAX_VISIBLE_AGENTS = 6;
 const AGENT_MARGIN_X = 44;
-const AGENT_TOP = 188;
-const AGENT_WIDTH = 48;
-const AGENT_HEIGHT = 78;
-const HEAD_OFFSET_Y = 8;
+const AGENT_TOP = 172;
+const AGENT_WIDTH = 64;
+const AGENT_HEIGHT = 84;
+const HEAD_OFFSET_Y = 24;
 const DESK_Y = 268;
 const PROP_WIDTH = 28;
 const PROP_HEIGHT = 28;
 
 const PROP_ANCHORS: readonly Point[] = [
-  { x: 40, y: 42 },
-  { x: 120, y: 42 },
-  { x: 200, y: 42 },
-  { x: 280, y: 42 },
-  { x: 360, y: 42 },
-  { x: 440, y: 42 },
-  { x: 80, y: 82 },
-  { x: 180, y: 82 },
+  { x: 36, y: 42 },
+  { x: 106, y: 42 },
+  { x: 176, y: 42 },
+  { x: 246, y: 42 },
+  { x: 306, y: 42 },
+  { x: 150, y: 92 },
+  { x: 230, y: 92 },
+  { x: 300, y: 92 },
 ];
 
 const STAGE_SEVERITY = { cute: 1, suspicious: 2, scary: 3 } as const;

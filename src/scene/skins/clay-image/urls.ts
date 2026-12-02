@@ -1,0 +1,30 @@
+import type { AssetName } from './library';
+
+/** Static `new URL` calls so the bundler emits and hashes every file. */
+export const ASSET_URLS: Readonly<Record<AssetName, string>> = {
+  'bg-room': new URL('./assets/bg-room.jpg', import.meta.url).href,
+  desk: new URL('./assets/desk.png', import.meta.url).href,
+  silhouette: new URL('./assets/silhouette.png', import.meta.url).href,
+  'mini-ghost': new URL('./assets/mini-ghost.png', import.meta.url).href,
+  'prop-scroll': new URL('./assets/prop-scroll.png', import.meta.url).href,
+  'prop-board': new URL('./assets/prop-board.png', import.meta.url).href,
+  'prop-clock': new URL('./assets/prop-clock.png', import.meta.url).href,
+  'ornament-sun': new URL('./assets/ornament-sun.png', import.meta.url).href,
+  'ornament-leaf': new URL('./assets/ornament-leaf.png', import.meta.url).href,
+  'ornament-moon': new URL('./assets/ornament-moon.png', import.meta.url).href,
+  'claude-seated': new URL('./assets/claude-seated.png', import.meta.url).href,
+  'claude-working': new URL('./assets/claude-working.png', import.meta.url).href,
+  'claude-celebrate': new URL('./assets/claude-celebrate.png', import.meta.url).href,
+  'claude-blocked': new URL('./assets/claude-blocked.png', import.meta.url).href,
+  'claude-waiting': new URL('./assets/claude-waiting.png', import.meta.url).href,
+  'gpt-seated': new URL('./assets/gpt-seated.png', import.meta.url).href,
+  'gpt-working': new URL('./assets/gpt-working.png', import.meta.url).href,
+  'gpt-celebrate': new URL('./assets/gpt-celebrate.png', import.meta.url).href,
+  'gpt-blocked': new URL('./assets/gpt-blocked.png', import.meta.url).href,
+  'gpt-waiting': new URL('./assets/gpt-waiting.png', import.meta.url).href,
+  'grok-seated': new URL('./assets/grok-seated.png', import.meta.url).href,
+  'grok-working': new URL('./assets/grok-working.png', import.meta.url).href,
+  'grok-celebrate': new URL('./assets/grok-celebrate.png', import.meta.url).href,
+  'grok-blocked': new URL('./assets/grok-blocked.png', import.meta.url).href,
+  'grok-waiting': new URL('./assets/grok-waiting.png', import.meta.url).href,
+};
