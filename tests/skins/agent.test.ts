@@ -157,8 +157,8 @@ describe('clay agent hats and poses', () => {
     const waiting = draw(0, 'GPT-5.6 Sol', 'waiting', 0.25);
 
     expect(hasArc(working.calls, 37, 30, 13)).toBe(true);
-    expect(hasRoundRect(working.calls, 3, 63, 11, 12)).toBe(true);
-    expect(hasRoundRect(working.calls, 46, 66, 11, 12)).toBe(true);
+    expect(hasRoundRect(working.calls, 1, 63, 11, 12)).toBe(true);
+    expect(hasRoundRect(working.calls, 49, 66, 11, 12)).toBe(true);
     expect(hasArc(blocked.calls, 28, 41.5, 13)).toBe(true);
     expect(hasRoundRect(waiting.calls, 44, 12, 8, 40)).toBe(true);
     expect(callsNamed(working.calls, 'rotate').some((call) => call.args[0] === 0.14)).toBe(true);

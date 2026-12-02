@@ -47,7 +47,7 @@ function propPalette(kind: PropKind, stage: Stage | null): PropPalette {
 }
 
 function drawWallMountShadow(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
-  softShadow(ctx, x + 8, y - height / 2 + 6, width, height, 0.32);
+  softShadow(ctx, x + 9, y - height / 2 + 9, width + 6, height + 4, 0.34);
 }
 
 function drawScroll(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {

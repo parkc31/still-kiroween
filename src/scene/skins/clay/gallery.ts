@@ -5,8 +5,8 @@ const LOGICAL_ROOM = { width: 480, height: 300 } as const;
 const TILE_RESOLUTION = 4;
 const ROOM_AGENT_SCALE = 1.6;
 const ROOM_BADGE_SCALE = 1.55;
-const ROOM_AGENT_START_X = 132;
-const ROOM_AGENT_GAP = 98;
+const ROOM_AGENT_START_X = 124;
+const ROOM_AGENT_GAP = 104;
 const AGENT_POSES = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const satisfies readonly AgentPose[];
 const PROP_KINDS = ['scroll', 'board', 'clock'] as const satisfies readonly PropKind[];
 const PROP_STAGES = ['cute', 'suspicious', 'scary'] as const satisfies readonly Stage[];
@@ -180,9 +180,8 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
 
 function agentProtection(centerX: number): readonly RoundedProtection[] {
   return [
-    { x: centerX - 32, y: 160, width: 64, height: 68, radius: 30 },
-    { x: centerX - 36, y: 211, width: 72, height: 67, radius: 28 },
-    { x: centerX - 39, y: 263, width: 78, height: 25, radius: 12 },
+    { x: centerX - 35, y: 160, width: 70, height: 70, radius: 35 },
+    { x: centerX - 42, y: 214, width: 84, height: 78, radius: 38 },
   ];
 }
 
@@ -200,7 +199,7 @@ export function isInsideRoundedProtection(pointX: number, pointY: number, area: 
 export function horrorColor(red: number, green: number, blue: number, spotlight: number, threshold: number): string {
   if (red > 135 && red > green * 1.45 && red > blue * 1.4) return clay.horror.accent;
   const luminance = (red * 0.3 + green * 0.59 + blue * 0.11) / 255;
-  const adjusted = Math.min(1, Math.pow(luminance, 0.8) * (0.42 + spotlight * 1.35));
+  const adjusted = Math.min(1, Math.pow(luminance, 0.8) * (0.4 + spotlight * 1.5));
   const level = Math.max(0, Math.min(3, Math.floor(adjusted * 3.6 + threshold / 16 - 0.42)));
   return clay.horror.levels[level] ?? clay.horror.levels[0];
 }

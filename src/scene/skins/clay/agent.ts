@@ -90,8 +90,8 @@ function poseLayout(pose: AgentPose, frame: number): PoseLayout {
       upperRotation: 0.14,
       leftArm: [-24, -34, 19, 7],
       rightArm: [4, -23, 19, 7],
-      leftLeg: [-27, -15, 11, 12],
-      rightLeg: [16, -12, 11, 12],
+      leftLeg: [-29, -15, 11, 12],
+      rightLeg: [19, -12, 11, 12],
       shadowWidth: 43 - Math.abs(wave) * 5,
     };
   }
@@ -128,7 +128,7 @@ function drawTorso(ctx: CanvasRenderingContext2D, x: number, y: number, pose: Ag
     return;
   }
   if (pose === 'working') {
-    blob(ctx, x - 14, y - 39, 28, 30, colors);
+    blob(ctx, x - 16, y - 40, 32, 31, colors);
     return;
   }
   blob(ctx, x - 15, y - 36, 30, 27, colors);

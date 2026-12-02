@@ -12,3 +12,5 @@
 - 2026-12-02 | spec-driven development: ghost-scanner task 10 added 1 performance test proving a 5,000-file snapshot scans within the 200 ms limit.
 - 2026-12-02 | spec-driven development: clay-skin task 9.3 resolved 5 final design findings with distinct pose silhouettes, rounded protection masks, separated room layers, a broken hook prop, and stronger wall AO; 286 tests pass.
 - 2026-12-02 | spec-driven development: clay-skin task 9.4 separated the desk from Luna, sharpened working silhouettes, rounded 4 protection masks, strengthened the horror spotlight, and added wall shadows to 3 props; 287 tests pass.
+- 2026-12-02 | 디자인 평가 피드백 반영(바이브 코딩, 사람 지시) | design-eval-5 craft 3점 지적 4개를 코드 스킨에서 수정하고 방 3상태를 2배 확대 캡처로 확인 | verify 291개 통과, 변경 파일 6개
+  - surprise: 시간 측정 테스트 3개가 기계 부하(load average 12)에서만 실패했다. 코드 문제가 아니라 부하가 내려간 뒤 재실행해 통과
