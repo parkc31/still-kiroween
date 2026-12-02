@@ -22,9 +22,26 @@ function hasArc(calls: readonly CanvasCall[], x: number, y: number, radius: numb
   return callsNamed(calls, 'arc').some((call) => call.args[0] === x && call.args[1] === y && call.args[2] === radius);
 }
 
+function hasRoundRect(calls: readonly CanvasCall[], x: number, y: number, width: number, height: number): boolean {
+  return callsNamed(calls, 'roundRect').some((call) => (
+    call.args[0] === x && call.args[1] === y && call.args[2] === width && call.args[3] === height
+  ));
+}
+
+function colorStops(calls: readonly CanvasCall[]): readonly string[] {
+  return callsNamed(calls, 'gradient.addColorStop').map((call) => String(call.args[2]));
+}
+
 function draw(index: number, model: string | null, pose: AgentPose = 'seated', frame = 0.25, reducedMotion = false): FakeCanvas {
   const fake = createFakeContext();
   drawAgent(skinContext(fake, reducedMotion), look(index, model), BOX_X, BOX_Y, pose, frame);
+  return fake;
+}
+
+function drawRole(agentId: string, index: number, model: string): FakeCanvas {
+  const fake = createFakeContext();
+  const roleLook: AgentLook = { agentId, displayName: agentId, model, index };
+  drawAgent(skinContext(fake), roleLook, BOX_X, BOX_Y, 'seated', 0);
   return fake;
 }
 
@@ -108,6 +125,39 @@ describe('clay agent hats and poses', () => {
     expect(hasArc(earmuffs.calls, 14, 20, 5)).toBe(true);
     expect(hasArc(earmuffs.calls, 46, 20, 5)).toBe(true);
     expect(hasArc(beanie.calls, 30, 6, 4)).toBe(true);
+  });
+
+  it('uses model-family hat silhouettes and colors to separate Luna from other models', () => {
+    const luna = draw(3, 'Luna Pro', 'seated', 0);
+    const claude = draw(2, 'Claude Opus', 'seated', 0);
+
+    expect(colorStops(luna.calls)).toEqual(expect.arrayContaining(['#f4f5ff', '#9ca6bd']));
+    expect(colorStops(claude.calls)).toEqual(expect.arrayContaining(['#ff9a8f', '#c95550']));
+    expect(hasArc(luna.calls, 14, 20, 5)).toBe(true);
+    expect(hasArc(claude.calls, 30, 6, 4)).toBe(true);
+  });
+
+  it('gives each agent role a distinct handheld tool', () => {
+    const scanner = drawRole('scanner', 0, 'GPT-5.6 Sol');
+    const scene = drawRole('scene', 1, 'Terra');
+    const panel = drawRole('panel', 2, 'Luna');
+    const extension = drawRole('extension', 3, 'Claude Opus');
+    const tools = [scanner, scene, panel, extension].map((fake) => JSON.stringify(fake.calls));
+
+    expect(new Set(tools).size).toBe(4);
+    expect(hasArc(scanner.calls, 10, 50, 5)).toBe(true);
+    expect(hasRoundRect(scene.calls, 8, 50, 3.5, 13)).toBe(true);
+    expect(hasRoundRect(panel.calls, 5, 45, 12, 15)).toBe(true);
+    expect(hasRoundRect(extension.calls, 6, 47, 11, 11)).toBe(true);
+  });
+
+  it('makes working lean and waiting raise one arm above the head', () => {
+    const working = draw(0, 'GPT-5.6 Sol', 'working', 0.25);
+    const waiting = draw(0, 'GPT-5.6 Sol', 'waiting', 0.25);
+
+    expect(hasArc(working.calls, 34, 29, 13)).toBe(true);
+    expect(hasRoundRect(working.calls, 16, 63, 9, 12)).toBe(true);
+    expect(hasRoundRect(waiting.calls, 44, 12, 8, 40)).toBe(true);
   });
 
   it('renders all five animated poses with distinct deterministic geometry', () => {

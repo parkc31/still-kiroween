@@ -2,6 +2,10 @@ import type { AgentLook, AgentPose, PropKind, SkinContext, Stage } from '../../.
 import { clay } from './index';
 
 const LOGICAL_ROOM = { width: 480, height: 300 } as const;
+const ROOM_AGENT_SCALE = 1.2;
+const ROOM_BADGE_SCALE = 1.25;
+const ROOM_AGENT_START_X = 164;
+const ROOM_AGENT_GAP = 78;
 const AGENT_POSES = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const satisfies readonly AgentPose[];
 const PROP_KINDS = ['scroll', 'board', 'clock'] as const satisfies readonly PropKind[];
 const PROP_STAGES = ['cute', 'suspicious', 'scary'] as const satisfies readonly Stage[];
@@ -126,6 +130,21 @@ function renderDetailGallery(reducedMotion: boolean): void {
   }
 }
 
+function drawScaled(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  draw: (scaledContext: SkinContext) => void,
+  reducedMotion: boolean,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  draw(skinContext(ctx, reducedMotion, 1600));
+  ctx.restore();
+}
+
 function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final: boolean): void {
   const c = skinContext(ctx, reducedMotion, 1600);
   clay.drawBackground(c, LOGICAL_ROOM.width, LOGICAL_ROOM.height);
@@ -134,16 +153,25 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
   clay.drawProp(c, 'clock', 258, 128, final ? 'scary' : 'cute', 0);
   clay.drawDesk(c, 320, 218);
   AGENTS.forEach((look, index) => {
-    const x = 170 + index * 74;
+    const x = ROOM_AGENT_START_X + index * ROOM_AGENT_GAP;
     const pose: AgentPose = index === 1 ? 'working' : index === 3 ? 'blocked' : 'seated';
-    clay.drawAgent(c, look, x, 268, pose, 0.4);
-    clay.drawBadge(c, look.model, x, 180, final ? 0.9 : 0);
+    drawScaled(ctx, x, 274, ROOM_AGENT_SCALE, (scaledContext) => {
+      clay.drawAgent(scaledContext, look, 0, 0, pose, 0.4);
+    }, reducedMotion);
+    drawScaled(ctx, x, 174, ROOM_BADGE_SCALE, (scaledContext) => {
+      clay.drawBadge(scaledContext, look.model, 0, 0, final ? 0.9 : 0);
+    }, reducedMotion);
   });
-  clay.drawMiniGhost(c, 410, 198);
+  clay.drawMiniGhost(c, 438, 220);
 }
 
 function protectedAgentRects(): readonly Rect[] {
-  return AGENTS.map((_, index) => ({ x: 140 + index * 74, y: 188, width: 60, height: 82 }));
+  return AGENTS.map((_, index) => ({
+    x: ROOM_AGENT_START_X + index * ROOM_AGENT_GAP - 36,
+    y: 176,
+    width: 72,
+    height: 100,
+  }));
 }
 
 function isInside(pointX: number, pointY: number, rect: Rect): boolean {

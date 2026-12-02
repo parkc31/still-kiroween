@@ -25,6 +25,16 @@ function colorStops(fake: FakeCanvas): readonly string[] {
   return callsNamed(fake.calls, 'gradient.addColorStop').map((call) => String(call.args[2]));
 }
 
+function hasArc(calls: readonly CanvasCall[], x: number, y: number, radius: number): boolean {
+  return callsNamed(calls, 'arc').some((call) => call.args[0] === x && call.args[1] === y && call.args[2] === radius);
+}
+
+function hasEllipse(calls: readonly CanvasCall[], x: number, y: number, radiusX: number, radiusY: number): boolean {
+  return callsNamed(calls, 'ellipse').some((call) => (
+    call.args[0] === x && call.args[1] === y && call.args[2] === radiusX && call.args[3] === radiusY
+  ));
+}
+
 describe('clay rule props', () => {
   it('draws deterministic and distinct scroll, board, and clock silhouettes', () => {
     const recordings = KINDS.map((kind) => draw(kind, 'cute').calls);
@@ -63,6 +73,24 @@ describe('clay rule props', () => {
     expect(draw('scroll', 'scary', -2).calls).toEqual(draw('scroll', 'scary', 0).calls);
     expect(draw('scroll', 'scary', 2).calls).toEqual(draw('scroll', 'scary', 1).calls);
     expect(draw('scroll', 'scary', Number.NaN).calls).toEqual(draw('scroll', 'scary', 0).calls);
+  });
+
+  it('adds wall overlap and floor contact shadows to mounted scrolls and boards', () => {
+    const scroll = draw('scroll', 'cute');
+    const board = draw('board', 'cute');
+
+    expect(hasEllipse(scroll.calls, 82, 55, 22, 15)).toBe(true);
+    expect(hasEllipse(scroll.calls, 80, 72, 22, 3)).toBe(true);
+    expect(hasEllipse(board.calls, 82, 52, 22.5, 18)).toBe(true);
+    expect(hasEllipse(board.calls, 80, 72, 21.5, 3)).toBe(true);
+  });
+
+  it('marks the hook clock with a clay hook and disconnected spring', () => {
+    const clock = draw('clock', 'cute');
+
+    expect(hasArc(clock.calls, 83, 19, 6)).toBe(true);
+    expect(hasArc(clock.calls, 100, 41, 2.5)).toBe(true);
+    expect(hasArc(clock.calls, 106, 51, 1.8)).toBe(true);
   });
 
   it.each(KINDS)('grounds the %s with contact and overlap shadows plus shared clay lighting', (kind) => {

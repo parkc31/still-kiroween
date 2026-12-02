@@ -25,15 +25,20 @@ const HAIR = { light: '#76503d', dark: '#35251f' } as const;
 const DARK = { light: '#59443b', dark: '#211713' } as const;
 const WHITE = { light: '#ffffff', dark: '#ddd8d4' } as const;
 const SILVER = { light: '#f4f5ff', dark: '#9ca6bd' } as const;
+const CORAL = { light: '#ff9a8f', dark: '#c95550' } as const;
 
 type ModelFamily = 'sol' | 'terra' | 'luna' | 'other' | 'none';
 type HatKind = 'santa' | 'elf' | 'earmuffs' | 'beanie';
+type AgentRole = 'scanner' | 'scene' | 'panel' | 'extension' | 'unknown';
+type LimbRect = readonly [number, number, number, number];
 
 interface PoseLayout {
+  readonly offsetX: number;
   readonly offsetY: number;
-  readonly leftArm: readonly [number, number, number, number];
-  readonly rightArm: readonly [number, number, number, number];
-  readonly seatedLegs: boolean;
+  readonly leftArm: LimbRect;
+  readonly rightArm: LimbRect;
+  readonly leftLeg: LimbRect;
+  readonly rightLeg: LimbRect;
   readonly shadowWidth: number;
 }
 
@@ -74,32 +79,38 @@ function hatKind(index: number): HatKind {
 function poseLayout(pose: AgentPose, frame: number): PoseLayout {
   const wave = Math.sin(frame * TAU);
   if (pose === 'working') {
-    return { offsetY: -Math.abs(wave) * 2, leftArm: [-22, -28, 18, 7], rightArm: [4, -28, 18, 7], seatedLegs: false, shadowWidth: 40 - Math.abs(wave) * 5 };
+    return {
+      offsetX: 4,
+      offsetY: -Math.abs(wave) * 2,
+      leftArm: [-24, -33, 18, 7],
+      rightArm: [5, -27, 17, 7],
+      leftLeg: [-18, -15, 9, 12],
+      rightLeg: [8, -14, 9, 12],
+      shadowWidth: 40 - Math.abs(wave) * 5,
+    };
   }
   if (pose === 'celebrate') {
-    return { offsetY: -Math.abs(wave) * 1.5, leftArm: [-21, -49, 7, 23], rightArm: [14, -49, 7, 23], seatedLegs: false, shadowWidth: 34 };
+    return { offsetX: 0, offsetY: -Math.abs(wave) * 1.5, leftArm: [-21, -49, 7, 23], rightArm: [14, -49, 7, 23], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 34 };
   }
   if (pose === 'blocked') {
-    return { offsetY: 2 + Math.abs(wave) * 0.5, leftArm: [-20, -29, 7, 19], rightArm: [13, -29, 7, 19], seatedLegs: false, shadowWidth: 45 };
+    return { offsetX: 0, offsetY: 2 + Math.abs(wave) * 0.5, leftArm: [-20, -29, 7, 19], rightArm: [13, -29, 7, 19], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 45 };
   }
   if (pose === 'waiting') {
-    return { offsetY: 0, leftArm: [-20, -29, 7, 19], rightArm: [14 + wave, -51, 7, 24], seatedLegs: false, shadowWidth: 43 };
+    return { offsetX: -2, offsetY: 0, leftArm: [-20, -29, 7, 19], rightArm: [15 + wave, -68, 8, 40], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 43 };
   }
-  return { offsetY: wave * 0.7, leftArm: [-20, -29, 7, 18], rightArm: [13, -29, 7, 18], seatedLegs: true, shadowWidth: 46 };
+  return { offsetX: 0, offsetY: wave * 0.7, leftArm: [-20, -29, 7, 18], rightArm: [13, -29, 7, 18], leftLeg: [-17, -13, 15, 9], rightLeg: [2, -13, 15, 9], shadowWidth: 46 };
+}
+
+function drawLimb(ctx: CanvasRenderingContext2D, x: number, y: number, rect: LimbRect, colors: ClayGradient): void {
+  const [offsetX, offsetY, width, height] = rect;
+  pill(ctx, x + offsetX, y + offsetY, width, height, Math.min(4, width / 2), colors);
 }
 
 function drawLimbs(ctx: CanvasRenderingContext2D, x: number, y: number, layout: PoseLayout, colors: ClayGradient): void {
-  const [leftX, leftY, leftWidth, leftHeight] = layout.leftArm;
-  const [rightX, rightY, rightWidth, rightHeight] = layout.rightArm;
-  pill(ctx, x + leftX, y + leftY, leftWidth, leftHeight, 4, colors);
-  pill(ctx, x + rightX, y + rightY, rightWidth, rightHeight, 4, colors);
-  if (layout.seatedLegs) {
-    pill(ctx, x - 17, y - 13, 15, 9, 4, DARK);
-    pill(ctx, x + 2, y - 13, 15, 9, 4, DARK);
-    return;
-  }
-  pill(ctx, x - 12, y - 15, 9, 12, 4, DARK);
-  pill(ctx, x + 3, y - 15, 9, 12, 4, DARK);
+  drawLimb(ctx, x, y, layout.leftArm, colors);
+  drawLimb(ctx, x, y, layout.rightArm, colors);
+  drawLimb(ctx, x, y, layout.leftLeg, DARK);
+  drawLimb(ctx, x, y, layout.rightLeg, DARK);
 }
 
 function drawFace(ctx: CanvasRenderingContext2D, x: number, y: number, blocked: boolean): void {
@@ -117,7 +128,16 @@ function drawScarf(ctx: CanvasRenderingContext2D, x: number, y: number, colors: 
   pill(ctx, x + 6, y - 34, 7, 13, 3, colors);
 }
 
-function drawHat(ctx: CanvasRenderingContext2D, x: number, y: number, kind: HatKind): void {
+function familyHat(family: ModelFamily, fallback: HatKind): HatKind {
+  if (family === 'sol') return 'santa';
+  if (family === 'terra') return 'elf';
+  if (family === 'luna') return 'earmuffs';
+  if (family === 'other') return 'beanie';
+  return fallback;
+}
+
+function drawHat(ctx: CanvasRenderingContext2D, x: number, y: number, fallback: HatKind, family: ModelFamily): void {
+  const kind = familyHat(family, fallback);
   if (kind === 'elf') {
     blob(ctx, x - 17, y - 75, 34, 20, CLAY_PALETTE.tree);
     pill(ctx, x - 18, y - 60, 36, 6, 3, CLAY_PALETTE.gold);
@@ -125,15 +145,17 @@ function drawHat(ctx: CanvasRenderingContext2D, x: number, y: number, kind: HatK
     return;
   }
   if (kind === 'earmuffs') {
-    pill(ctx, x - 15, y - 69, 30, 8, 4, CLAY_PALETTE.blue);
-    ball(ctx, x - 16, y - 60, 5, CLAY_PALETTE.blue);
-    ball(ctx, x + 16, y - 60, 5, CLAY_PALETTE.blue);
+    const colors = family === 'luna' ? SILVER : CLAY_PALETTE.blue;
+    pill(ctx, x - 15, y - 69, 30, 8, 4, colors);
+    ball(ctx, x - 16, y - 60, 5, colors);
+    ball(ctx, x + 16, y - 60, 5, colors);
     return;
   }
   if (kind === 'beanie') {
-    blob(ctx, x - 17, y - 73, 34, 18, CLAY_PALETTE.blue);
-    pill(ctx, x - 18, y - 60, 36, 7, 3.5, CLAY_PALETTE.blue);
-    ball(ctx, x, y - 74, 4, WHITE);
+    const colors = family === 'other' ? CORAL : CLAY_PALETTE.blue;
+    blob(ctx, x - 17, y - 73, 34, 18, colors);
+    pill(ctx, x - 18, y - 60, 36, 7, 3.5, colors);
+    ball(ctx, x, y - 74, 4, family === 'other' ? CLAY_PALETTE.gold : WHITE);
     return;
   }
   blob(ctx, x - 17, y - 75, 34, 21, CLAY_PALETTE.red);
@@ -165,6 +187,45 @@ function drawModelOrnament(ctx: CanvasRenderingContext2D, x: number, y: number, 
   }
 }
 
+function agentRole(look: AgentLook): AgentRole {
+  const identity = `${look.agentId} ${look.displayName}`.toLowerCase();
+  if (identity.includes('scanner')) return 'scanner';
+  if (identity.includes('scene')) return 'scene';
+  if (identity.includes('panel')) return 'panel';
+  if (identity.includes('extension')) return 'extension';
+  return 'unknown';
+}
+
+function drawScannerLens(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ball(ctx, x - 20, y - 30, 5, SILVER);
+  ball(ctx, x - 20, y - 30, 3.2, CLAY_PALETTE.blue);
+  pill(ctx, x - 18, y - 27, 3.5, 10, 1.75, DARK);
+}
+
+function drawSceneBrush(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  pill(ctx, x - 22, y - 30, 3.5, 13, 1.75, CLAY_PALETTE.gold);
+  blob(ctx, x - 23, y - 35, 6, 7, CLAY_PALETTE.red);
+}
+
+function drawPanelCard(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  pill(ctx, x - 25, y - 35, 12, 15, 3, DARK);
+  pill(ctx, x - 23, y - 33, 8, 9, 2, CLAY_PALETTE.monitor);
+}
+
+function drawExtensionPlug(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  pill(ctx, x - 24, y - 33, 11, 11, 3, CORAL);
+  pill(ctx, x - 22, y - 37, 2, 6, 1, DARK);
+  pill(ctx, x - 17, y - 37, 2, 6, 1, DARK);
+}
+
+function drawRoleAccessory(ctx: CanvasRenderingContext2D, look: AgentLook, x: number, y: number): void {
+  const role = agentRole(look);
+  if (role === 'scanner') drawScannerLens(ctx, x, y);
+  else if (role === 'scene') drawSceneBrush(ctx, x, y);
+  else if (role === 'panel') drawPanelCard(ctx, x, y);
+  else if (role === 'extension') drawExtensionPlug(ctx, x, y);
+}
+
 function drawCelebrateSparkles(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number): void {
   const pulse = 1.6 + Math.abs(Math.sin(frame * TAU)) * 0.9;
   ball(ctx, x - 26, y - 62, pulse, CLAY_PALETTE.gold);
@@ -175,18 +236,20 @@ export function drawAgent(c: SkinContext, look: AgentLook, x: number, y: number,
   if (![x, y].every(Number.isFinite)) return;
   const safeFrame = clampFrame(frame, c.reducedMotion);
   const layout = poseLayout(pose, safeFrame);
+  const baseX = x + layout.offsetX;
   const baseY = y + layout.offsetY;
   const bodyColors = BODY_COLORS[positiveIndex(look.index) % BODY_COLORS.length] ?? CLAY_PALETTE.red;
   const style = modelStyle(look.model);
 
   softShadow(c.ctx, x, y - 2.5, layout.shadowWidth, 5, pose === 'celebrate' ? 0.24 : 0.3);
-  drawLimbs(c.ctx, x, baseY, layout, bodyColors);
-  blob(c.ctx, x - 15, baseY - 36, 30, 27, bodyColors);
-  ball(c.ctx, x, baseY - 49, HEAD_RADIUS, CLAY_PALETTE.skin);
-  blob(c.ctx, x - 13, baseY - 62, 26, 12, HAIR);
-  drawFace(c.ctx, x, baseY, pose === 'blocked');
-  drawScarf(c.ctx, x, baseY, style.scarf);
-  drawHat(c.ctx, x, baseY, hatKind(look.index));
-  drawModelOrnament(c.ctx, x, baseY, style.family);
-  if (pose === 'celebrate') drawCelebrateSparkles(c.ctx, x, baseY, safeFrame);
+  drawLimbs(c.ctx, baseX, baseY, layout, bodyColors);
+  blob(c.ctx, baseX - 15, baseY - 36, 30, 27, bodyColors);
+  ball(c.ctx, baseX, baseY - 49, HEAD_RADIUS, CLAY_PALETTE.skin);
+  blob(c.ctx, baseX - 13, baseY - 62, 26, 12, HAIR);
+  drawFace(c.ctx, baseX, baseY, pose === 'blocked');
+  drawScarf(c.ctx, baseX, baseY, style.scarf);
+  drawRoleAccessory(c.ctx, look, baseX, baseY);
+  drawHat(c.ctx, baseX, baseY, hatKind(look.index), style.family);
+  drawModelOrnament(c.ctx, baseX, baseY, style.family);
+  if (pose === 'celebrate') drawCelebrateSparkles(c.ctx, baseX, baseY, safeFrame);
 }

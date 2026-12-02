@@ -46,8 +46,13 @@ function propPalette(kind: PropKind, stage: Stage | null): PropPalette {
   return palettes[stageIndex(stage)] ?? palettes[0];
 }
 
+function drawWallMountShadow(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
+  softShadow(ctx, x + 2, y - height / 2, width, height, 0.34);
+}
+
 function drawScroll(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  softShadow(ctx, x, y + 1, 38, 5);
+  drawWallMountShadow(ctx, x, y, 44, 30);
+  softShadow(ctx, x, y + 2, 44, 6, 0.34);
   pill(ctx, x - 17, y - 27, 34, 25, 7, palette.primary);
   softShadow(ctx, x, y - 23, 28, 4, 0.2);
   pill(ctx, x - 20, y - 30, 40, 7, 3.5, palette.secondary);
@@ -58,7 +63,8 @@ function drawScroll(ctx: CanvasRenderingContext2D, x: number, y: number, palette
 }
 
 function drawBoard(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  softShadow(ctx, x, y + 1, 37, 5);
+  drawWallMountShadow(ctx, x, y, 45, 36);
+  softShadow(ctx, x, y + 2, 43, 6, 0.34);
   pill(ctx, x - 19, y - 33, 38, 33, 6, palette.primary);
   softShadow(ctx, x, y - 14, 29, 5, 0.22);
   pill(ctx, x - 14, y - 28, 28, 23, 5, palette.secondary);
@@ -85,8 +91,21 @@ function drawClockHands(ctx: CanvasRenderingContext2D, x: number, y: number): vo
   ball(ctx, x, y, 2, DARK_CLAY);
 }
 
+function drawHookMark(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
+  pill(ctx, x - 2, y - 51, 4, 12, 2, DARK_CLAY);
+  ball(ctx, x + 3, y - 51, 6, DARK_CLAY);
+  ball(ctx, x + 2, y - 52, 3.2, palette.secondary);
+}
+
+function drawBrokenSpring(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ball(ctx, x + 20, y - 29, 2.5, DARK_CLAY);
+  pill(ctx, x + 21, y - 24, 5, 3, 1.5, DARK_CLAY);
+  ball(ctx, x + 26, y - 19, 1.8, DARK_CLAY);
+}
+
 function drawClock(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  softShadow(ctx, x, y + 1, 39, 6);
+  softShadow(ctx, x, y + 2, 43, 7, 0.34);
+  drawHookMark(ctx, x, y, palette);
   pill(ctx, x - 14, y - 8, 8, 9, 4, palette.primary);
   pill(ctx, x + 6, y - 8, 8, 9, 4, palette.primary);
   ball(ctx, x, y - 18, 18, palette.primary);
@@ -95,6 +114,7 @@ function drawClock(ctx: CanvasRenderingContext2D, x: number, y: number, palette:
   blob(ctx, x - 17, y - 39, 15, 10, palette.primary);
   blob(ctx, x + 2, y - 39, 15, 10, palette.primary);
   pill(ctx, x - 2, y - 40, 4, 6, 2, DARK_CLAY);
+  drawBrokenSpring(ctx, x, y);
   drawClockHands(ctx, x, y - 18);
 }
 
