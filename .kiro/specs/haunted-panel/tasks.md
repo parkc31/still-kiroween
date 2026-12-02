@@ -6,7 +6,7 @@
 - [x] 1. 엔진 경계와 가짜 엔진 (`engine.ts`, `fakes.ts`)
   - 검증: `npx vitest run tests/panel/fakes.test.ts`
   - _Requirements: 1.1_
-- [ ] 2. 상태 리듀서와 파생값 (`state.ts`, `derive.ts`, property test)
+- [x] 2. 상태 리듀서와 파생값 (`state.ts`, `derive.ts`, property test)
   - 검증: `npx vitest run tests/panel/state.test.ts tests/panel/derive.test.ts`
   - _Requirements: 4.1, 2.2_
 - [ ] 3. UI 렌더 함수 (`ui/*.ts`, `styles.css`)

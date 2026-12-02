@@ -1,3 +1,4 @@
 # Kiro usage — spec/haunted-panel
 
 - 2026-12-02 | Spec-driven development | Added the panel's isolated fake engine boundary with deterministic scan, haunting, exorcism, and scene contracts; 3 focused tests cover the fake integration surface.
+- 2026-12-02 | Spec-driven development | Added immutable panel reducer and derived state with severity sorting, 2 fast-check properties, and 7 focused tests; `npm run verify` passed 59 tests.
