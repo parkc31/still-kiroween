@@ -1,0 +1,1 @@
+- 2026-12-02 | Spec-driven development: Kiro implemented and verified the steering parser with 7 focused tests, covering defaults, comma-separated and array patterns, and malformed YAML fallback.
