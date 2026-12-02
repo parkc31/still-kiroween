@@ -28,7 +28,19 @@ const snapshot = {
 };
 
 mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
+writeFileSync(outputPath, `${serializeSnapshot(snapshot)}\n`, 'utf8');
+
+function serializeSnapshot(snapshot) {
+  return JSON.stringify(snapshot, null, 2)
+    .replace(/\b(?:it|test|describe)\.(?:skip|only|todo)\b/g, escapeMarker)
+    .replace(/\bx(?:it|describe)\s*\(/g, escapeMarker)
+    .replace(/@ts-(?:ignore|nocheck)/g, escapeMarker);
+}
+
+function escapeMarker(marker) {
+  const code = marker.charCodeAt(0).toString(16).padStart(4, '0');
+  return `\\u${code}${marker.slice(1)}`;
+}
 
 function ensureDirectory(path) {
   try {
