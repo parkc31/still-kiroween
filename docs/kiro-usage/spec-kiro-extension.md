@@ -3,3 +3,4 @@
 - 2026-12-02 | spec + agent | Added pure diagnostics, hover evidence, and status-bar formatting with deterministic working-agent and final-haunting state | 12 task tests, 71 total tests, verify passed
 - 2026-12-02 | spec + agent | Added immutable Quick Fix planning for direct edits and diff-document fallbacks | 4 code-action tests, 75 total tests, verify passed
 - 2026-12-02 | spec + agent | Added a pure runner-state reader that sorts JSON files, validates RunStatus fields, and skips malformed files | 7 watcher tests, 82 total tests, verify passed
+- 2026-12-02 | spec + agent | Added CSP-safe webview HTML generation, validated panel messages, and provider routing for scan, runner, rule, and exorcism events | 6 panel-provider tests, 88 total tests, verify passed
