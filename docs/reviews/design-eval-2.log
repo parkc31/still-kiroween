@@ -1,0 +1,42 @@
+[tool] Run Command
+[tool] status: Failed: Run Command
+curl이 막혔으니 curl 없이 다시 실행합니다.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @playwright/browser_navigate
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_take_screenshot
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] status: Pending
+[tool] status: Completed
+`docs/reviews/design-eval-2.json`을 썼습니다. 점수는 depth 4, craft 3, horror 4, originality 3입니다. craft와 originality가 기준 4에 못 미쳐 통과하지 못합니다.
+
+방 3상태는 개별로 확대하지 않고, 갤러리 전체 페이지 스크린샷 한 장으로만 봤습니다. 그래서 방 안 캐릭터 크기와 배지 판독성은 그 한 장을 보고 판단했습니다. 이 한계는 JSON의 `notes`에도 적었습니다.
+
+**1차에서 고쳐진 것:** Luna와 Claude의 모자 구분, waiting 포즈의 들어 올린 팔.
+
+**남은 지적(fails 5개):**
+- 방 안 캐릭터가 약 25px로 작고 배지 글자가 읽히지 않습니다.
+- seated, working, blocked 포즈의 몸통과 다리 형태가 거의 같습니다.
+- clock 소품이 hook을 뜻하는 모양이 아니라 일반 알람시계입니다.
+- 캐릭터 소지품이 너무 작아 구분 효과가 작습니다.
+- 규칙 소품 아래에 접촉 그림자와 AO가 약합니다.
+
+`.playwright-mcp/` 폴더(스크린샷과 콘솔 로그)는 제가 만든 임시 파일인데 지우지 못했습니다. `rm`이 권한 규칙에 막혀 있습니다. 사람이 지워야 합니다.
+
+EVAL_DONE
