@@ -8,3 +8,4 @@
 - 2026-12-02 | spec-driven development: haunted-panel task 9 regenerated the dogfooding snapshot and added a 196-event recorded pipeline replay for the web demo.
 - 2026-12-02 | spec-driven development: haunted-panel task 10 added 1 Playwright scenario covering demo load, rot progression, exorcism, and 4 captured screenshots.
 - 2026-12-02 | spec-driven development: kiro-extension task 9 wired the extension engine to the production scanner, updated the boundary expectation, and added 1 haunted-demo integration test asserting 5 diagnostics.
+- 2026-12-02 | verification loop: clay-skin preflight reran the scene performance check 3 times and the 284-test full suite once, confirming the 4 ms gate passes without cross-spec changes.
