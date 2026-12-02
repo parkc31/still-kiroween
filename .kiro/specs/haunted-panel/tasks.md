@@ -18,7 +18,7 @@
 - [x] 5. 웹 데모: 샘플 등록, Let it rot, 녹화 실행 재생기, URL 파라미터 (`webDemo.ts`, `urlParams.ts`, `src/samples/index.ts`)
   - 검증: `npx vitest run tests/panel/webDemo.test.ts tests/panel/urlParams.test.ts`
   - _Requirements: 3.1, 3.2, 3.3, 3.5_
-- [ ] 6. 퇴마 패널과 복사 (`ui/detail.ts`)
+- [x] 6. 퇴마 패널과 복사 (`ui/detail.ts`)
   - 검증: `npx vitest run tests/panel/detail.test.ts`
   - _Requirements: 3.4_
 - [ ] 7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween`)
