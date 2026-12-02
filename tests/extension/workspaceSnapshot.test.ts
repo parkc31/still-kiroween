@@ -93,15 +93,15 @@ describe('extension engine boundary', () => {
     lastModified: {}
   };
 
-  it('uses the fake scan until integration replaces the engine', () => {
+  it('uses the scanner for the default engine after integration', () => {
     const result = createExtensionEngine().scan(snapshot);
 
     expect(result.ghosts).toEqual([]);
     expect(result.agents).toEqual([{
-      id: 'tester',
-      displayName: 'tester',
+      id: 'kiro',
+      displayName: 'Kiro',
       resources: [],
-      isDefault: false
+      isDefault: true
     }]);
     expect(result.healthyRules).toEqual([
       '.kiro/agents/tester.json',

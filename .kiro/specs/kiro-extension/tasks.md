@@ -27,5 +27,5 @@
 - [x] 8. 패키징 확인
   - 검증: `npm run package`
   - _Requirements: 5.2_
-- [ ] 9. (main 전용) 실제 엔진 통합 (`engine.ts` 교체) + 데모 저장소 스냅샷으로 진단 수 검증 테스트
+- [x] 9. (main 전용) 실제 엔진 통합 (`engine.ts` 교체) + 데모 저장소 스냅샷으로 진단 수 검증 테스트
   - 검증: `npx vitest run tests/extension/integration.test.ts && npm run package`

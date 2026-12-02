@@ -1,10 +1,10 @@
 import type { RepoSnapshot, ScanFn, ScanResult } from '../contracts.js';
-import { fakeScan } from './fakes.js';
+import { scan as scanRepository } from '../scanner/index.js';
 
 export interface ExtensionEngine {
   scan(snapshot: RepoSnapshot): ScanResult;
 }
 
-export function createExtensionEngine(scan: ScanFn = fakeScan): ExtensionEngine {
+export function createExtensionEngine(scan: ScanFn = scanRepository): ExtensionEngine {
   return { scan };
 }
