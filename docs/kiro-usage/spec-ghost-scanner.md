@@ -5,3 +5,4 @@
 - 2026-12-02 | Spec-driven development: Kiro added legacy-hook and legacy-agent detectors with 8 focused tests covering all 10 trigger migrations, disabled/manual exclusions, V3 deny mismatches, migrated profiles, and automatic upgrades.
 - 2026-12-02 | Spec-driven development: Kiro implemented zero-match and broken-hook detectors with 8 focused tests for unmatched and empty patterns, basename globs, missing v1 command scripts, template tokens, and excerpts.
   - surprise: `rg` was unavailable in this workspace, so Kiro used `grep` for the required existing-code search.
+- 2026-12-02 | Spec-driven development: Kiro implemented deterministic possession resolution with 4 focused tests for resource globs, default loading, inherited steering settings, and legacy-agent self-possession.

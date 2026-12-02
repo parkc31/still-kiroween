@@ -31,7 +31,7 @@
     - _Requirements: 3.4, 3.5, 3.6_
 
 - [ ] 4. 유령 조립과 빙의
-  - [ ] 4.1 `possession.ts` — product.md 빙의 규칙 1~4 각각 테스트
+  - [x] 4.1 `possession.ts` — product.md 빙의 규칙 1~4 각각 테스트
     - 검증: `npx vitest run tests/scanner/possession.test.ts`
     - _Requirements: 4.3, 4.4_
   - [ ] 4.2 `index.ts`의 `scan()` — 판정 실행, kind/maxStage 결정, healthyRules, 결정적 정렬
