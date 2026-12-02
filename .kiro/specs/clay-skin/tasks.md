@@ -21,7 +21,7 @@
 - [x] 6. `index.ts`로 Skin 조립 + 결정성·성능 테스트
   - 검증: `npx vitest run tests/skins/index.test.ts`
   - _Requirements: 1.1, 1.3, 4.3_
-- [ ] 7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다
+- [x] 7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다
   - 검증: `npm run build`
   - _Requirements: 4.1_
 - [ ]* 8. 갤러리 스크린샷 저장
