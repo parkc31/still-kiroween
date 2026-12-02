@@ -1,0 +1,196 @@
+{"ts":"2026-11-27T14:53:41Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"loop_start","note":"branch=main max=1"}
+{"ts":"2026-11-27T14:53:41Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"iteration_start","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처"}
+{"ts":"2026-11-27T14:56:04Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"task_done","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처"}
+{"ts":"2026-11-27T14:56:04Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"scope_violation","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처","note":".kiro/agents/architect.json .kiro/agents/architect.json.bak .kiro/agents/build-error-resolver.json .kiro/agents/build-error-resolver.json.bak .kiro/agents/code-reviewer.json .kiro/agents/code-reviewer.json.bak .kiro/agents/planner.json .kiro/agents/planner.json.bak .kiro/agents/react-build-resolver."}
+{"ts":"2026-11-27T14:56:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"verified","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처"}
+{"ts":"2026-11-27T14:56:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"loop_done","note":"max iterations"}
+{"ts":"2026-11-27T15:00:55Z","spec":"-","agent":"human","model":"-","type":"human","note":"리허설: Kiro CLI 3.6.2가 ECC 에이전트 8개를 V3로 자동 변환(.bak 생성), 에이전트 커밋에 섞임 → 사람이 정리"}
+{"ts":"2026-12-02T03:25:20Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/haunted-room max=40"}
+{"ts":"2026-12-02T03:25:20Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/haunted-panel max=40"}
+{"ts":"2026-12-02T03:25:20Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/ghost-scanner max=40"}
+{"ts":"2026-12-02T03:25:20Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"loop_start","note":"branch=spec/kiro-extension max=40"}
+{"ts":"2026-12-02T03:25:20Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"loop_start","note":"branch=spec/clay-skin max=40"}
+{"ts":"2026-12-02T03:25:27Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`: blob/pill/ball + `softShadow`·`rim"}
+{"ts":"2026-12-02T03:25:27Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"1. 엔진 경계와 가짜 엔진 (`engine.ts`, `fakes.ts`)"}
+{"ts":"2026-12-02T03:25:27Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"1. 시드 난수, placeholder skin (contracts의 Skin 전체 구현)"}
+{"ts":"2026-12-02T03:25:27Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"1. 엔진 경계, 가짜 엔진, 워크스페이스 스냅샷 (순수)"}
+{"ts":"2026-12-02T03:25:27Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:28:08Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"2.1 front matter와 steering 파서 (`frontmatter.ts`, `parse/steering.ts`) — inclusio"}
+{"ts":"2026-12-02T03:28:11Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:28:11Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:28:25Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"1. 엔진 경계, 가짜 엔진, 워크스페이스 스냅샷 (순수)"}
+{"ts":"2026-12-02T03:28:28Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"1. 엔진 경계, 가짜 엔진, 워크스페이스 스냅샷 (순수)"}
+{"ts":"2026-12-02T03:28:28Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"2. git 날짜 조회 + 캐시 (exec 주입)"}
+{"ts":"2026-12-02T03:29:31Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"2. git 날짜 조회 + 캐시 (exec 주입)"}
+{"ts":"2026-12-02T03:29:35Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"2. git 날짜 조회 + 캐시 (exec 주입)"}
+{"ts":"2026-12-02T03:29:35Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"3. 진단·호버·상태 표시줄 문구 (순수)"}
+{"ts":"2026-12-02T03:29:40Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"1. 엔진 경계와 가짜 엔진 (`engine.ts`, `fakes.ts`)"}
+{"ts":"2026-12-02T03:29:44Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"1. 엔진 경계와 가짜 엔진 (`engine.ts`, `fakes.ts`)"}
+{"ts":"2026-12-02T03:29:44Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"2. 상태 리듀서와 파생값 (`state.ts`, `derive.ts`, property test)"}
+{"ts":"2026-12-02T03:29:48Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"1. 시드 난수, placeholder skin (contracts의 Skin 전체 구현)"}
+{"ts":"2026-12-02T03:29:51Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"1. 시드 난수, placeholder skin (contracts의 Skin 전체 구현)"}
+{"ts":"2026-12-02T03:29:51Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"2. 배치 계산 `layout.ts` (+ property test)"}
+{"ts":"2026-12-02T03:30:00Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`: blob/pill/ball + `softShadow`·`rim"}
+{"ts":"2026-12-02T03:30:03Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`: blob/pill/ball + `softShadow`·`rim"}
+{"ts":"2026-12-02T03:30:03Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"2. 방 배경과 책상 (`room.ts`)"}
+{"ts":"2026-12-02T03:30:08Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"2.2 에이전트 파서 (`parse/agents.ts`) — json/md, file:// resources, 기본 에이전트"}
+{"ts":"2026-12-02T03:30:11Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:30:11Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:31:48Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"2. 방 배경과 책상 (`room.ts`)"}
+{"ts":"2026-12-02T03:31:51Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"2. 방 배경과 책상 (`room.ts`)"}
+{"ts":"2026-12-02T03:31:51Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)"}
+{"ts":"2026-12-02T03:31:56Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"3. 진단·호버·상태 표시줄 문구 (순수)"}
+{"ts":"2026-12-02T03:31:59Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"3. 진단·호버·상태 표시줄 문구 (순수)"}
+{"ts":"2026-12-02T03:31:59Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"4. Quick Fix 편집 계산 (순수)"}
+{"ts":"2026-12-02T03:32:55Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"4. Quick Fix 편집 계산 (순수)"}
+{"ts":"2026-12-02T03:32:59Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"4. Quick Fix 편집 계산 (순수)"}
+{"ts":"2026-12-02T03:32:59Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"5. 러너 상태 감시 (`runsWatcher.ts`)"}
+{"ts":"2026-12-02T03:33:00Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"2. 상태 리듀서와 파생값 (`state.ts`, `derive.ts`, property test)"}
+{"ts":"2026-12-02T03:33:03Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"2. 상태 리듀서와 파생값 (`state.ts`, `derive.ts`, property test)"}
+{"ts":"2026-12-02T03:33:03Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"3. UI 렌더 함수 (`ui/*.ts`, `styles.css`)"}
+{"ts":"2026-12-02T03:33:08Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"2. 배치 계산 `layout.ts` (+ property test)"}
+{"ts":"2026-12-02T03:33:11Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"2. 배치 계산 `layout.ts` (+ property test)"}
+{"ts":"2026-12-02T03:33:11Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"3. 오염 필드 `field.ts` (+ property tests Q1~Q3)"}
+{"ts":"2026-12-02T03:33:44Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:33:44Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"2.3 hook 파서(예전 .kiro.hook + v1 JSON)와 에이전트 legacy 키 기록 (`parse/hooks.ts`, `parse"}
+{"ts":"2026-12-02T03:33:48Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"2. 규칙 파서"}
+{"ts":"2026-12-02T03:33:48Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:34:29Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"5. 러너 상태 감시 (`runsWatcher.ts`)"}
+{"ts":"2026-12-02T03:34:33Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"5. 러너 상태 감시 (`runsWatcher.ts`)"}
+{"ts":"2026-12-02T03:34:33Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"6. 웹뷰 HTML 생성과 메시지 처리 (순수 부분 + provider)"}
+{"ts":"2026-12-02T03:34:42Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)"}
+{"ts":"2026-12-02T03:34:45Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)"}
+{"ts":"2026-12-02T03:34:45Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)"}
+{"ts":"2026-12-02T03:35:31Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"3. 오염 필드 `field.ts` (+ property tests Q1~Q3)"}
+{"ts":"2026-12-02T03:35:35Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"3. 오염 필드 `field.ts` (+ property tests Q1~Q3)"}
+{"ts":"2026-12-02T03:35:35Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"4. 실루엣 `silhouette.ts`"}
+{"ts":"2026-12-02T03:36:16Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)"}
+{"ts":"2026-12-02T03:36:19Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)"}
+{"ts":"2026-12-02T03:36:19Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)"}
+{"ts":"2026-12-02T03:36:38Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"3.1 dead-path (`detect/deadPath.ts`) — 코드 블록 제외, URL·glob 제외, 디렉터리 접두사"}
+{"ts":"2026-12-02T03:36:42Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:36:42Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:36:51Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"3. UI 렌더 함수 (`ui/*.ts`, `styles.css`)"}
+{"ts":"2026-12-02T03:36:54Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"3. UI 렌더 함수 (`ui/*.ts`, `styles.css`)"}
+{"ts":"2026-12-02T03:36:54Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"4. 호스트 브리지와 모드 판별 (`hostBridge.ts`, `boot.ts`)"}
+{"ts":"2026-12-02T03:37:30Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"6. 웹뷰 HTML 생성과 메시지 처리 (순수 부분 + provider)"}
+{"ts":"2026-12-02T03:37:34Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"6. 웹뷰 HTML 생성과 메시지 처리 (순수 부분 + provider)"}
+{"ts":"2026-12-02T03:37:34Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"7. vscode 어댑터와 activate 등록 (진단, 호버, Quick Fix, 파일 배지, 상태 표시줄, 명령, 감시, 디바운스)"}
+{"ts":"2026-12-02T03:37:57Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)"}
+{"ts":"2026-12-02T03:38:00Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)"}
+{"ts":"2026-12-02T03:38:00Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"6. `index.ts`로 Skin 조립 + 결정성·성능 테스트"}
+{"ts":"2026-12-02T03:38:43Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"4. 실루엣 `silhouette.ts`"}
+{"ts":"2026-12-02T03:38:46Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"4. 실루엣 `silhouette.ts`"}
+{"ts":"2026-12-02T03:38:46Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"5. 캐릭터 상태 기계 `actors.ts`"}
+{"ts":"2026-12-02T03:39:29Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"3.2 legacy-hook, legacy-agent (`detect/legacyHook.ts`, `detect/legacyAgent.ts`) "}
+{"ts":"2026-12-02T03:39:32Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:39:32Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:39:50Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"4. 호스트 브리지와 모드 판별 (`hostBridge.ts`, `boot.ts`)"}
+{"ts":"2026-12-02T03:39:54Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"4. 호스트 브리지와 모드 판별 (`hostBridge.ts`, `boot.ts`)"}
+{"ts":"2026-12-02T03:39:54Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"5. 웹 데모: 샘플 등록, Let it rot, 녹화 실행 재생기, URL 파라미터 (`webDemo.ts`, `urlParams.ts`, `"}
+{"ts":"2026-12-02T03:40:45Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"6. `index.ts`로 Skin 조립 + 결정성·성능 테스트"}
+{"ts":"2026-12-02T03:40:49Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"6. `index.ts`로 Skin 조립 + 결정성·성능 테스트"}
+{"ts":"2026-12-02T03:40:49Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다"}
+{"ts":"2026-12-02T03:41:30Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"7. vscode 어댑터와 activate 등록 (진단, 호버, Quick Fix, 파일 배지, 상태 표시줄, 명령, 감시, 디바운스)"}
+{"ts":"2026-12-02T03:41:34Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"7. vscode 어댑터와 activate 등록 (진단, 호버, Quick Fix, 파일 배지, 상태 표시줄, 명령, 감시, 디바운스)"}
+{"ts":"2026-12-02T03:41:34Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"8. 패키징 확인"}
+{"ts":"2026-12-02T03:41:41Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"5. 캐릭터 상태 기계 `actors.ts`"}
+{"ts":"2026-12-02T03:41:45Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"5. 캐릭터 상태 기계 `actors.ts`"}
+{"ts":"2026-12-02T03:41:45Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"6. 글리치와 퇴마 애니메이션 `glitch.ts`, `exorcismFx.ts`"}
+{"ts":"2026-12-02T03:42:23Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"task_done","task":"8. 패키징 확인"}
+{"ts":"2026-12-02T03:42:27Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"verified","task":"8. 패키징 확인"}
+{"ts":"2026-12-02T03:42:27Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"iteration_start","task":"9. (main 전용) 실제 엔진 통합 (`engine.ts` 교체) + 데모 저장소 스냅샷으로 진단 수 검증 테스트"}
+{"ts":"2026-12-02T03:42:40Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:42:40Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"3.3 zero-match, broken-hook (broken-hook은 v1 JSON hook만)"}
+{"ts":"2026-12-02T03:42:44Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"3. 판정기 5종"}
+{"ts":"2026-12-02T03:42:44Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"4. 유령 조립과 빙의"}
+{"ts":"2026-12-02T03:42:45Z","spec":"kiro-extension","agent":"extension-dev","model":"GPT-5.6 Luna","type":"waiting_merge","task":"9. (main 전용) 실제 엔진 통합 (`engine.ts` 교체) + 데모 저장소 스냅샷으로 진단 수 검증 테스트"}
+{"ts":"2026-12-02T03:43:59Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"6. 글리치와 퇴마 애니메이션 `glitch.ts`, `exorcismFx.ts`"}
+{"ts":"2026-12-02T03:44:02Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"6. 글리치와 퇴마 애니메이션 `glitch.ts`, `exorcismFx.ts`"}
+{"ts":"2026-12-02T03:44:02Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"7. 그리기 `render.ts` + `demo-state.ts` (빙의 실 포함)"}
+{"ts":"2026-12-02T03:44:25Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"5. 웹 데모: 샘플 등록, Let it rot, 녹화 실행 재생기, URL 파라미터 (`webDemo.ts`, `urlParams.ts`, `"}
+{"ts":"2026-12-02T03:44:29Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"5. 웹 데모: 샘플 등록, Let it rot, 녹화 실행 재생기, URL 파라미터 (`webDemo.ts`, `urlParams.ts`, `"}
+{"ts":"2026-12-02T03:44:29Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)"}
+{"ts":"2026-12-02T03:44:52Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)"}
+{"ts":"2026-12-02T03:44:55Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다"}
+{"ts":"2026-12-02T03:44:59Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다"}
+{"ts":"2026-12-02T03:44:59Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_start","note":"round=1"}
+{"ts":"2026-12-02T03:45:17Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"stalled","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)","note":"/Users/parkchan/Projects/still-kiroween/.still-kiroween/logs/haunted-panel-1202-124452-it7.log"}
+{"ts":"2026-12-02T03:45:17Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"loop_done","note":"stalled"}
+{"ts":"2026-12-02T03:45:37Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"4.1 `possession.ts` — product.md 빙의 규칙 1~4 각각 테스트"}
+{"ts":"2026-12-02T03:45:41Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"4. 유령 조립과 빙의"}
+{"ts":"2026-12-02T03:45:41Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"4. 유령 조립과 빙의"}
+{"ts":"2026-12-02T03:46:38Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_fail","note":"round=1 SCORES depth=4 craft=3 horror=4 originality=3 round=1 verdict=fail"}
+{"ts":"2026-12-02T03:46:43Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"8. 갤러리 스크린샷 저장"}
+{"ts":"2026-12-02T03:49:21Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"7. 그리기 `render.ts` + `demo-state.ts` (빙의 실 포함)"}
+{"ts":"2026-12-02T03:49:24Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"7. 그리기 `render.ts` + `demo-state.ts` (빙의 실 포함)"}
+{"ts":"2026-12-02T03:49:24Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. 컨트롤러 `index.ts` (클릭 좌표 변환은 순수 함수로 분리해 테스트)"}
+{"ts":"2026-12-02T03:49:38Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. 컨트롤러 `index.ts` (클릭 좌표 변환은 순수 함수로 분리해 테스트)"}
+{"ts":"2026-12-02T03:50:24Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"4. 유령 조립과 빙의"}
+{"ts":"2026-12-02T03:50:24Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"4.2 `index.ts`의 `scan()` — 판정 실행, kind/maxStage 결정, healthyRules, 결정적 정렬"}
+{"ts":"2026-12-02T03:50:27Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"4. 유령 조립과 빙의"}
+{"ts":"2026-12-02T03:50:27Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T03:51:05Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/haunted-panel max=40"}
+{"ts":"2026-12-02T03:51:08Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)"}
+{"ts":"2026-12-02T03:51:21Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)"}
+{"ts":"2026-12-02T03:52:56Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"5.1 `haunting.ts` — spread 공식, final, 단계, 날짜 역전 처리"}
+{"ts":"2026-12-02T03:53:00Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T03:53:00Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T03:53:36Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T03:53:41Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"8. 컨트롤러 `index.ts` (클릭 좌표 변환은 순수 함수로 분리해 테스트)"}
+{"ts":"2026-12-02T03:53:44Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"8. 컨트롤러 `index.ts` (클릭 좌표 변환은 순수 함수로 분리해 테스트)"}
+{"ts":"2026-12-02T03:53:44Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"9. 성능 테스트"}
+{"ts":"2026-12-02T03:54:13Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"stalled","task":"5. 번짐과 퇴마","note":"/Users/parkchan/Projects/still-kiroween/.still-kiroween/logs/ghost-scanner-1202-125336-it11.log"}
+{"ts":"2026-12-02T03:54:13Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"loop_done","note":"stalled"}
+{"ts":"2026-12-02T03:55:25Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)"}
+{"ts":"2026-12-02T03:55:28Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"6. 퇴마 패널과 복사 (`ui/detail.ts`)"}
+{"ts":"2026-12-02T03:55:28Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween"}
+{"ts":"2026-12-02T03:55:41Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween"}
+{"ts":"2026-12-02T03:56:27Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"task_done","task":"9. 성능 테스트"}
+{"ts":"2026-12-02T03:56:31Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"verified","task":"9. 성능 테스트"}
+{"ts":"2026-12-02T03:56:31Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"loop_done","note":"all required tasks complete"}
+{"ts":"2026-12-02T04:02:17Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"9.1 디자인 평가 1회차 피드백 반영 — docs/reviews/design-eval-1.md 의 \"고칠 것\"만 고친다 (범위 확장 금지)"}
+{"ts":"2026-12-02T04:02:17Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"scope_violation","task":"8. 갤러리 스크린샷 저장","note":"docs/reviews/design-eval-1.json docs/reviews/design-eval-1.log docs/reviews/design-eval-1.md .playwright-mcp/"}
+{"ts":"2026-12-02T04:02:21Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"8. 갤러리 스크린샷 저장"}
+{"ts":"2026-12-02T04:02:21Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_start","note":"round=2"}
+{"ts":"2026-12-02T04:03:17Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_fail","note":"round=2 SCORES depth=4 craft=3 horror=4 originality=3 round=2 verdict=fail"}
+{"ts":"2026-12-02T04:03:20Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"iteration_start","task":"8. 갤러리 스크린샷 저장"}
+{"ts":"2026-12-02T04:03:30Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween"}
+{"ts":"2026-12-02T04:03:34Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween"}
+{"ts":"2026-12-02T04:03:34Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
+{"ts":"2026-12-02T04:03:49Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"waiting_merge","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
+{"ts":"2026-12-02T04:08:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/ghost-scanner max=40"}
+{"ts":"2026-12-02T04:08:09Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T04:09:01Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"task_done","task":"9.2 디자인 평가 2회차 피드백 반영 — docs/reviews/design-eval-2.md 의 \"고칠 것\"만 고친다 (범위 확장 금지)"}
+{"ts":"2026-12-02T04:09:01Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"scope_violation","task":"8. 갤러리 스크린샷 저장","note":"docs/reviews/design-eval-2.json docs/reviews/design-eval-2.log docs/reviews/design-eval-2.md .playwright-mcp/"}
+{"ts":"2026-12-02T04:09:05Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"verified","task":"8. 갤러리 스크린샷 저장"}
+{"ts":"2026-12-02T04:09:05Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_start","note":"round=3"}
+{"ts":"2026-12-02T04:09:58Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_fail","note":"round=3 SCORES depth=4 craft=3 horror=4 originality=3 round=3 verdict=fail"}
+{"ts":"2026-12-02T04:09:58Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"design_eval_giveup","note":"round=3"}
+{"ts":"2026-12-02T04:09:58Z","spec":"clay-skin","agent":"design-dev","model":"GPT-5.6 Sol","type":"loop_done","note":"all required tasks complete"}
+{"ts":"2026-12-02T04:13:40Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T04:13:40Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"5.2 `exorcise.ts` — 증거 코드별 diff/note/edits"}
+{"ts":"2026-12-02T04:13:44Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"5. 번짐과 퇴마"}
+{"ts":"2026-12-02T04:13:44Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"6. Property-based tests (fast-check) P1~P5"}
+{"ts":"2026-12-02T04:15:39Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"6. Property-based tests (fast-check) P1~P5"}
+{"ts":"2026-12-02T04:15:43Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"6. Property-based tests (fast-check) P1~P5"}
+{"ts":"2026-12-02T04:15:43Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"7. 스냅샷 도구 `scripts/snapshot.mjs` + `scripts/self-scan-summary.ts`"}
+{"ts":"2026-12-02T04:17:50Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"7. 스냅샷 도구 `scripts/snapshot.mjs` + `scripts/self-scan-summary.ts`"}
+{"ts":"2026-12-02T04:17:50Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"integrity_violation","task":"7. 스냅샷 도구 `scripts/snapshot.mjs` + `scripts/self-scan-summary.ts`","note":"test-bypass src/samples/still-kiroween.json:220 → \".kiro/agents/react-build-resolver.json\": \"{\\n  \\\"name\\\": \\\"react-build-resolver test-bypass src/samples/still-kiroween.json:221 → \".kiro/agents/react-build-resolver.md\": \"---\\nname: react-build-resolver\\ndescri test-bypass src/samples/still-kiroween"}
+{"ts":"2026-12-02T04:17:55Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"7. 스냅샷 도구 `scripts/snapshot.mjs` + `scripts/self-scan-summary.ts`"}
+{"ts":"2026-12-02T04:17:55Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. 공개 API 정리와 문서"}
+{"ts":"2026-12-02T04:20:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"8. 공개 API 정리와 문서"}
+{"ts":"2026-12-02T04:20:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verify_fixed","task":"8. 공개 API 정리와 문서"}
+{"ts":"2026-12-02T04:20:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. 공개 API 정리와 문서"}
+{"ts":"2026-12-02T04:22:04Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"8. 공개 API 정리와 문서"}
+{"ts":"2026-12-02T04:22:09Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"8. 공개 API 정리와 문서"}
+{"ts":"2026-12-02T04:22:09Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"9. Kiro power (`power/plugin.json`, `power/skills/exorcise-stale-rules/SKILL.md`"}
+{"ts":"2026-12-02T04:23:58Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"task_done","task":"9. Kiro power (`power/plugin.json`, `power/skills/exorcise-stale-rules/SKILL.md`"}
+{"ts":"2026-12-02T04:24:03Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"9. Kiro power (`power/plugin.json`, `power/skills/exorcise-stale-rules/SKILL.md`"}
+{"ts":"2026-12-02T04:24:03Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"loop_done","note":"all required tasks complete"}
+{"ts":"2026-12-02T04:33:36Z","spec":"-","agent":"human","model":"-","type":"human","note":"spec 브랜치 머지 (merge-specs.sh)"}
+{"ts":"2026-12-02T04:33:43Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=main max=40"}
+{"ts":"2026-12-02T04:33:50Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
+{"ts":"2026-12-02T04:36:49Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
+{"ts":"2026-12-02T04:36:56Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
+{"ts":"2026-12-02T04:36:56Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"9. (main 전용) 도그푸딩 샘플 + 녹화 실행"}

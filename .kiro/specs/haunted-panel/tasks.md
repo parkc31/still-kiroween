@@ -27,7 +27,7 @@
 - [x] 8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트
   - `engine.ts` 교체 (createScene에 `src/scene/skins/clay`의 skin 전달, 없으면 placeholder), `node scripts/snapshot.mjs ../still-kiroween-demo src/samples/haunted-demo.json north-pole/gift-tracker --demo` (데모 저장소가 없으면 BLOCKED에 "npm run demo-repo 필요"), `tests/panel/samples.integration.test.ts`
   - 검증: `npx vitest run tests/panel/samples.integration.test.ts`
-- [ ] 9. (main 전용) 도그푸딩 샘플 + 녹화 실행
+- [x] 9. (main 전용) 도그푸딩 샘플 + 녹화 실행
   - `npm run self-scan`, `.still-kiroween/events.jsonl`에서 앞 200줄을 `src/samples/runs/demo.jsonl`로 복사(없으면 건너뛰고 decisions-auto에 기록)
   - 검증: `npm run self-scan && npx vitest run tests/panel/webDemo.test.ts`
 - [ ] 10. (main 전용) e2e
