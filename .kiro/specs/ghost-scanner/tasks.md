@@ -8,14 +8,14 @@
   - 검증: `npx vitest run tests/scanner/paths.test.ts tests/scanner/snapshot.test.ts`
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-- [ ] 2. 규칙 파서
+- [x] 2. 규칙 파서
   - [x] 2.1 front matter와 steering 파서 (`frontmatter.ts`, `parse/steering.ts`) — inclusion 기본값, 쉼표 패턴, 깨진 YAML 처리
     - 검증: `npx vitest run tests/scanner/steering.test.ts`
     - _Requirements: 2.1, 2.2_
   - [x] 2.2 에이전트 파서 (`parse/agents.ts`) — json/md, file:// resources, 기본 에이전트
     - 검증: `npx vitest run tests/scanner/agents.test.ts`
     - _Requirements: 2.3, 2.4, 4.4_
-  - [ ] 2.3 hook 파서(예전 .kiro.hook + v1 JSON)와 에이전트 legacy 키 기록 (`parse/hooks.ts`, `parse/agents.ts` 보강)
+  - [x] 2.3 hook 파서(예전 .kiro.hook + v1 JSON)와 에이전트 legacy 키 기록 (`parse/hooks.ts`, `parse/agents.ts` 보강)
     - 검증: `npx vitest run tests/scanner/hooks.test.ts tests/scanner/agents.test.ts`
     - _Requirements: 2.5, 2.6_
 

@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { parseAgents } from '../../src/scanner/parse/agents.js';
+import {
+  defaultResourceInheritanceDisabled,
+  parseAgentRules,
+  parseAgents
+} from '../../src/scanner/parse/agents.js';
 import { makeSnapshot } from './fixtures.js';
 
 describe('parseAgents', () => {
@@ -93,5 +97,52 @@ describe('parseAgents', () => {
       resources: [],
       isDefault: true
     }]);
+  });
+
+  test('records legacy agent keys, source lines, and shell permission details', () => {
+    const text = [
+      '{',
+      '  "name": "Tester",',
+      '  "toolsSettings": { "shell": { "deniedCommands": ["npm publish.*"] } },',
+      '  "allowedTools": ["read", "shell"],',
+      '  "permissions": { "rules": [{ "capability": "shell", "effect": "deny", "match": ["git push*"] }] },',
+      '  "kiroUpgrade": { "revision": 3 }',
+      '}'
+    ].join('\n');
+    const snapshot = makeSnapshot({ files: { '.kiro/agents/tester.json': text } });
+
+    expect(parseAgentRules(snapshot)).toEqual([{
+      kind: 'agent',
+      path: '.kiro/agents/tester.json',
+      id: 'tester',
+      legacyKeys: ['toolsSettings', 'allowedTools'],
+      hasPermissions: true,
+      hasKiroUpgrade: true,
+      topLevelLines: {
+        toolsSettings: 3,
+        allowedTools: 4,
+        permissions: 5,
+        kiroUpgrade: 6
+      },
+      legacyLine: 3,
+      deniedCommands: ['npm publish.*'],
+      permissionDenyMatches: ['git push*']
+    }]);
+  });
+
+  test('skips malformed legacy records and reads default-resource inheritance settings', () => {
+    const disabledSnapshot = makeSnapshot({
+      files: {
+        '.kiro/agents/broken.json': '{ broken',
+        '.kiro/settings/cli.json': JSON.stringify({ 'chat.disableInheritingDefaultResources': true })
+      }
+    });
+    const malformedSettings = makeSnapshot({
+      files: { '.kiro/settings/cli.json': '{ broken' }
+    });
+
+    expect(parseAgentRules(disabledSnapshot)).toEqual([]);
+    expect(defaultResourceInheritanceDisabled(disabledSnapshot)).toBe(true);
+    expect(defaultResourceInheritanceDisabled(malformedSettings)).toBe(false);
   });
 });
