@@ -3,7 +3,7 @@
 > 규칙: `.kiro/steering/autonomy.md`. 소유: `src/extension/**`, `tests/extension/**`, `scripts/build-ext.mjs`.
 > 1~8은 가짜 엔진으로 병렬 가능. "(main 전용)"은 main에서만. vscode import는 extension.ts·vscodeAdapters.ts·panelProvider.ts에만.
 
-- [ ] 1. 엔진 경계, 가짜 엔진, 워크스페이스 스냅샷 (순수)
+- [x] 1. 엔진 경계, 가짜 엔진, 워크스페이스 스냅샷 (순수)
   - 검증: `npx vitest run tests/extension/workspaceSnapshot.test.ts`
   - _Requirements: 1.2_
 - [ ] 2. git 날짜 조회 + 캐시 (exec 주입)

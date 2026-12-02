@@ -1,0 +1,1 @@
+- 2026-12-02 | spec + agent | Added a pure workspace snapshot boundary and injectable fake scan engine with deterministic filtering and date capture | 5 extension tests, 54 total tests, verify passed
