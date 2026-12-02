@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "still-kiroween",
+  "version": "1.0.0",
+  "description": "Spot Kiro rules that look alive but no longer work and explain how to exorcise them.",
+  "author": {
+    "name": "Park Chan"
+  },
+  "keywords": [
+    "stale steering",
+    "kiro cleanup",
+    "haunted rules",
+    "exorcise",
+    "migrate hooks",
+    "upgrade-agent",
+    "steering drift"
+  ],
+  "repository": "https://github.com/<owner>/still-kiroween",
+  "license": "MIT"
+}

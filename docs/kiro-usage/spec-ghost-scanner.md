@@ -1,0 +1,15 @@
+- 2026-12-02 | Spec-driven development: Kiro implemented and verified the steering parser with 7 focused tests, covering defaults, comma-separated and array patterns, and malformed YAML fallback.
+- 2026-12-02 | Spec-driven development: Kiro implemented the JSON/Markdown agent parser with 5 focused tests for file resources, invalid JSON isolation, and the default Kiro agent.
+- 2026-12-02 | Spec-driven development: Kiro parsed legacy and v1 hooks plus pre-V3 agent metadata with 11 focused tests, preserving triggers, script paths, source lines, and inheritance settings.
+- 2026-12-02 | Spec-driven development: Kiro implemented dead-path detection with 5 focused tests for three reference syntaxes, exclusions, directory prefixes, relative resolution, and 160-character evidence excerpts.
+- 2026-12-02 | Spec-driven development: Kiro added legacy-hook and legacy-agent detectors with 8 focused tests covering all 10 trigger migrations, disabled/manual exclusions, V3 deny mismatches, migrated profiles, and automatic upgrades.
+- 2026-12-02 | Spec-driven development: Kiro implemented zero-match and broken-hook detectors with 8 focused tests for unmatched and empty patterns, basename globs, missing v1 command scripts, template tokens, and excerpts.
+  - surprise: `rg` was unavailable in this workspace, so Kiro used `grep` for the required existing-code search.
+- 2026-12-02 | Spec-driven development: Kiro implemented deterministic possession resolution with 4 focused tests for resource globs, default loading, inherited steering settings, and legacy-agent self-possession.
+- 2026-12-02 | Spec-driven development: Kiro assembled deterministic scan results with 2 focused tests covering all five ghost codes, possession, severity precedence, healthy rules, and rule-path ids.
+- 2026-12-02 | Spec-driven development: Kiro implemented deterministic haunting spread with 6 focused tests covering grace, possessing and zombie rates, stage capping, wandering ghosts, final spread, and reversed dates.
+- 2026-12-02 | Spec-driven development: Kiro implemented deterministic exorcism proposals with 7 focused tests covering all five evidence codes, safe migration diffs, automatic permission repair, and manual-only risky fixes.
+- 2026-12-02 | Spec-driven development: Kiro added 5 fast-check properties with 100 default runs each, proving scan determinism, spread monotonicity and bounds, zero-match repair, and immutable inputs.
+- 2026-12-02 | Spec-driven development: Kiro built and verified the dependency-free Git snapshot CLI and self-scan summary with 1 child-process integration test, producing RepoSnapshot JSON with tracked files, current rule content, commit dates, and dirty-rule date handling.
+- 2026-12-02 | Spec-driven development: Kiro exported the scanner’s three contract-typed operations from one public module, documented all five evidence codes with 3 repair examples, and verified them with 2 focused API tests.
+- 2026-12-02 | Spec-driven development: Kiro packaged a manual Still Kiroween power with all 5 evidence-code repair guides, 10 v1 hook trigger mappings, and 2 metadata/content tests.
