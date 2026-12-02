@@ -1,0 +1,135 @@
+import { scan } from '../../src/panel/engine';
+import { fakeSnapshot } from '../../src/panel/fakes';
+import {
+  ROT_DURATION_MS,
+  createPipelineReplay,
+  createRotPlayback,
+  parsePipelineEvents,
+  requiredRotOffsetDays,
+} from '../../src/panel/webDemo';
+import { demoSamples, findDemoSample } from '../../src/samples';
+
+interface ScheduledTask {
+  readonly callback: () => void;
+  readonly delay: number;
+  readonly handle: number;
+}
+
+function createFakeTimers() {
+  let nextHandle = 0;
+  let scheduled: readonly ScheduledTask[] = [];
+
+  return {
+    timers: {
+      setTimeout(callback: () => void, delay: number): number {
+        const handle = nextHandle;
+        nextHandle += 1;
+        scheduled = [...scheduled, { callback, delay, handle }];
+        return handle;
+      },
+      clearTimeout(handle: number): void {
+        scheduled = scheduled.filter((task) => task.handle !== handle);
+      },
+    },
+    delays: () => scheduled.map((task) => task.delay),
+    runAll: () => {
+      const tasks = [...scheduled].sort((left, right) => left.delay - right.delay);
+      scheduled = [];
+      tasks.forEach((task) => task.callback());
+    },
+  };
+}
+
+describe('web demo helpers', () => {
+  it('registers the available fake samples and keeps their snapshots isolated', () => {
+    const haunted = findDemoSample('haunted-demo');
+    const ready = findDemoSample('christmas-ready');
+
+    expect(demoSamples.map((sample) => sample.id)).toEqual(['haunted-demo', 'christmas-ready']);
+    expect(haunted?.snapshot.isDemo).toBe(true);
+    expect(ready?.snapshot.name).toBe('christmas-ready');
+    expect(scan(ready!.snapshot).ghosts).toEqual([]);
+    expect(ready?.snapshot.files).not.toBe(fakeSnapshot.files);
+    expect(findDemoSample('still-kiroween')).toBeNull();
+  });
+
+  it('finds the first day when a ghost reaches the final stage', () => {
+    expect(requiredRotOffsetDays(scan(fakeSnapshot), fakeSnapshot.scannedAt, (ghost, today) => {
+      const final = today >= '2026-11-04';
+      return {
+        ghostId: ghost.id,
+        stage: final ? 'scary' : 'cute',
+        daysNeglected: 0,
+        spread: final ? 1 : 0,
+        final,
+      };
+    })).toBe(3);
+    expect(requiredRotOffsetDays(scan(fakeSnapshot), fakeSnapshot.scannedAt, (ghost, today) => {
+      const since = Date.parse(`${ghost.since}T00:00:00Z`);
+      const current = Date.parse(`${today}T00:00:00Z`);
+      const daysNeglected = Math.max(0, Math.floor((current - since) / (24 * 60 * 60 * 1000)));
+      const spread = ghost.kind === 'possessing'
+        ? Math.max(0, (daysNeglected - 7) * 0.022)
+        : Math.max(0, (daysNeglected - 7) * 0.017);
+      return {
+        ghostId: ghost.id,
+        stage: 'cute',
+        daysNeglected,
+        spread,
+        final: spread >= 1,
+      };
+    })).toBe(53);
+  });
+
+  it('animates integer rot offsets over the fixed demo duration and can reset', () => {
+    const fakeTimers = createFakeTimers();
+    const offsets: number[] = [];
+    let resets = 0;
+    const playback = createRotPlayback({
+      targetOffsetDays: 4,
+      onTick: (offsetDays) => offsets.push(offsetDays),
+      onReset: () => { resets += 1; },
+      timers: fakeTimers.timers,
+    });
+
+    playback.play();
+    expect(fakeTimers.delays()).toEqual([ROT_DURATION_MS / 4, ROT_DURATION_MS / 2, ROT_DURATION_MS * 0.75, ROT_DURATION_MS]);
+    fakeTimers.runAll();
+    playback.reset();
+
+    expect(offsets).toEqual([1, 2, 3, 4]);
+    expect(resets).toBe(1);
+    expect(playback.state()).toBe('idle');
+  });
+
+  it('parses and replays valid pipeline events in compressed timestamp order', () => {
+    const events = parsePipelineEvents([
+      '{"ts":"2026-12-01T00:00:00Z","spec":"haunted-panel","agent":"panel-dev","model":"Terra","type":"loop_start","task":"5. demo"}',
+      '{"ts":"2026-12-01T00:00:10Z","spec":"haunted-panel","agent":"panel-dev","model":"Terra","type":"task_done","task":"5. demo"}',
+      '{"ts":"2026-12-01T00:00:20Z","spec":"haunted-panel","agent":"panel-dev","model":"Terra","type":"blocked","task":"6. detail"}',
+      'not json',
+    ].join('\n'));
+    const fakeTimers = createFakeTimers();
+    const frames: string[][] = [];
+    const replay = createPipelineReplay({
+      events,
+      durationMs: 200,
+      timers: fakeTimers.timers,
+      onRuns: (runs) => frames.push(runs.map((run) => `${run.state}:${run.tasksDone}/${run.tasksTotal}`)),
+    });
+
+    replay.start();
+    expect(fakeTimers.delays()).toEqual([0, 100, 200]);
+    fakeTimers.runAll();
+
+    expect(frames).toEqual([
+      ['working:0/1'],
+      ['done:1/1'],
+      ['blocked:1/1'],
+    ]);
+  });
+
+  it('returns no replay events for malformed JSONL records', () => {
+    expect(parsePipelineEvents('{"ts":4}\n{}')).toEqual([]);
+  });
+});

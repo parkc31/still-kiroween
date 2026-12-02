@@ -15,7 +15,7 @@
 - [x] 4. 호스트 브리지와 모드 판별 (`hostBridge.ts`, `boot.ts`)
   - 검증: `npx vitest run tests/panel/hostBridge.test.ts`
   - _Requirements: 1.2, 2.3_
-- [ ] 5. 웹 데모: 샘플 등록, Let it rot, 녹화 실행 재생기, URL 파라미터 (`webDemo.ts`, `urlParams.ts`, `src/samples/index.ts`)
+- [x] 5. 웹 데모: 샘플 등록, Let it rot, 녹화 실행 재생기, URL 파라미터 (`webDemo.ts`, `urlParams.ts`, `src/samples/index.ts`)
   - 검증: `npx vitest run tests/panel/webDemo.test.ts tests/panel/urlParams.test.ts`
   - _Requirements: 3.1, 3.2, 3.3, 3.5_
 - [ ] 6. 퇴마 패널과 복사 (`ui/detail.ts`)

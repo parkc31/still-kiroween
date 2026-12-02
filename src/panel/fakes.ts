@@ -80,7 +80,7 @@ export const fakeScan: ScanFn = (snapshot) => ({
     { id: 'api-dev', displayName: 'API Dev', resources: [], isDefault: false },
     { id: 'tester', displayName: 'Tester', resources: [], isDefault: false },
   ],
-  ghosts: fakeGhosts.map(copyGhost),
+  ghosts: snapshot.name === 'christmas-ready' ? [] : fakeGhosts.map(copyGhost),
   healthyRules: ['.kiro/steering/testing.md'],
 });
 
