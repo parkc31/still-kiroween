@@ -38,11 +38,11 @@
     - 검증: `npx vitest run tests/scanner/scan.test.ts`
     - _Requirements: 3.7, 4.1, 4.2, 4.5_
 
-- [ ] 5. 번짐과 퇴마
+- [x] 5. 번짐과 퇴마
   - [x] 5.1 `haunting.ts` — spread 공식, final, 단계, 날짜 역전 처리
     - 검증: `npx vitest run tests/scanner/haunting.test.ts`
     - _Requirements: 5.1, 5.2, 5.3_
-  - [ ] 5.2 `exorcise.ts` — 증거 코드별 diff/note/edits
+  - [x] 5.2 `exorcise.ts` — 증거 코드별 diff/note/edits
     - 검증: `npx vitest run tests/scanner/exorcise.test.ts`
     - _Requirements: 6.1, 6.2, 6.3_
 
