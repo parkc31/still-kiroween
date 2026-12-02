@@ -3,3 +3,5 @@
 - 2026-12-02 | Spec-driven development: Kiro parsed legacy and v1 hooks plus pre-V3 agent metadata with 11 focused tests, preserving triggers, script paths, source lines, and inheritance settings.
 - 2026-12-02 | Spec-driven development: Kiro implemented dead-path detection with 5 focused tests for three reference syntaxes, exclusions, directory prefixes, relative resolution, and 160-character evidence excerpts.
 - 2026-12-02 | Spec-driven development: Kiro added legacy-hook and legacy-agent detectors with 8 focused tests covering all 10 trigger migrations, disabled/manual exclusions, V3 deny mismatches, migrated profiles, and automatic upgrades.
+- 2026-12-02 | Spec-driven development: Kiro implemented zero-match and broken-hook detectors with 8 focused tests for unmatched and empty patterns, basename globs, missing v1 command scripts, template tokens, and excerpts.
+  - surprise: `rg` was unavailable in this workspace, so Kiro used `grep` for the required existing-code search.
