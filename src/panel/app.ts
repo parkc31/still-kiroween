@@ -1,0 +1,386 @@
+import type {
+  Exorcism,
+  HostToPanel,
+  PipelineEvent,
+  SceneHandle,
+  SceneState,
+} from '../contracts';
+import { demoSamples, findDemoSample } from '../samples';
+import { derivePanel } from './derive';
+import { createScene, exorcise, hauntingAt, scan } from './engine';
+import { bootPanel } from './boot';
+import { nextGhostId } from './keyboard';
+import { createInitialPanelState, reducePanelState, type PanelState } from './state';
+import { renderExorcismDetail } from './ui/detail';
+import { renderDemoControls } from './ui/demoControls';
+import { renderPanelLayout } from './ui/layout';
+import { parseDemoUrlParams } from './urlParams';
+import {
+  createPipelineReplay,
+  createRotPlayback,
+  requiredRotOffsetDays,
+  ROT_DURATION_MS,
+  type PipelineReplay,
+  type RotPlayback,
+} from './webDemo';
+
+export interface MountedPanel {
+  destroy(): void;
+  getState(): PanelState;
+}
+
+const EMPTY_RECORDINGS: Readonly<Record<string, readonly PipelineEvent[]>> = {};
+
+/** Mounts the shared panel app and exposes a small inspection handle for recordings. */
+export function mountPanel(root: HTMLElement): MountedPanel {
+  let state = createInitialPanelState();
+  let scene: SceneHandle | null = null;
+  let rotPlayback: RotPlayback | null = null;
+  let replay: PipelineReplay | null = null;
+  let activeExorcism: Exorcism | null = null;
+  let errorMessage: string | null = null;
+  let destroyed = false;
+
+  const mediaQuery = getReducedMotionQuery();
+  const onMotionChange = () => render();
+  mediaQuery?.addEventListener('change', onMotionChange);
+
+  const panelBoot = bootPanel({ onHostMessage: receiveHostMessage });
+  if (panelBoot.mode === 'web') initializeWebDemo();
+  render();
+
+  const mounted: MountedPanel = {
+    destroy: () => destroy(),
+    getState: () => state,
+  };
+  root.addEventListener('click', onClick);
+  root.addEventListener('change', onChange);
+  root.addEventListener('keydown', onKeyDown);
+  exposeMountedPanel(mounted);
+  return mounted;
+
+  function receiveHostMessage(message: HostToPanel): void {
+    if (destroyed) return;
+
+    switch (message.type) {
+      case 'scan':
+        rotPlayback?.destroy();
+        rotPlayback = null;
+        activeExorcism = null;
+        state = reducePanelState(state, {
+          type: 'setScan',
+          snapshot: message.snapshot,
+          result: message.result,
+          today: message.today,
+        });
+        render();
+        return;
+      case 'runs':
+        state = reducePanelState(state, { type: 'setRuns', runs: message.runs });
+        render();
+        return;
+      case 'exorcised':
+        activeExorcism = null;
+        state = reducePanelState(state, { type: 'exorcise', ghostId: message.ghostId });
+        render();
+    }
+  }
+
+  function initializeWebDemo(): void {
+    const params = parseDemoUrlParams(window.location.search);
+    const sampleId = params.sample ?? demoSamples[0]?.id;
+    if (sampleId !== undefined) loadSample(sampleId, params.seconds);
+    if (params.select !== undefined) state = reducePanelState(state, { type: 'select', ghostId: params.select });
+    if (params.replay !== undefined) startReplay(params.replay, params.seconds);
+    if (params.rot === true) rotPlayback?.play();
+  }
+
+  function loadSample(sampleId: string, seconds?: number): void {
+    const sample = findDemoSample(sampleId);
+    if (sample === null) {
+      errorMessage = 'That demo sample is unavailable.';
+      return;
+    }
+
+    rotPlayback?.destroy();
+    replay?.stop();
+    activeExorcism = null;
+    errorMessage = null;
+    state = reducePanelState(state, { type: 'selectSample', sampleId: sample.id });
+    state = reducePanelState(state, {
+      type: 'setScan',
+      snapshot: sample.snapshot,
+      result: scan(sample.snapshot),
+      today: sample.snapshot.scannedAt,
+    });
+    prepareRotPlayback(seconds);
+  }
+
+  function prepareRotPlayback(seconds?: number): void {
+    if (state.scan === null || state.snapshot === null) return;
+
+    const durationMs = durationFromSeconds(seconds);
+    const targetOffsetDays = requiredRotOffsetDays(state.scan, state.snapshot.scannedAt, hauntingAt);
+    rotPlayback = createRotPlayback({
+      targetOffsetDays,
+      durationMs,
+      onTick: (offsetDays) => {
+        state = reducePanelState(state, { type: 'rotTick', offsetDays });
+        render();
+      },
+      onReset: () => {
+        state = reducePanelState(state, { type: 'resetRot' });
+        render();
+      },
+    });
+  }
+
+  function startReplay(name: string, seconds?: number): void {
+    const events = EMPTY_RECORDINGS[name];
+    if (events === undefined || events.length === 0) return;
+
+    replay?.stop();
+    replay = createPipelineReplay({
+      events,
+      durationMs: durationFromSeconds(seconds),
+      onRuns: (runs) => {
+        state = reducePanelState(state, { type: 'setRuns', runs });
+        render();
+      },
+    });
+    replay.start();
+  }
+
+  function render(): void {
+    if (destroyed) return;
+    scene?.destroy();
+    scene = null;
+
+    const derived = derivePanel(state, hauntingAt);
+    const detail = renderExorcismDetail({
+      selectedGhost: derived.selectedGhost,
+      exorcism: activeExorcism,
+      canUndo: state.exorcismHistory.length > 0,
+    });
+    const demoControls = panelBoot.mode === 'web'
+      ? renderDemoControls({
+        samples: demoSamples,
+        selectedSampleId: state.sampleId,
+        rotState: rotPlayback?.state() ?? 'idle',
+      })
+      : '';
+    const error = errorMessage === null
+      ? ''
+      : `<p class="panel-error" role="alert">${errorMessage}</p>`;
+
+    root.innerHTML = `${renderPanelLayout({
+      derived,
+      isDemo: state.scan?.isDemo ?? false,
+    })}${detail}${demoControls}${error}`;
+
+    mountScene(derived);
+  }
+
+  function mountScene(derived: ReturnType<typeof derivePanel>): void {
+    const canvas = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
+    if (canvas === null) return;
+
+    try {
+      scene = createScene(canvas);
+      scene.update(createSceneState(derived));
+      scene.onGhostClick(selectGhost);
+      scene.onAgentClick(() => undefined);
+    } catch {
+      scene = null;
+      errorMessage = 'The haunted office scene could not be rendered.';
+      root.insertAdjacentHTML('beforeend', '<p class="panel-error" role="alert">The haunted office scene could not be rendered.</p>');
+    }
+  }
+
+  function createSceneState(derived: ReturnType<typeof derivePanel>): SceneState {
+    return {
+      agents: state.scan?.agents ?? [],
+      runtimes: derived.agents.map(({ agent, run }) => ({ agentId: agent.id, run })),
+      ghosts: derived.ghosts.map(({ ghost }) => ghost),
+      hauntings: derived.ghosts.map(({ haunting }) => haunting),
+      exorcised: [...state.exorcisedGhostIds],
+      selectedGhostId: state.selectedGhostId,
+      reducedMotion: mediaQuery?.matches ?? false,
+    };
+  }
+
+  function selectGhost(ghostId: string): void {
+    state = reducePanelState(state, { type: 'select', ghostId });
+    const result = panelBoot.bridge?.openRule(ghostId);
+    if (result?.ok === false) errorMessage = result.error;
+    render();
+  }
+
+  function exorciseGhost(ghostId: string): void {
+    const selected = derivePanel(state, hauntingAt).ghosts.find(({ ghost }) => ghost.id === ghostId);
+    if (selected === undefined || state.snapshot === null) return;
+
+    try {
+      activeExorcism = exorcise(selected.ghost, state.snapshot);
+      const result = panelBoot.bridge?.exorcise(ghostId);
+      if (result?.ok === false) errorMessage = result.error;
+      state = reducePanelState(state, { type: 'exorcise', ghostId });
+      render();
+    } catch {
+      errorMessage = 'The suggested fix could not be prepared.';
+      render();
+    }
+  }
+
+  function onClick(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const actionTarget = target.closest<HTMLElement>('[data-action]');
+    const action = actionTarget?.dataset.action;
+    if (action === 'exorcise') {
+      const ghostId = actionTarget?.dataset.ghostId ?? state.selectedGhostId;
+      if (ghostId !== null && ghostId !== undefined) exorciseGhost(ghostId);
+      return;
+    }
+    if (action === 'undo') {
+      activeExorcism = null;
+      state = reducePanelState(state, { type: 'undo' });
+      render();
+      return;
+    }
+    if (action === 'copy-fix') {
+      void copyFix();
+      return;
+    }
+    if (action === 'toggle-rot') {
+      toggleRot();
+      return;
+    }
+
+    const ghostButton = target.closest<HTMLElement>('[data-ghost-id]');
+    if (ghostButton?.dataset.ghostId !== undefined) selectGhost(ghostButton.dataset.ghostId);
+  }
+
+  function onChange(event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLSelectElement) || target.dataset.action !== 'select-sample') return;
+    loadSample(target.value);
+    render();
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (isEditableTarget(event.target)) return;
+    const derived = derivePanel(state, hauntingAt);
+    const ghostIds = derived.ghosts.map(({ ghost }) => ghost.id);
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const activeId = activeGhostId() ?? state.selectedGhostId;
+      const direction = event.key === 'ArrowDown' ? 'next' : 'previous';
+      focusGhost(nextGhostId(ghostIds, activeId, direction));
+      return;
+    }
+    if (event.key === 'Enter') {
+      const ghostId = activeGhostId() ?? state.selectedGhostId;
+      if (ghostId !== null) {
+        event.preventDefault();
+        selectGhost(ghostId);
+      }
+      return;
+    }
+    if (event.key.toLowerCase() === 'e' && state.selectedGhostId !== null) {
+      event.preventDefault();
+      exorciseGhost(state.selectedGhostId);
+    }
+  }
+
+  function toggleRot(): void {
+    if (rotPlayback === null) return;
+    if (rotPlayback.state() === 'idle') {
+      rotPlayback.play();
+      return;
+    }
+    rotPlayback.reset();
+  }
+
+  async function copyFix(): Promise<void> {
+    const text = activeExorcism?.diff ?? '';
+    if (text === '') return;
+
+    try {
+      if (navigator.clipboard !== undefined) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+    } catch {
+      // The fallback is necessary in webviews without Clipboard permission.
+    }
+
+    const textarea = root.querySelector<HTMLTextAreaElement>('.exorcism-detail__copy-source');
+    if (textarea === null) {
+      errorMessage = 'Copy is unavailable in this browser.';
+      render();
+      return;
+    }
+    textarea.focus();
+    textarea.select();
+    if (!document.execCommand('copy')) {
+      errorMessage = 'Copy is unavailable in this browser.';
+      render();
+    }
+  }
+
+  function activeGhostId(): string | null {
+    const activeElement = document.activeElement;
+    if (!(activeElement instanceof HTMLElement)) return null;
+    return activeElement.dataset.ghostId ?? null;
+  }
+
+  function focusGhost(ghostId: string | null): void {
+    if (ghostId === null) return;
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-ghost-id]')];
+    buttons.find((button) => button.dataset.ghostId === ghostId)?.focus();
+  }
+
+  function destroy(): void {
+    if (destroyed) return;
+    destroyed = true;
+    root.removeEventListener('click', onClick);
+    root.removeEventListener('change', onChange);
+    root.removeEventListener('keydown', onKeyDown);
+    mediaQuery?.removeEventListener('change', onMotionChange);
+    rotPlayback?.destroy();
+    replay?.stop();
+    scene?.destroy();
+    panelBoot.destroy();
+    removeMountedPanel(mounted);
+  }
+}
+
+function durationFromSeconds(seconds: number | undefined): number {
+  return seconds === undefined ? ROT_DURATION_MS : seconds * 1000;
+}
+
+function getReducedMotionQuery(): MediaQueryList | null {
+  return typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)');
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement
+    || target instanceof HTMLTextAreaElement
+    || target instanceof HTMLSelectElement;
+}
+
+function exposeMountedPanel(mounted: MountedPanel): void {
+  Object.defineProperty(window, '__stillKiroween', {
+    configurable: true,
+    value: mounted,
+  });
+}
+
+function removeMountedPanel(mounted: MountedPanel): void {
+  if ((window as Window & { __stillKiroween?: MountedPanel }).__stillKiroween === mounted) {
+    delete (window as Window & { __stillKiroween?: MountedPanel }).__stillKiroween;
+  }
+}
