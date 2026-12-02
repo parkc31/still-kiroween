@@ -10,6 +10,10 @@ export function detectLegacyAgent(rule: AgentRule, snapshot: RepoSnapshot): Evid
     return [];
   }
 
+  if (!rule.hasPermissions) {
+    return [standardEvidence(rule, snapshot, UNUPGRADED_AGENT_MESSAGE)];
+  }
+
   const missingMatches = rule.deniedCommands.filter(command =>
     !rule.permissionDenyMatches.includes(toPermissionGlob(command))
   );
@@ -22,6 +26,10 @@ export function detectLegacyAgent(rule: AgentRule, snapshot: RepoSnapshot): Evid
 
 /** Returns the highest stage implied by a parsed legacy-agent profile. */
 export function legacyAgentMaxStage(rule: AgentRule): Stage {
+  if (!rule.hasPermissions) {
+    return 'suspicious';
+  }
+
   const hasUnmigratedDeny = rule.deniedCommands.some(command =>
     !rule.permissionDenyMatches.includes(toPermissionGlob(command))
   );
