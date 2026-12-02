@@ -15,7 +15,7 @@
 - [x] 4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)
   - 검증: `npx vitest run tests/skins/props.test.ts`
   - _Requirements: 3.2, 5.1_
-- [ ] 5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)
+- [x] 5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)
   - 검증: `npx vitest run tests/skins/ghost.test.ts tests/skins/badge.test.ts`
   - _Requirements: 3.3_
 - [ ] 6. `index.ts`로 Skin 조립 + 결정성·성능 테스트
