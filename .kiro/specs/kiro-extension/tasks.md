@@ -6,7 +6,7 @@
 - [x] 1. 엔진 경계, 가짜 엔진, 워크스페이스 스냅샷 (순수)
   - 검증: `npx vitest run tests/extension/workspaceSnapshot.test.ts`
   - _Requirements: 1.2_
-- [ ] 2. git 날짜 조회 + 캐시 (exec 주입)
+- [x] 2. git 날짜 조회 + 캐시 (exec 주입)
   - 검증: `npx vitest run tests/extension/gitDates.test.ts`
   - _Requirements: 1.2, 1.3_
 - [ ] 3. 진단·호버·상태 표시줄 문구 (순수)

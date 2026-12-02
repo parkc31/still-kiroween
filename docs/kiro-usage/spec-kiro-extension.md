@@ -1,1 +1,2 @@
 - 2026-12-02 | spec + agent | Added a pure workspace snapshot boundary and injectable fake scan engine with deterministic filtering and date capture | 5 extension tests, 54 total tests, verify passed
+- 2026-12-02 | spec + agent | Added an injected git date resolver with per-path caching, invalidation, and mtime fallback | 5 git-date tests, 59 total tests, verify passed
