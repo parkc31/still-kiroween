@@ -37,6 +37,7 @@ interface PoseLayout {
   readonly offsetY: number;
   readonly upperOffsetX: number;
   readonly upperOffsetY: number;
+  readonly upperRotation: number;
   readonly leftArm: LimbRect;
   readonly rightArm: LimbRect;
   readonly leftLeg: LimbRect;
@@ -86,23 +87,24 @@ function poseLayout(pose: AgentPose, frame: number): PoseLayout {
       offsetY: -Math.abs(wave) * 2,
       upperOffsetX: 7,
       upperOffsetY: 1,
-      leftArm: [-23, -32, 18, 7],
-      rightArm: [9, -25, 19, 7],
-      leftLeg: [-21, -15, 10, 12],
-      rightLeg: [11, -12, 10, 12],
+      upperRotation: 0.14,
+      leftArm: [-24, -34, 19, 7],
+      rightArm: [4, -23, 19, 7],
+      leftLeg: [-24, -15, 10, 12],
+      rightLeg: [14, -12, 10, 12],
       shadowWidth: 40 - Math.abs(wave) * 5,
     };
   }
   if (pose === 'celebrate') {
-    return { offsetX: 0, offsetY: -Math.abs(wave) * 1.5, upperOffsetX: 0, upperOffsetY: 0, leftArm: [-21, -49, 7, 23], rightArm: [14, -49, 7, 23], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 34 };
+    return { offsetX: 0, offsetY: -Math.abs(wave) * 1.5, upperOffsetX: 0, upperOffsetY: 0, upperRotation: 0, leftArm: [-21, -49, 7, 23], rightArm: [14, -49, 7, 23], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 34 };
   }
   if (pose === 'blocked') {
-    return { offsetX: 0, offsetY: 2 + Math.abs(wave) * 0.5, upperOffsetX: 0, upperOffsetY: 6, leftArm: [-20, -23, 7, 14], rightArm: [13, -23, 7, 14], leftLeg: [-17, -12, 15, 9], rightLeg: [2, -12, 15, 9], shadowWidth: 45 };
+    return { offsetX: 0, offsetY: 2 + Math.abs(wave) * 0.5, upperOffsetX: -2, upperOffsetY: 8, upperRotation: -0.07, leftArm: [-22, -25, 9, 14], rightArm: [13, -26, 9, 14], leftLeg: [-19, -11, 17, 8], rightLeg: [2, -11, 17, 8], shadowWidth: 45 };
   }
   if (pose === 'waiting') {
-    return { offsetX: -2, offsetY: 0, upperOffsetX: 0, upperOffsetY: 0, leftArm: [-20, -29, 7, 19], rightArm: [15 + wave, -68, 8, 40], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 43 };
+    return { offsetX: -2, offsetY: 0, upperOffsetX: 0, upperOffsetY: 0, upperRotation: 0, leftArm: [-20, -29, 7, 19], rightArm: [15 + wave, -68, 8, 40], leftLeg: [-12, -15, 9, 12], rightLeg: [3, -15, 9, 12], shadowWidth: 43 };
   }
-  return { offsetX: 0, offsetY: wave * 0.7, upperOffsetX: 0, upperOffsetY: 0, leftArm: [-20, -29, 7, 18], rightArm: [13, -29, 7, 18], leftLeg: [-17, -13, 15, 9], rightLeg: [2, -13, 15, 9], shadowWidth: 46 };
+  return { offsetX: 0, offsetY: wave * 0.7, upperOffsetX: 0, upperOffsetY: 0, upperRotation: 0, leftArm: [-20, -29, 7, 18], rightArm: [13, -29, 7, 18], leftLeg: [-17, -13, 15, 9], rightLeg: [2, -13, 15, 9], shadowWidth: 46 };
 }
 
 function drawLimb(ctx: CanvasRenderingContext2D, x: number, y: number, rect: LimbRect, colors: ClayGradient): void {
@@ -110,11 +112,35 @@ function drawLimb(ctx: CanvasRenderingContext2D, x: number, y: number, rect: Lim
   pill(ctx, x + offsetX, y + offsetY, width, height, Math.min(4, width / 2), colors);
 }
 
-function drawLimbs(ctx: CanvasRenderingContext2D, x: number, y: number, layout: PoseLayout, colors: ClayGradient): void {
-  drawLimb(ctx, x, y, layout.leftArm, colors);
-  drawLimb(ctx, x, y, layout.rightArm, colors);
+function drawLegs(ctx: CanvasRenderingContext2D, x: number, y: number, layout: PoseLayout): void {
   drawLimb(ctx, x, y, layout.leftLeg, DARK);
   drawLimb(ctx, x, y, layout.rightLeg, DARK);
+}
+
+function drawArms(ctx: CanvasRenderingContext2D, x: number, y: number, layout: PoseLayout, colors: ClayGradient): void {
+  drawLimb(ctx, x, y, layout.leftArm, colors);
+  drawLimb(ctx, x, y, layout.rightArm, colors);
+}
+
+function drawTorso(ctx: CanvasRenderingContext2D, x: number, y: number, pose: AgentPose, colors: ClayGradient): void {
+  if (pose === 'blocked') {
+    blob(ctx, x - 17, y - 33, 34, 22, colors);
+    return;
+  }
+  if (pose === 'working') {
+    blob(ctx, x - 16, y - 36, 32, 26, colors);
+    return;
+  }
+  blob(ctx, x - 15, y - 36, 30, 27, colors);
+}
+
+function withUpperLean(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, draw: () => void): void {
+  ctx.save();
+  ctx.translate(x, y - 24);
+  ctx.rotate(angle);
+  ctx.translate(-x, -(y - 24));
+  draw();
+  ctx.restore();
 }
 
 function drawFace(ctx: CanvasRenderingContext2D, x: number, y: number, blocked: boolean): void {
@@ -241,6 +267,31 @@ function drawCelebrateSparkles(ctx: CanvasRenderingContext2D, x: number, y: numb
   ball(ctx, x + 26, y - 62, pulse, CLAY_PALETTE.gold);
 }
 
+function drawUpperAgent(
+  ctx: CanvasRenderingContext2D,
+  look: AgentLook,
+  x: number,
+  y: number,
+  pose: AgentPose,
+  frame: number,
+  layout: PoseLayout,
+  bodyColors: ClayGradient,
+  style: ModelStyle,
+): void {
+  withUpperLean(ctx, x, y, layout.upperRotation, () => {
+    drawArms(ctx, x, y, layout, bodyColors);
+    drawTorso(ctx, x, y, pose, bodyColors);
+    ball(ctx, x, y - 49, HEAD_RADIUS, CLAY_PALETTE.skin);
+    blob(ctx, x - 13, y - 62, 26, 12, HAIR);
+    drawFace(ctx, x, y, pose === 'blocked');
+    drawScarf(ctx, x, y, style.scarf);
+    drawRoleAccessory(ctx, look, x, y);
+    drawHat(ctx, x, y, hatKind(look.index), style.family);
+    drawModelOrnament(ctx, x, y, style.family);
+    if (pose === 'celebrate') drawCelebrateSparkles(ctx, x, y, frame);
+  });
+}
+
 export function drawAgent(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number): void {
   if (![x, y].every(Number.isFinite)) return;
   const safeFrame = clampFrame(frame, c.reducedMotion);
@@ -253,14 +304,6 @@ export function drawAgent(c: SkinContext, look: AgentLook, x: number, y: number,
   const style = modelStyle(look.model);
 
   softShadow(c.ctx, x, y - 2.5, layout.shadowWidth, 5, pose === 'celebrate' ? 0.24 : 0.3);
-  drawLimbs(c.ctx, baseX, baseY, layout, bodyColors);
-  blob(c.ctx, upperX - 15, upperY - 36, 30, 27, bodyColors);
-  ball(c.ctx, upperX, upperY - 49, HEAD_RADIUS, CLAY_PALETTE.skin);
-  blob(c.ctx, upperX - 13, upperY - 62, 26, 12, HAIR);
-  drawFace(c.ctx, upperX, upperY, pose === 'blocked');
-  drawScarf(c.ctx, upperX, upperY, style.scarf);
-  drawRoleAccessory(c.ctx, look, upperX, upperY);
-  drawHat(c.ctx, upperX, upperY, hatKind(look.index), style.family);
-  drawModelOrnament(c.ctx, upperX, upperY, style.family);
-  if (pose === 'celebrate') drawCelebrateSparkles(c.ctx, upperX, upperY, safeFrame);
+  drawLegs(c.ctx, baseX, baseY, layout);
+  drawUpperAgent(c.ctx, look, upperX, upperY, pose, safeFrame, layout, bodyColors, style);
 }

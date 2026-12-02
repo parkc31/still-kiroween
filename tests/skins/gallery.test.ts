@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { horrorColor } from '../../src/scene/skins/clay/gallery';
+import { horrorColor, isInsideRoundedProtection } from '../../src/scene/skins/clay/gallery';
 import { HORROR_PALETTE } from '../../src/scene/skins/clay/palette';
 
 describe('clay skin gallery horror preview', () => {
@@ -24,5 +24,14 @@ describe('clay skin gallery horror preview', () => {
     const second = horrorColor(118, 103, 92, 0.64, 11);
 
     expect(second).toBe(first);
+  });
+
+  it('protects agents with rounded corners instead of rectangular cutouts', () => {
+    const area = { x: 10, y: 20, width: 80, height: 140, radius: 30 } as const;
+
+    expect(isInsideRoundedProtection(50, 90, area)).toBe(true);
+    expect(isInsideRoundedProtection(10, 20, area)).toBe(false);
+    expect(isInsideRoundedProtection(20, 30, area)).toBe(true);
+    expect(isInsideRoundedProtection(5, 90, area)).toBe(false);
   });
 });

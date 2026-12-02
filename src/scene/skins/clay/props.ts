@@ -46,13 +46,13 @@ function propPalette(kind: PropKind, stage: Stage | null): PropPalette {
   return palettes[stageIndex(stage)] ?? palettes[0];
 }
 
-function drawWallMountShadow(ctx: CanvasRenderingContext2D, x: number, y: number, width: number): void {
-  softShadow(ctx, x + 3, y - 6, width, 10, 0.35);
+function drawWallMountShadow(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
+  softShadow(ctx, x + 5, y - height / 2 + 2, width, height, 0.3);
 }
 
 function drawScroll(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  drawWallMountShadow(ctx, x, y, 46);
-  softShadow(ctx, x, y + 3, 46, 7, 0.35);
+  drawWallMountShadow(ctx, x, y, 48, 28);
+  softShadow(ctx, x + 2, y + 3, 46, 7, 0.3);
   pill(ctx, x - 17, y - 27, 34, 25, 7, palette.primary);
   softShadow(ctx, x, y - 23, 28, 4, 0.2);
   pill(ctx, x - 20, y - 30, 40, 7, 3.5, palette.secondary);
@@ -63,8 +63,8 @@ function drawScroll(ctx: CanvasRenderingContext2D, x: number, y: number, palette
 }
 
 function drawBoard(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  drawWallMountShadow(ctx, x, y, 47);
-  softShadow(ctx, x, y + 3, 47, 7, 0.35);
+  drawWallMountShadow(ctx, x, y, 49, 35);
+  softShadow(ctx, x + 2, y + 3, 47, 7, 0.3);
   pill(ctx, x - 19, y - 33, 38, 33, 6, palette.primary);
   softShadow(ctx, x, y - 14, 29, 5, 0.22);
   pill(ctx, x - 14, y - 28, 28, 23, 5, palette.secondary);
@@ -91,22 +91,28 @@ function drawHookHand(ctx: CanvasRenderingContext2D, x: number, y: number): void
   ball(ctx, x - 2, y - 11, 2.4, DARK_CLAY);
 }
 
-function drawHookMark(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  pill(ctx, x - 2, y - 51, 4, 12, 2, DARK_CLAY);
-  ball(ctx, x + 3, y - 51, 6, DARK_CLAY);
-  ball(ctx, x + 2, y - 52, 3.2, palette.secondary);
-}
-
-function drawBrokenSpring(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  ball(ctx, x + 19, y - 30, 3.2, DARK_CLAY);
-  ball(ctx, x + 24, y - 25, 3, DARK_CLAY);
-  ball(ctx, x + 20, y - 20, 2.8, DARK_CLAY);
-  pill(ctx, x + 22, y - 17, 7, 3.5, 1.75, DARK_CLAY);
+function drawBrokenHookHandle(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  pill(ctx, x + 12, y - 32, 10, 7, 3.5, DARK_CLAY);
+  ctx.save();
+  ctx.strokeStyle = '#4d3b31';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x + 19, y - 29);
+  ctx.bezierCurveTo(x + 31, y - 31, x + 33, y - 20, x + 30, y - 13);
+  ctx.bezierCurveTo(x + 27, y - 6, x + 18, y - 8, x + 20, y - 17);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + 18, y - 3);
+  ctx.lineTo(x + 13, y + 1);
+  ctx.stroke();
+  ctx.restore();
+  ball(ctx, x + 18, y - 3, 2.8, DARK_CLAY);
 }
 
 function drawClock(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
-  softShadow(ctx, x, y + 3, 50, 8, 0.35);
-  drawHookMark(ctx, x, y, palette);
+  softShadow(ctx, x + 2, y + 4, 52, 10, 0.35);
   pill(ctx, x - 14, y - 8, 8, 9, 4, palette.primary);
   pill(ctx, x + 6, y - 8, 8, 9, 4, palette.primary);
   ball(ctx, x, y - 18, 18, palette.primary);
@@ -115,7 +121,7 @@ function drawClock(ctx: CanvasRenderingContext2D, x: number, y: number, palette:
   blob(ctx, x - 17, y - 39, 15, 10, palette.primary);
   blob(ctx, x + 2, y - 39, 15, 10, palette.primary);
   pill(ctx, x - 2, y - 40, 4, 6, 2, DARK_CLAY);
-  drawBrokenSpring(ctx, x, y);
+  drawBrokenHookHandle(ctx, x, y);
   drawHookHand(ctx, x, y - 18);
 }
 

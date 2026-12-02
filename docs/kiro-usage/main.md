@@ -10,3 +10,4 @@
 - 2026-12-02 | spec-driven development: kiro-extension task 9 wired the extension engine to the production scanner, updated the boundary expectation, and added 1 haunted-demo integration test asserting 5 diagnostics.
 - 2026-12-02 | verification loop: clay-skin preflight reran the scene performance check 3 times and the 284-test full suite once, confirming the 4 ms gate passes without cross-spec changes.
 - 2026-12-02 | spec-driven development: ghost-scanner task 10 added 1 performance test proving a 5,000-file snapshot scans within the 200 ms limit.
+- 2026-12-02 | spec-driven development: clay-skin task 9.3 resolved 5 final design findings with distinct pose silhouettes, rounded protection masks, separated room layers, a broken hook prop, and stronger wall AO; 286 tests pass.

@@ -157,9 +157,11 @@ describe('clay agent hats and poses', () => {
     const waiting = draw(0, 'GPT-5.6 Sol', 'waiting', 0.25);
 
     expect(hasArc(working.calls, 37, 30, 13)).toBe(true);
-    expect(hasRoundRect(working.calls, 9, 63, 10, 12)).toBe(true);
-    expect(hasArc(blocked.calls, 30, 39.5, 13)).toBe(true);
+    expect(hasRoundRect(working.calls, 6, 63, 10, 12)).toBe(true);
+    expect(hasArc(blocked.calls, 28, 41.5, 13)).toBe(true);
     expect(hasRoundRect(waiting.calls, 44, 12, 8, 40)).toBe(true);
+    expect(callsNamed(working.calls, 'rotate').some((call) => call.args[0] === 0.14)).toBe(true);
+    expect(callsNamed(blocked.calls, 'rotate').some((call) => call.args[0] === -0.07)).toBe(true);
   });
 
   it('renders all five animated poses with distinct deterministic geometry', () => {

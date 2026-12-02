@@ -18,11 +18,18 @@ const AGENTS = [
   { agentId: 'extension', displayName: 'Extension', model: 'Claude Opus', index: 3 },
 ] as const satisfies readonly AgentLook[];
 
-interface Rect {
+interface RoundedProtection {
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  readonly radius: number;
+}
+
+interface PixelLayer {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8ClampedArray;
 }
 
 interface RoomVariant {
@@ -151,7 +158,7 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
   clay.drawProp(c, 'scroll', 142, 128, final ? 'scary' : 'cute', 0);
   clay.drawProp(c, 'board', 202, 128, final ? 'scary' : 'suspicious', 0);
   clay.drawProp(c, 'clock', 258, 128, final ? 'scary' : 'cute', 0);
-  clay.drawDesk(c, 320, 218);
+  clay.drawDesk(c, 320, 264);
   AGENTS.forEach((look, index) => {
     const x = ROOM_AGENT_START_X + index * ROOM_AGENT_GAP;
     const pose: AgentPose = index === 1 ? 'working' : index === 3 ? 'blocked' : 'seated';
@@ -165,17 +172,21 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
   clay.drawMiniGhost(c, 438, 220);
 }
 
-function protectedAgentRects(): readonly Rect[] {
+function protectedAgentAreas(): readonly RoundedProtection[] {
   return AGENTS.map((_, index) => ({
-    x: ROOM_AGENT_START_X + index * ROOM_AGENT_GAP - 48,
-    y: 150,
-    width: 96,
-    height: 136,
+    x: ROOM_AGENT_START_X + index * ROOM_AGENT_GAP - 39,
+    y: 148,
+    width: 78,
+    height: 140,
+    radius: 31,
   }));
 }
 
-function isInside(pointX: number, pointY: number, rect: Rect): boolean {
-  return pointX >= rect.x && pointX <= rect.x + rect.width && pointY >= rect.y && pointY <= rect.y + rect.height;
+export function isInsideRoundedProtection(pointX: number, pointY: number, area: RoundedProtection): boolean {
+  const radius = Math.min(area.radius, area.width / 2, area.height / 2);
+  const nearestX = Math.max(area.x + radius, Math.min(pointX, area.x + area.width - radius));
+  const nearestY = Math.max(area.y + radius, Math.min(pointY, area.y + area.height - radius));
+  return Math.hypot(pointX - nearestX, pointY - nearestY) <= radius;
 }
 
 export function horrorColor(red: number, green: number, blue: number, spotlight: number, threshold: number): string {
@@ -192,35 +203,77 @@ function shouldPaintEdge(depth: number, threshold: number): boolean {
   return depth > -14 && threshold < ((depth + 14) / 14) * 7;
 }
 
-function paintHorror(ctx: CanvasRenderingContext2D, spread: number, protectedAreas: readonly Rect[]): void {
+function createSilhouetteLayer(reducedMotion: boolean, x: number, y: number, scale: number): PixelLayer {
+  const canvas = createCanvas(LOGICAL_ROOM.width, LOGICAL_ROOM.height, 'Masked rot silhouette');
+  const ctx = canvasContext(canvas);
+  clay.drawSilhouette(skinContext(ctx, reducedMotion), x, y, scale);
+  return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
+}
+
+function paintHorror(
+  ctx: CanvasRenderingContext2D,
+  spread: number,
+  protectedAreas: readonly RoundedProtection[],
+  silhouette: PixelLayer,
+): void {
   if (spread <= 0) return;
   const { width, height } = ctx.canvas;
   const pixels = ctx.getImageData(0, 0, width, height).data;
   const center = { x: 142, y: 112 } as const;
   const radius = spread * Math.hypot(width, height);
   for (let y = 0; y < height; y += 4) {
-    for (let x = 0; x < width; x += 4) paintHorrorCell(ctx, pixels, x, y, center, radius, protectedAreas);
+    for (let x = 0; x < width; x += 4) paintHorrorCell(ctx, pixels, silhouette, x, y, center, radius, protectedAreas);
   }
+}
+
+function silhouettePixel(layer: PixelLayer, sampleX: number, sampleY: number): number | null {
+  const offsets = [-2, 0, 2] as const;
+  const indices = offsets.flatMap((offsetY) => offsets.map((offsetX) => {
+    const x = Math.max(0, Math.min(layer.width - 1, sampleX + offsetX));
+    const y = Math.max(0, Math.min(layer.height - 1, sampleY + offsetY));
+    return (y * layer.width + x) * 4;
+  }));
+  const red = indices.find((index) => (
+    (layer.data[index + 3] ?? 0) > 16
+    && (layer.data[index] ?? 0) > (layer.data[index + 1] ?? 0) * 1.45
+  ));
+  return red ?? indices.find((index) => (layer.data[index + 3] ?? 0) > 16) ?? null;
+}
+
+function sampledColor(
+  pixels: Uint8ClampedArray,
+  silhouette: PixelLayer,
+  sampleX: number,
+  sampleY: number,
+  spotlight: number,
+  threshold: number,
+): string {
+  const pixelIndex = (sampleY * silhouette.width + sampleX) * 4;
+  const silhouetteIndex = silhouettePixel(silhouette, sampleX, sampleY);
+  if (silhouetteIndex !== null) {
+    return horrorColor(silhouette.data[silhouetteIndex] ?? 0, silhouette.data[silhouetteIndex + 1] ?? 0, silhouette.data[silhouetteIndex + 2] ?? 0, 0, threshold);
+  }
+  return horrorColor(pixels[pixelIndex] ?? 0, pixels[pixelIndex + 1] ?? 0, pixels[pixelIndex + 2] ?? 0, spotlight, threshold);
 }
 
 function paintHorrorCell(
   ctx: CanvasRenderingContext2D,
   pixels: Uint8ClampedArray,
+  silhouette: PixelLayer,
   x: number,
   y: number,
   center: Readonly<{ x: number; y: number }>,
   radius: number,
-  protectedAreas: readonly Rect[],
+  protectedAreas: readonly RoundedProtection[],
 ): void {
-  if (protectedAreas.some((rect) => isInside(x + 2, y + 2, rect))) return;
+  if (protectedAreas.some((area) => isInsideRoundedProtection(x + 2, y + 2, area))) return;
   const depth = radius - Math.hypot(x - center.x, (y - center.y) * 1.15);
   const threshold = BAYER_4[((Math.floor(y / 4) % 4) * 4) + (Math.floor(x / 4) % 4)] ?? 0;
   if (!shouldPaintEdge(depth, threshold)) return;
   const sampleX = Math.min(ctx.canvas.width - 1, x + 2);
   const sampleY = Math.min(ctx.canvas.height - 1, y + 2);
-  const pixelIndex = (sampleY * ctx.canvas.width + sampleX) * 4;
   const spotlight = Math.max(0, 1 - Math.hypot(x - center.x, y - center.y + 42) / Math.max(1, radius * 0.8));
-  ctx.fillStyle = horrorColor(pixels[pixelIndex] ?? 0, pixels[pixelIndex + 1] ?? 0, pixels[pixelIndex + 2] ?? 0, spotlight, threshold);
+  ctx.fillStyle = sampledColor(pixels, silhouette, sampleX, sampleY, spotlight, threshold);
   ctx.fillRect(x, y, 4, 4);
 }
 
@@ -231,8 +284,9 @@ function renderRoomGallery(reducedMotion: boolean): void {
     const ctx = canvasContext(canvas);
     drawOffice(ctx, reducedMotion, variant.spread >= 1);
     if (variant.spread > 0) {
-      clay.drawSilhouette(skinContext(ctx, reducedMotion), variant.spread >= 1 ? 310 : 220, 256, variant.spread >= 1 ? 1.25 : 0.9);
-      paintHorror(ctx, variant.spread, variant.spread >= 1 ? [] : protectedAgentRects());
+      const final = variant.spread >= 1;
+      const silhouette = createSilhouetteLayer(reducedMotion, final ? 310 : 181, final ? 256 : 242, final ? 1.25 : 0.9);
+      paintHorror(ctx, variant.spread, final ? [] : protectedAgentAreas(), silhouette);
     }
     target.append(createCard(variant.title, variant.note, canvas, 'room-card'));
   }

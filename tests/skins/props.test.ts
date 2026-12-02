@@ -35,10 +35,10 @@ function hasEllipse(calls: readonly CanvasCall[], x: number, y: number, radiusX:
   ));
 }
 
-function hasHookCurve(calls: readonly CanvasCall[]): boolean {
+function hasLargeSideHook(calls: readonly CanvasCall[]): boolean {
   return callsNamed(calls, 'bezierCurveTo').some((call) => (
-    call.args[0] === 78 && call.args[1] === 61 && call.args[2] === 89 && call.args[3] === 60
-    && call.args[4] === 88 && call.args[5] === 52
+    call.args[0] === 111 && call.args[1] === 39 && call.args[2] === 113 && call.args[3] === 50
+    && call.args[4] === 110 && call.args[5] === 57
   ));
 }
 
@@ -82,24 +82,22 @@ describe('clay rule props', () => {
     expect(draw('scroll', 'scary', Number.NaN).calls).toEqual(draw('scroll', 'scary', 0).calls);
   });
 
-  it('adds wall overlap and floor contact shadows to mounted scrolls and boards', () => {
+  it('adds broad wall AO and lower contact shadows to mounted scrolls and boards', () => {
     const scroll = draw('scroll', 'cute');
     const board = draw('board', 'cute');
 
-    expect(hasEllipse(scroll.calls, 83, 64, 23, 5)).toBe(true);
-    expect(hasEllipse(scroll.calls, 80, 73, 23, 3.5)).toBe(true);
-    expect(hasEllipse(board.calls, 83, 64, 23.5, 5)).toBe(true);
-    expect(hasEllipse(board.calls, 80, 73, 23.5, 3.5)).toBe(true);
+    expect(hasEllipse(scroll.calls, 85, 58, 24, 14)).toBe(true);
+    expect(hasEllipse(scroll.calls, 82, 73, 23, 3.5)).toBe(true);
+    expect(hasEllipse(board.calls, 85, 54.5, 24.5, 17.5)).toBe(true);
+    expect(hasEllipse(board.calls, 82, 73, 23.5, 3.5)).toBe(true);
   });
 
-  it('marks the clock face with a large hook and a disconnected spring', () => {
+  it('marks the clock with a large broken side hook and grounded shadow', () => {
     const clock = draw('clock', 'cute');
 
-    expect(hasArc(clock.calls, 83, 19, 6)).toBe(true);
-    expect(hasHookCurve(clock.calls)).toBe(true);
-    expect(hasArc(clock.calls, 99, 40, 3.2)).toBe(true);
-    expect(hasArc(clock.calls, 104, 45, 3)).toBe(true);
-    expect(hasEllipse(clock.calls, 80, 73, 25, 4)).toBe(true);
+    expect(hasLargeSideHook(clock.calls)).toBe(true);
+    expect(hasArc(clock.calls, 98, 67, 2.8)).toBe(true);
+    expect(hasEllipse(clock.calls, 82, 74, 26, 5)).toBe(true);
   });
 
   it.each(KINDS)('grounds the %s with contact and overlap shadows plus shared clay lighting', (kind) => {
