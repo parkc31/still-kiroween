@@ -6,3 +6,4 @@
 - **결과**: 스냅샷 정규화 로직 완성, buildSnapshot 도우미로 확장·스크립트·테스트가 같은 형식 공유
 - 2026-12-02 | spec-driven development: haunted-panel task 8 connected the production scanner and clay scene to the panel, generated the demo snapshot, and added 1 integration test covering all 5 ghost types.
 - 2026-12-02 | spec-driven development: haunted-panel task 9 regenerated the dogfooding snapshot and added a 196-event recorded pipeline replay for the web demo.
+- 2026-12-02 | spec-driven development: haunted-panel task 10 added 1 Playwright scenario covering demo load, rot progression, exorcism, and 4 captured screenshots.

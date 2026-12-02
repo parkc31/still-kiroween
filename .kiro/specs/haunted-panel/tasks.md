@@ -30,7 +30,7 @@
 - [x] 9. (main 전용) 도그푸딩 샘플 + 녹화 실행
   - `npm run self-scan`, `.still-kiroween/events.jsonl`에서 앞 200줄을 `src/samples/runs/demo.jsonl`로 복사(없으면 건너뛰고 decisions-auto에 기록)
   - 검증: `npm run self-scan && npx vitest run tests/panel/webDemo.test.ts`
-- [ ] 10. (main 전용) e2e
+- [x] 10. (main 전용) e2e
   - 검증: `npm run e2e`
   - _Requirements: 4.3_
 - [ ] 11. (main 전용) README.md
