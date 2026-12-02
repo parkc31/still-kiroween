@@ -16,7 +16,7 @@
   - 검증: `npx vitest run tests/scene/field.test.ts`
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [ ] 4. 실루엣 `silhouette.ts`
+- [x] 4. 실루엣 `silhouette.ts`
   - 검증: `npx vitest run tests/scene/silhouette.test.ts`
   - _Requirements: 4.1, 4.2_
 
