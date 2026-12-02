@@ -24,7 +24,7 @@
   - 검증: `npx vitest run tests/scene/actors.test.ts`
   - _Requirements: 5.1, 5.2, 5.3_
 
-- [ ] 6. 글리치와 퇴마 애니메이션 `glitch.ts`, `exorcismFx.ts`
+- [x] 6. 글리치와 퇴마 애니메이션 `glitch.ts`, `exorcismFx.ts`
   - 검증: `npx vitest run tests/scene/glitch.test.ts tests/scene/exorcismFx.test.ts`
   - _Requirements: 6.2, 6.3_
 

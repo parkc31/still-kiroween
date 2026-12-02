@@ -3,3 +3,4 @@
 - 2026-12-02 | spec/steering/scene-dev | Used spec-driven property tests to implement a deterministic 4px contamination field with protected agent areas, final-stage override, and reduced-motion phase freezing. | 5 field tests, 61 full-suite tests
 - 2026-12-02 | spec/steering/scene-dev | Used spec-driven unit tests to add deterministic prop-to-agent silhouette placement, reduced-motion-safe visibility, and dither/full-cell masking. | 5 silhouette tests, 66 full-suite tests
 - 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to implement deterministic runner-to-pose transitions, a 1.2-second completion celebration, and seeded desk-local working paths. | 4 actor tests, 70 full-suite tests
+- 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to add deterministic final-stage chromatic glitch frames, badge glyph corruption, and 0.8-second outside-in exorcism cleanup. | 6 focused tests, 76 full-suite tests
