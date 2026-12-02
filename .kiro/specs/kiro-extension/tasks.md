@@ -15,7 +15,7 @@
 - [x] 4. Quick Fix 편집 계산 (순수)
   - 검증: `npx vitest run tests/extension/codeActions.test.ts`
   - _Requirements: 2.3_
-- [ ] 5. 러너 상태 감시 (`runsWatcher.ts`)
+- [x] 5. 러너 상태 감시 (`runsWatcher.ts`)
   - 검증: `npx vitest run tests/extension/runsWatcher.test.ts`
   - _Requirements: 4.1_
 - [ ] 6. 웹뷰 HTML 생성과 메시지 처리 (순수 부분 + provider)
