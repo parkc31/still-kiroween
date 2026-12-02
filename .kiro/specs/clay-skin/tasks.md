@@ -3,7 +3,7 @@
 > 규칙: `.kiro/steering/autonomy.md`. 소유: `src/scene/skins/clay/**`, `tests/skins/**`, `docs/design/**`.
 > 담당 에이전트: design-dev. 기준: design.md "화풍 — 확정". 이미지 파일 금지, Canvas 코드만.
 
-- [ ] 1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`: blob/pill/ball + `softShadow`·`rimLight`·`glow`) + 테스트 하네스(가짜 2D context)
+- [x] 1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`: blob/pill/ball + `softShadow`·`rimLight`·`glow`) + 테스트 하네스(가짜 2D context)
   - 검증: `npx vitest run tests/skins/shapes.test.ts`
   - _Requirements: 1.2, 1.3, 5.4_
 - [ ] 2. 방 배경과 책상 (`room.ts`)
