@@ -11,3 +11,5 @@
 - 2026-12-02 | haunted-panel 2 | PanelState keeps immutable scan, runtime, rot, selection, and exorcism-history data; derivePanel receives HauntingAtFn as an argument | contracts define the data but not panel-local state or derived API, and this keeps state deterministic, testable, and decoupled from the fake engine.
 - 2026-12-02 | haunted-panel 2 | Ghost rows sort Scary, Suspicious, Cute, then rule path; agent rows retain scan order | the task requires derived sorting but gives no ordering, so severity-first makes the urgent repair visible while preserving deterministic ties.
 - 2026-12-02 | haunted-panel 5 | Let it rot targets the first spreading ghost to reach final stage; this matches the room-wide final-stage trigger and keeps the demo duration bounded.
+
+- 2026-12-02 | kiro-extension 3 | 상태 표시줄의 working agent 수는 중복 실행을 한 에이전트로 세고, 호버 모델은 working 상태 루프만 표시 | 화면의 에이전트 수와 현재 실행 상태를 일치시키는 가장 단순한 결정
