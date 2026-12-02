@@ -9,7 +9,7 @@
 - [x] 2. 상태 리듀서와 파생값 (`state.ts`, `derive.ts`, property test)
   - 검증: `npx vitest run tests/panel/state.test.ts tests/panel/derive.test.ts`
   - _Requirements: 4.1, 2.2_
-- [ ] 3. UI 렌더 함수 (`ui/*.ts`, `styles.css`)
+- [x] 3. UI 렌더 함수 (`ui/*.ts`, `styles.css`)
   - 검증: `npx vitest run tests/panel/ui.test.ts`
   - _Requirements: 2.1, 2.2_
 - [ ] 4. 호스트 브리지와 모드 판별 (`hostBridge.ts`, `boot.ts`)
