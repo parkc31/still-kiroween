@@ -33,10 +33,15 @@ export interface FakeCanvas {
   readonly calls: readonly CanvasCall[];
 }
 
-export function createFakeContext(): FakeCanvas {
+interface FakeContextOptions {
+  readonly recordCalls?: boolean;
+}
+
+export function createFakeContext(options: FakeContextOptions = {}): FakeCanvas {
   let recordedCalls: readonly CanvasCall[] = [];
   let nextGradientId = 0;
   const record = (name: string, args: readonly unknown[] = []): void => {
+    if (options.recordCalls === false) return;
     recordedCalls = [...recordedCalls, { name, args: args.map(normalize) }];
   };
   const method = (name: string) => (...args: readonly unknown[]): void => record(name, args);

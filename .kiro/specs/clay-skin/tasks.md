@@ -18,7 +18,7 @@
 - [x] 5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)
   - 검증: `npx vitest run tests/skins/ghost.test.ts tests/skins/badge.test.ts`
   - _Requirements: 3.3_
-- [ ] 6. `index.ts`로 Skin 조립 + 결정성·성능 테스트
+- [x] 6. `index.ts`로 Skin 조립 + 결정성·성능 테스트
   - 검증: `npx vitest run tests/skins/index.test.ts`
   - _Requirements: 1.1, 1.3, 4.3_
 - [ ] 7. 갤러리 페이지 (`gallery.html`, `gallery.ts`) — 사람이 G1에서 본다
