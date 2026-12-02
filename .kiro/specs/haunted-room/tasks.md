@@ -36,6 +36,6 @@
   - 검증: `npx vitest run tests/scene/controller.test.ts`
   - _Requirements: 7.1_
 
-- [ ] 9. 성능 테스트
+- [x] 9. 성능 테스트
   - 검증: `npx vitest run tests/scene/perf.test.ts`
   - _Requirements: 7.2_
