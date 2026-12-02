@@ -3,7 +3,7 @@
 > 규칙: `.kiro/steering/autonomy.md`. 한 실행에 작업 하나. `검증:` + `npm run verify` 통과 시에만 체크.
 > 소유: `src/scene/**`(단 `src/scene/skins/clay/**` 제외 — spec E), `tests/scene/**`. 최종 그림은 만들지 않는다. 임시 skin은 도형만.
 
-- [ ] 1. 시드 난수, placeholder skin (contracts의 Skin 전체 구현)
+- [x] 1. 시드 난수, placeholder skin (contracts의 Skin 전체 구현)
   - `rng.ts`, `skins/placeholder/index.ts`
   - 검증: `npx vitest run tests/scene/rng.test.ts tests/scene/skin.test.ts`
   - _Requirements: 1.1, 1.2, 1.4_

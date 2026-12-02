@@ -1,0 +1,1 @@
+- 2026-12-02 | spec/steering/subagent | Added deterministic Mulberry32 animation input and a complete contract-backed placeholder Skin; review confirmed strict TypeScript correctness. | 4 focused tests, 53 full-suite tests
