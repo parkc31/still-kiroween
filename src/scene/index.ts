@@ -203,6 +203,8 @@ function animationScheduler(document: Document): AnimationScheduler {
   return view;
 }
 
+const MAX_BACKING_SCALE = 4;
+
 function resizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): void {
   if (canvas.style.width === '') {
     canvas.style.width = `${SCENE_WIDTH}px`;
@@ -210,8 +212,7 @@ function resizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext
   if (canvas.style.height === '') {
     canvas.style.height = `${SCENE_HEIGHT}px`;
   }
-  const scale = canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1;
-  const devicePixelRatio = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const devicePixelRatio = backingScale(canvas);
   const width = Math.round(SCENE_WIDTH * devicePixelRatio);
   const height = Math.round(SCENE_HEIGHT * devicePixelRatio);
   if (canvas.width !== width || canvas.height !== height) {
@@ -219,6 +220,19 @@ function resizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext
     canvas.height = height;
   }
   context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+
+/**
+ * Backing-store pixels per logical scene pixel: device pixel ratio times how much
+ * CSS has stretched the canvas beyond its 480px logical width, so a scene shown
+ * larger than 480px stays sharp instead of being upscaled.
+ */
+export function backingScale(canvas: Pick<HTMLCanvasElement, 'ownerDocument' | 'clientWidth'>): number {
+  const scale = canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1;
+  const devicePixelRatio = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const shown = canvas.clientWidth;
+  const stretch = Number.isFinite(shown) && shown > SCENE_WIDTH ? shown / SCENE_WIDTH : 1;
+  return Math.min(devicePixelRatio * stretch, MAX_BACKING_SCALE);
 }
 
 function elapsedSinceStart(timestampMs: number, startedAtMs: number | null): number {

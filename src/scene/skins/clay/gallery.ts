@@ -2,6 +2,7 @@ import type { AgentLook, AgentPose, PropKind, SkinContext, Stage } from '../../.
 import { clay } from './index';
 
 const LOGICAL_ROOM = { width: 480, height: 300 } as const;
+const TILE_RESOLUTION = 4;
 const ROOM_AGENT_SCALE = 1.6;
 const ROOM_BADGE_SCALE = 1.55;
 const ROOM_AGENT_START_X = 132;
@@ -59,6 +60,14 @@ function createCanvas(width: number, height: number, label: string): HTMLCanvasE
   return canvas;
 }
 
+/** Tile canvas whose backing store is TILE_RESOLUTION× its logical size, so CSS upscaling stays sharp. */
+function createSharpTile(width: number, height: number, label: string): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+  const canvas = createCanvas(width * TILE_RESOLUTION, height * TILE_RESOLUTION, label);
+  const ctx = canvasContext(canvas);
+  ctx.scale(TILE_RESOLUTION, TILE_RESOLUTION);
+  return { canvas, ctx };
+}
+
 function canvasContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
   if (context === null) throw new Error(`Canvas 2D is unavailable for “${canvas.ariaLabel}”.`);
@@ -98,9 +107,8 @@ function renderAgentGallery(reducedMotion: boolean): void {
     divider.textContent = `${look.displayName} · ${look.model}`;
     target.append(divider);
     for (const pose of AGENT_POSES) {
-      const canvas = createCanvas(108, 120, `${look.displayName} agent in ${pose} pose`);
-      const ctx = canvasContext(canvas);
-      paintTileBackground(ctx, canvas.width, canvas.height);
+      const { canvas, ctx } = createSharpTile(108, 120, `${look.displayName} agent in ${pose} pose`);
+      paintTileBackground(ctx, 108, 120);
       clay.drawAgent(skinContext(ctx, reducedMotion), look, 54, 108, pose, 0.35);
       if (pose === 'blocked') clay.drawMiniGhost(skinContext(ctx, reducedMotion), 82, 42);
       target.append(createCard(pose[0]?.toUpperCase() + pose.slice(1), `hat ${look.index + 1}`, canvas, 'agent-card'));
@@ -112,9 +120,8 @@ function renderPropGallery(reducedMotion: boolean): void {
   const target = elementById('prop-gallery');
   for (const kind of PROP_KINDS) {
     for (const stage of PROP_STAGES) {
-      const canvas = createCanvas(180, 150, `${kind} rule prop at ${stage} stage`);
-      const ctx = canvasContext(canvas);
-      paintTileBackground(ctx, canvas.width, canvas.height);
+      const { canvas, ctx } = createSharpTile(180, 150, `${kind} rule prop at ${stage} stage`);
+      paintTileBackground(ctx, 180, 150);
       clay.drawProp(skinContext(ctx, reducedMotion), kind, 90, 108, stage, stage === 'suspicious' ? 0.48 : 0);
       target.append(createCard(kind, stage, canvas, 'prop-card'));
     }
@@ -129,9 +136,8 @@ function renderDetailGallery(reducedMotion: boolean): void {
     { title: 'Rot silhouette', note: 'red eyes', draw: (c: SkinContext) => clay.drawSilhouette(c, 120, 120, 1.35) },
   ] as const;
   for (const detail of details) {
-    const canvas = createCanvas(240, 150, detail.title);
-    const ctx = canvasContext(canvas);
-    paintTileBackground(ctx, canvas.width, canvas.height);
+    const { canvas, ctx } = createSharpTile(240, 150, detail.title);
+    paintTileBackground(ctx, 240, 150);
     detail.draw(skinContext(ctx, reducedMotion));
     target.append(createCard(detail.title, detail.note, canvas));
   }

@@ -18,7 +18,7 @@ export function renderPanelLayout({ derived, isDemo }: PanelLayoutProps): string
       isFinalStage: derived.isFinalStage,
     })}
     <section class="scene-frame" aria-label="Haunted office scene">
-      <canvas id="still-kiroween-scene" width="480" height="300">
+      <canvas id="still-kiroween-scene" width="480" height="300" style="width: 100%; height: auto">
         The haunted office scene needs Canvas support.
       </canvas>
     </section>
