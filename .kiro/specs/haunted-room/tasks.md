@@ -20,7 +20,7 @@
   - 검증: `npx vitest run tests/scene/silhouette.test.ts`
   - _Requirements: 4.1, 4.2_
 
-- [ ] 5. 캐릭터 상태 기계 `actors.ts`
+- [x] 5. 캐릭터 상태 기계 `actors.ts`
   - 검증: `npx vitest run tests/scene/actors.test.ts`
   - _Requirements: 5.1, 5.2, 5.3_
 
