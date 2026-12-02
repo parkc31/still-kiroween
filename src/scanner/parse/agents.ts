@@ -28,8 +28,8 @@ export interface AgentRule {
 
 /** Parses configured Kiro agents, or returns Kiro's default agent when none are valid. */
 export function parseAgents(snapshot: RepoSnapshot): AgentInfo[] {
-  const agents = agentFiles(snapshot)
-    .flatMap(({ path, text }) => parseAgentInfo(path, text));
+  const agents = uniqueById(agentFiles(snapshot)
+    .flatMap(({ path, text }) => parseAgentInfo(path, text)));
 
   return agents.length > 0 ? agents : [defaultAgent()];
 }
@@ -66,8 +66,16 @@ function agentFiles(snapshot: RepoSnapshot): Array<{ path: string; text: string 
     });
 }
 
+/** Agent profiles are direct children of `.kiro/agents/`; subfolders such as `prompts/` hold prompt text, not agents. */
 function isAgentPath(path: string): boolean {
-  return path.startsWith(AGENTS_DIRECTORY) && (path.endsWith('.json') || path.endsWith('.md'));
+  if (!path.startsWith(AGENTS_DIRECTORY)) return false;
+  const name = path.slice(AGENTS_DIRECTORY.length);
+  return !name.includes('/') && (name.endsWith('.json') || name.endsWith('.md'));
+}
+
+/** One character per agent id. Files are sorted, so `name.json` wins over `name.md`. */
+function uniqueById(agents: readonly AgentInfo[]): AgentInfo[] {
+  return agents.filter((agent, index) => agents.findIndex(other => other.id === agent.id) === index);
 }
 
 function parseAgentInfo(path: string, text: string): AgentInfo[] {

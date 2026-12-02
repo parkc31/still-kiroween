@@ -45,12 +45,12 @@ describe('web demo helpers', () => {
     const haunted = findDemoSample('haunted-demo');
     const ready = findDemoSample('christmas-ready');
 
-    expect(demoSamples.map((sample) => sample.id)).toEqual(['haunted-demo', 'christmas-ready']);
+    expect(demoSamples.map((sample) => sample.id)).toEqual(['haunted-demo', 'christmas-ready', 'still-kiroween']);
     expect(haunted?.snapshot.isDemo).toBe(true);
     expect(ready?.snapshot.name).toBe('christmas-ready');
     expect(scan(ready!.snapshot).ghosts).toEqual([]);
     expect(ready?.snapshot.files).not.toBe(fakeSnapshot.files);
-    expect(findDemoSample('still-kiroween')).toBeNull();
+    expect(findDemoSample('still-kiroween')?.snapshot.isDemo).toBe(false);
   });
 
   it('finds the first day when a ghost reaches the final stage', () => {

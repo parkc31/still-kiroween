@@ -7,6 +7,22 @@ import {
 import { makeSnapshot } from './fixtures.js';
 
 describe('parseAgents', () => {
+  test('keeps one agent per id (JSON over Markdown) and ignores prompt subfolders', () => {
+    const snapshot = makeSnapshot({
+      files: {
+        '.kiro/agents/architect.json': JSON.stringify({ name: 'Architect JSON' }),
+        '.kiro/agents/architect.md': '---\nname: Architect MD\n---\nPrompt',
+        '.kiro/agents/prompts/builder.md': 'You are the builder.',
+        '.kiro/agents/builder.json': JSON.stringify({ name: 'Builder' })
+      }
+    });
+
+    expect(parseAgents(snapshot).map(agent => [agent.id, agent.displayName])).toEqual([
+      ['architect', 'Architect JSON'],
+      ['builder', 'Builder']
+    ]);
+  });
+
   test('reads JSON agents, strips file resource prefixes, and ignores other resources', () => {
     const snapshot = makeSnapshot({
       files: {

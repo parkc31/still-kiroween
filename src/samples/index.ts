@@ -1,5 +1,6 @@
 import type { RepoSnapshot } from '../contracts';
 import hauntedDemoData from './haunted-demo.json';
+import stillKiroweenData from './still-kiroween.json';
 
 export interface DemoSample {
   id: string;
@@ -15,6 +16,16 @@ const hauntedDemoSnapshot: RepoSnapshot = {
   files: [...hauntedDemoData.files],
   contents: { ...hauntedDemoData.contents },
   lastModified: { ...hauntedDemoData.lastModified },
+};
+
+const stillKiroweenSnapshot: RepoSnapshot = {
+  name: stillKiroweenData.name,
+  source: 'local',
+  isDemo: stillKiroweenData.isDemo,
+  scannedAt: stillKiroweenData.scannedAt,
+  files: [...stillKiroweenData.files],
+  contents: { ...stillKiroweenData.contents } as Record<string, string>,
+  lastModified: { ...stillKiroweenData.lastModified } as Record<string, string>,
 };
 
 const christmasReadySnapshot: RepoSnapshot = {
@@ -34,6 +45,7 @@ const christmasReadySnapshot: RepoSnapshot = {
 const registeredSamples: readonly DemoSample[] = [
   { id: 'haunted-demo', label: 'Haunted demo', snapshot: hauntedDemoSnapshot },
   { id: 'christmas-ready', label: 'Christmas ready', snapshot: christmasReadySnapshot },
+  { id: 'still-kiroween', label: 'This repository (dogfood)', snapshot: stillKiroweenSnapshot },
 ];
 
 /** Built-in snapshots available to the web demo. */

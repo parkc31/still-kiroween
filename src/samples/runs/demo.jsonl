@@ -1,10 +1,3 @@
-{"ts":"2026-11-27T14:53:41Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"loop_start","note":"branch=main max=1"}
-{"ts":"2026-11-27T14:53:41Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"iteration_start","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처"}
-{"ts":"2026-11-27T14:56:04Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"task_done","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처"}
-{"ts":"2026-11-27T14:56:04Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"scope_violation","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처","note":".kiro/agents/architect.json .kiro/agents/architect.json.bak .kiro/agents/build-error-resolver.json .kiro/agents/build-error-resolver.json.bak .kiro/agents/code-reviewer.json .kiro/agents/code-reviewer.json.bak .kiro/agents/planner.json .kiro/agents/planner.json.bak .kiro/agents/react-build-resolver."}
-{"ts":"2026-11-27T14:56:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"verified","task":"1. 기초: 경로, 날짜, 스냅샷 정규화, 테스트 픽스처"}
-{"ts":"2026-11-27T14:56:06Z","spec":"ghost-scanner","agent":"scanner-dev","model":"Claude Sonnet 4.5","type":"loop_done","note":"max iterations"}
-{"ts":"2026-11-27T15:00:55Z","spec":"-","agent":"human","model":"-","type":"human","note":"리허설: Kiro CLI 3.6.2가 ECC 에이전트 8개를 V3로 자동 변환(.bak 생성), 에이전트 커밋에 섞임 → 사람이 정리"}
 {"ts":"2026-12-02T03:25:20Z","spec":"haunted-room","agent":"scene-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/haunted-room max=40"}
 {"ts":"2026-12-02T03:25:20Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/haunted-panel max=40"}
 {"ts":"2026-12-02T03:25:20Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=spec/ghost-scanner max=40"}
@@ -189,8 +182,3 @@
 {"ts":"2026-12-02T04:24:03Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"verified","task":"9. Kiro power (`power/plugin.json`, `power/skills/exorcise-stale-rules/SKILL.md`"}
 {"ts":"2026-12-02T04:24:03Z","spec":"ghost-scanner","agent":"scanner-dev","model":"GPT-5.6 Terra","type":"loop_done","note":"all required tasks complete"}
 {"ts":"2026-12-02T04:33:36Z","spec":"-","agent":"human","model":"-","type":"human","note":"spec 브랜치 머지 (merge-specs.sh)"}
-{"ts":"2026-12-02T04:33:43Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"loop_start","note":"branch=main max=40"}
-{"ts":"2026-12-02T04:33:50Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
-{"ts":"2026-12-02T04:36:49Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"task_done","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
-{"ts":"2026-12-02T04:36:56Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"verified","task":"8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트"}
-{"ts":"2026-12-02T04:36:56Z","spec":"haunted-panel","agent":"panel-dev","model":"GPT-5.6 Terra","type":"iteration_start","task":"9. (main 전용) 도그푸딩 샘플 + 녹화 실행"}

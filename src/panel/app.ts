@@ -15,9 +15,11 @@ import { renderExorcismDetail } from './ui/detail';
 import { renderDemoControls } from './ui/demoControls';
 import { renderPanelLayout } from './ui/layout';
 import { parseDemoUrlParams } from './urlParams';
+import demoRunsJsonl from '../samples/runs/demo.jsonl?raw';
 import {
   createPipelineReplay,
   createRotPlayback,
+  parsePipelineEvents,
   requiredRotOffsetDays,
   ROT_DURATION_MS,
   type PipelineReplay,
@@ -29,7 +31,12 @@ export interface MountedPanel {
   getState(): PanelState;
 }
 
-const EMPTY_RECORDINGS: Readonly<Record<string, readonly PipelineEvent[]>> = {};
+const REPLAY_RENDER_MS = 250;
+
+/** Recorded pipeline runs bundled with the web demo (`?replay=demo`). */
+const RECORDINGS: Readonly<Record<string, readonly PipelineEvent[]>> = {
+  demo: parsePipelineEvents(demoRunsJsonl),
+};
 
 /** Mounts the shared panel app and exposes a small inspection handle for recordings. */
 export function mountPanel(root: HTMLElement): MountedPanel {
@@ -37,6 +44,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   let scene: SceneHandle | null = null;
   let rotPlayback: RotPlayback | null = null;
   let replay: PipelineReplay | null = null;
+  let replayRenderHandle: number | null = null;
   let activeExorcism: Exorcism | null = null;
   let errorMessage: string | null = null;
   let destroyed = false;
@@ -136,7 +144,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   }
 
   function startReplay(name: string, seconds?: number): void {
-    const events = EMPTY_RECORDINGS[name];
+    const events = RECORDINGS[name];
     if (events === undefined || events.length === 0) return;
 
     replay?.stop();
@@ -145,16 +153,24 @@ export function mountPanel(root: HTMLElement): MountedPanel {
       durationMs: durationFromSeconds(seconds),
       onRuns: (runs) => {
         state = reducePanelState(state, { type: 'setRuns', runs });
-        render();
+        scheduleReplayRender();
       },
     });
     replay.start();
   }
 
+  /** Coalesces replay updates (about 9 events per second) into at most one panel render per REPLAY_RENDER_MS. */
+  function scheduleReplayRender(): void {
+    if (replayRenderHandle !== null) return;
+    replayRenderHandle = window.setTimeout(() => {
+      replayRenderHandle = null;
+      render();
+    }, REPLAY_RENDER_MS);
+  }
+
   function render(): void {
     if (destroyed) return;
-    scene?.destroy();
-    scene = null;
+    const liveCanvas = scene === null ? null : root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
 
     const derived = derivePanel(state, hauntingAt);
     const detail = renderExorcismDetail({
@@ -178,7 +194,23 @@ export function mountPanel(root: HTMLElement): MountedPanel {
       isDemo: state.scan?.isDemo ?? false,
     })}${detail}${demoControls}${error}`;
 
-    mountScene(derived);
+    if (!reuseScene(liveCanvas, derived)) mountScene(derived);
+  }
+
+  /**
+   * Keeps the running scene (and its canvas backing store and animation clock)
+   * across panel re-renders: the fresh placeholder canvas is swapped for the live one.
+   */
+  function reuseScene(liveCanvas: HTMLCanvasElement | null, derived: ReturnType<typeof derivePanel>): boolean {
+    const placeholder = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
+    if (scene === null || liveCanvas === null || placeholder === null) {
+      scene?.destroy();
+      scene = null;
+      return false;
+    }
+    placeholder.replaceWith(liveCanvas);
+    scene.update(createSceneState(derived));
+    return true;
   }
 
   function mountScene(derived: ReturnType<typeof derivePanel>): void {
@@ -352,6 +384,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     mediaQuery?.removeEventListener('change', onMotionChange);
     rotPlayback?.destroy();
     replay?.stop();
+    if (replayRenderHandle !== null) window.clearTimeout(replayRenderHandle);
     scene?.destroy();
     panelBoot.destroy();
     removeMountedPanel(mounted);
