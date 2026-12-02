@@ -33,6 +33,6 @@
 - [x] 10. (main 전용) e2e
   - 검증: `npm run e2e`
   - _Requirements: 4.3_
-- [ ] 11. (main 전용) README.md
+- [x] 11. (main 전용) README.md
   - 검증: `npm run verify`
   - _Requirements: 4.4_
