@@ -4,3 +4,4 @@
 - 2026-12-02 | spec + agent | Added immutable Quick Fix planning for direct edits and diff-document fallbacks | 4 code-action tests, 75 total tests, verify passed
 - 2026-12-02 | spec + agent | Added a pure runner-state reader that sorts JSON files, validates RunStatus fields, and skips malformed files | 7 watcher tests, 82 total tests, verify passed
 - 2026-12-02 | spec + agent | Added CSP-safe webview HTML generation, validated panel messages, and provider routing for scan, runner, rule, and exorcism events | 6 panel-provider tests, 88 total tests, verify passed
+- 2026-12-02 | spec + agent | Registered the VS Code host adapters for diagnostics, hover, Quick Fix planning, file badges, status bar, commands, workspace/runs watchers, and 300ms coalesced rescans | 88 tests, extension build and typecheck passed, verify passed

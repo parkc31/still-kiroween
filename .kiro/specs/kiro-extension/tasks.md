@@ -21,7 +21,7 @@
 - [x] 6. 웹뷰 HTML 생성과 메시지 처리 (순수 부분 + provider)
   - 검증: `npx vitest run tests/extension/panelProvider.test.ts`
   - _Requirements: 3.1, 3.2_
-- [ ] 7. vscode 어댑터와 activate 등록 (진단, 호버, Quick Fix, 파일 배지, 상태 표시줄, 명령, 감시, 디바운스)
+- [x] 7. vscode 어댑터와 activate 등록 (진단, 호버, Quick Fix, 파일 배지, 상태 표시줄, 명령, 감시, 디바운스)
   - 검증: `npm run build:ext && npx tsc --noEmit`
   - _Requirements: 1.1, 2.1–2.5, 4.1–4.3, 5.1_
 - [ ] 8. 패키징 확인
