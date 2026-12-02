@@ -1,1 +1,2 @@
 - 2026-12-02 | spec/steering/subagent | Added deterministic Mulberry32 animation input and a complete contract-backed placeholder Skin; review confirmed strict TypeScript correctness. | 4 focused tests, 53 full-suite tests
+- 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to add deterministic agent desks and ranked rule-prop anchors, with property tests proving 1–10 agent and 0–8 ghost layouts stay bounded and non-overlapping. | 3 layout tests, 56 full-suite tests

@@ -8,7 +8,7 @@
   - 검증: `npx vitest run tests/scene/rng.test.ts tests/scene/skin.test.ts`
   - _Requirements: 1.1, 1.2, 1.4_
 
-- [ ] 2. 배치 계산 `layout.ts` (+ property test)
+- [x] 2. 배치 계산 `layout.ts` (+ property test)
   - 검증: `npx vitest run tests/scene/layout.test.ts`
   - _Requirements: 2.1, 2.2, 2.3_
 
