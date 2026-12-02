@@ -1,5 +1,6 @@
 import type { Ghost, Haunting, SceneState, Skin, Stage } from '../contracts';
-import { seatedActor, stepActors, type ActorState } from './actors';
+import { ACTOR_SEED, agentFrames, drawActorRows } from './actorLayer';
+import { stepActors, type ActorState } from './actors';
 import { type ExorcismFx, isExorcismCellVisible } from './exorcismFx';
 import {
   CELL_DITHER,
@@ -10,12 +11,13 @@ import {
   type FieldResult,
   type FieldSource,
 } from './field';
-import { glitchAt, glitchBadgeText } from './glitch';
+import { glitchAt } from './glitch';
 import { drawHauntedActorLayer } from './hauntedLayer';
+import { NO_INTERACTION, type SceneInteraction } from './interaction';
 import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type SceneLayout } from './layout';
+import { applyShake, drawBursts, drawHoverBubble, drawProps, frameShake } from './overlay';
 import { silhouetteAt, silhouetteMask, type Silhouette } from './silhouette';
 const CELL_SIZE = 4;
-const ACTOR_SEED = 0x51ce;
 const THREAD_WIDTH = 1.25;
 const SCARY_THREAD_WIDTH = 2;
 const HAUNT_OVERLAY_ALPHA = 0.72;
@@ -33,6 +35,8 @@ export interface RenderFrameOptions {
   actors?: readonly ActorState[];
   /** Delta since the previous frame, supplied by the controller. */
   deltaMs?: number;
+  /** Pointer hover, click pokes, and exorcism bursts. Omit for no interaction. */
+  interaction?: SceneInteraction;
 }
 export interface RenderFrameResult {
   layout: SceneLayout;
@@ -63,21 +67,30 @@ export function renderFrame(
     final,
   });
   const actors = options.actors ?? stepActors([], options.state.runtimes, options.deltaMs ?? 0, ACTOR_SEED);
+  const interaction = options.interaction ?? NO_INTERACTION;
   const frameContext = { ctx, t: options.elapsedMs, reducedMotion: options.state.reducedMotion };
-  skin.drawBackground(frameContext, 480, 300);
-  drawProps(frameContext, layout.props, options.state, effects, skin);
-  drawDesks(frameContext, layout.agents, skin);
-  drawActors(frameContext, layout.agents, options.state, actors, options.phase, final, skin);
-  drawHauntingField(ctx, field, skin, sources, effects);
-  const sourceEffects = sources.map((source) => ({ source, effect: effects.get(source.ghostId) }));
-  drawHauntedActorLayer({
-    context: frameContext,
-    field,
+  const glitch = glitchAt({ final, reducedMotion: options.state.reducedMotion, phase: options.phase, seed: ACTOR_SEED });
+  const frames = agentFrames({
     placements: layout.agents,
     state: options.state,
     actors,
+    field,
+    timeMs: options.elapsedMs,
+    pokes: interaction.pokes,
+  });
+  const sourceEffects = sources.map((source) => ({ source, effect: effects.get(source.ghostId) }));
+  ctx.save();
+  applyShake(ctx, frameShake(interaction.bursts, options.elapsedMs, options.state.reducedMotion), 480, 300);
+  skin.drawBackground(frameContext, 480, 300);
+  drawProps(frameContext, layout.props, options.state, effects, skin, interaction.hover);
+  drawActorRows(frameContext, frames, options.state, skin, glitch, options.phase);
+  drawHauntingField(ctx, field, skin, sources, effects);
+  drawHauntedActorLayer({
+    context: frameContext,
+    field,
+    frames,
     skin,
-    glitch: glitchAt({ final, reducedMotion: options.state.reducedMotion, phase: options.phase, seed: ACTOR_SEED }),
+    glitch,
     isCellVisible: (column, row) => {
       const cell = field.cells[row * field.columns + column] ?? CELL_NONE;
       return cell !== CELL_NONE && visibleAfterExorcism(column, row, field, sourceEffects);
@@ -86,6 +99,9 @@ export function renderFrame(
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
   drawPossessionThreads(ctx, layout, options.state, skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
+  drawBursts(ctx, interaction.bursts, options.elapsedMs, options.state.reducedMotion);
+  ctx.restore();
+  drawHoverBubble(frameContext, interaction, layout, options.state, 480);
   return { layout, field, actors, silhouettes, hauntedRatio: field.ratio };
 }
 interface RenderSource extends FieldSource {
@@ -105,97 +121,6 @@ function fieldSources(
     }
     return [{ ghostId: prop.ghostId, x: prop.anchor.x, y: prop.anchor.y, spread: spreads.get(prop.ghostId) ?? 0 }];
   });
-}
-function drawProps(
-  context: { ctx: CanvasRenderingContext2D; t: number; reducedMotion: boolean },
-  props: readonly PropPlacement[],
-  state: SceneState,
-  effects: ReadonlyMap<string, ExorcismFx>,
-  skin: Skin,
-): void {
-  const stages = new Map(state.hauntings.map((haunting) => [haunting.ghostId, haunting.stage]));
-  for (const prop of props) {
-    const effect = effects.get(prop.ghostId);
-    if (!effect?.complete) {
-      skin.drawProp(context, prop.kind, prop.anchor.x, prop.anchor.y, stages.get(prop.ghostId) ?? null, effect?.progress ?? 0);
-    }
-  }
-}
-function drawDesks(
-  context: { ctx: CanvasRenderingContext2D; t: number; reducedMotion: boolean },
-  placements: readonly AgentPlacement[],
-  skin: Skin,
-): void {
-  for (const placement of placements) {
-    skin.drawDesk(context, placement.desk.x, placement.desk.y);
-  }
-}
-function drawActors(
-  context: { ctx: CanvasRenderingContext2D; t: number; reducedMotion: boolean },
-  placements: readonly AgentPlacement[],
-  state: SceneState,
-  actors: readonly ActorState[],
-  phase: number,
-  final: boolean,
-  skin: Skin,
-): void {
-  const agents = new Map(state.agents.map((agent) => [agent.id, agent]));
-  const runs = new Map(state.runtimes.map((runtime) => [runtime.agentId, runtime.run]));
-  const possessed = new Set(state.ghosts.flatMap((ghost) => ghost.possesses));
-  const glitch = glitchAt({ final, reducedMotion: state.reducedMotion, phase, seed: ACTOR_SEED });
-  placements.forEach((placement, index) => {
-    const agent = agents.get(placement.agentId);
-    if (agent === undefined) {
-      return;
-    }
-    const actor = actors.find((candidate) => candidate.agentId === agent.id) ?? seatedActor(agent.id);
-    const run = runs.get(agent.id) ?? null;
-    const x = placement.desk.x + actor.position.x;
-    const y = placement.desk.y - 18 + actor.position.y;
-    const look = { agentId: agent.id, displayName: agent.displayName, model: run?.model ?? null, index };
-    drawGlitchedAgent(context, skin, look, x, y, actor, glitch);
-    if (actor.pose === 'blocked') {
-      skin.drawMiniGhost(context, x + 20, y - 48);
-    }
-    if (run !== null) {
-      const badgeGlitch = possessed.has(agent.id) ? possessionGlitch(phase) : 0;
-      const badgeText = glitchBadgeText(run.model, glitch, index + 1);
-      skin.drawBadge(context, badgeText, placement.head.x, placement.head.y - 16, Math.max(glitch.active ? 1 : 0, badgeGlitch));
-    }
-  });
-}
-
-function drawGlitchedAgent(
-  context: { ctx: CanvasRenderingContext2D; t: number; reducedMotion: boolean },
-  skin: Skin,
-  look: { agentId: string; displayName: string; model: string | null; index: number },
-  x: number,
-  y: number,
-  actor: ActorState,
-  glitch: ReturnType<typeof glitchAt>,
-): void {
-  if (!glitch.active) {
-    skin.drawAgent(context, look, x, y, actor.pose, actor.frame);
-    return;
-  }
-  drawOffsetAgent(context, skin, look, x, y, actor, glitch.redOffset);
-  drawOffsetAgent(context, skin, look, x, y, actor, glitch.cyanOffset);
-  skin.drawAgent(context, look, x, y, actor.pose, actor.frame);
-}
-function drawOffsetAgent(
-  context: { ctx: CanvasRenderingContext2D; t: number; reducedMotion: boolean },
-  skin: Skin,
-  look: { agentId: string; displayName: string; model: string | null; index: number },
-  x: number,
-  y: number,
-  actor: ActorState,
-  offset: number,
-): void {
-  context.ctx.save();
-  context.ctx.globalAlpha = 0.55;
-  context.ctx.translate(offset, 0);
-  skin.drawAgent(context, look, x, y, actor.pose, actor.frame);
-  context.ctx.restore();
 }
 function drawHauntingField(
   ctx: CanvasRenderingContext2D,
@@ -394,7 +319,4 @@ function drawSelection(
   ctx.lineWidth = THREAD_WIDTH;
   ctx.strokeRect(selected.bounds.x, selected.bounds.y, selected.bounds.width, selected.bounds.height);
   ctx.restore();
-}
-function possessionGlitch(phase: number): number {
-  return Math.floor(Math.max(0, phase)) % 6 === 0 ? 0.35 : 0;
 }

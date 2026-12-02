@@ -444,3 +444,24 @@ button:focus-visible {
   font-weight: 800;
   background: var(--horror-red);
 }
+
+/* Clicking a character in the scene points at what haunts it. */
+.is-linked {
+  animation: linked-flash 1.6s ease-out;
+}
+
+@keyframes linked-flash {
+  0%, 30% {
+    box-shadow: 0 0 0 3px var(--horror-red), 0 3px 8px rgb(45 31 44 / 12%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent, 0 3px 8px rgb(45 31 44 / 12%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-linked {
+    animation: none;
+    outline: 3px solid var(--horror-red);
+  }
+}

@@ -115,6 +115,34 @@ describe('clay image skin drawing', () => {
 });
 
 describe('clay image skin fallback', () => {
+  it('stands the desk image on its floor anchor and lights the monitor only while loaded', () => {
+    const skin = createClayImageSkin(libraryWith(['desk']), clay);
+    const scene = context();
+    skin.drawDesk(scene.c, 100, 280);
+    const [desk] = drawImages(scene.calls);
+    const [, , top, width, height] = desk!.args as number[];
+    expect(width).toBe(96);
+    expect(top! + height! * (352 / 360)).toBeCloseTo(280, 6);
+
+    skin.drawDeskScreen(scene.c, 100, 280, 0.8);
+    expect(scene.calls.some((call) => call.name === 'createRadialGradient')).toBe(true);
+    const unloaded = createClayImageSkin(libraryWith([]), clay);
+    const empty = context();
+    unloaded.drawDeskScreen(empty.c, 100, 280, 0.8);
+    expect(empty.calls).toHaveLength(0);
+  });
+
+  it('twinkles tree lights and drops window snow, but adds nothing under reduced motion', () => {
+    const skin = createClayImageSkin(libraryWith(['bg-room']), clay);
+    const moving = context();
+    skin.drawBackground(moving.c, 480, 300);
+    expect(moving.calls.filter((call) => call.name === 'arc').length).toBeGreaterThan(10);
+    const still = createFakeContext();
+    skin.drawBackground({ ctx: still.ctx, t: 0, reducedMotion: true }, 480, 300);
+    expect(drawImages(still.calls)).toHaveLength(1);
+    expect(still.calls.filter((call) => call.name === 'arc')).toHaveLength(0);
+  });
+
   it('uses the code-drawn clay skin for everything while no image is ready', () => {
     const skin = createClayImageSkin(libraryWith([]), clay);
     const scene = context();

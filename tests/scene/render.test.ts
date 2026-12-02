@@ -21,6 +21,8 @@ interface FakeContext {
   save: ReturnType<typeof vi.fn>;
   restore: ReturnType<typeof vi.fn>;
   translate: ReturnType<typeof vi.fn>;
+  rotate: ReturnType<typeof vi.fn>;
+  scale: ReturnType<typeof vi.fn>;
   arcTo: ReturnType<typeof vi.fn>;
   arc: ReturnType<typeof vi.fn>;
   fillText: ReturnType<typeof vi.fn>;
@@ -48,6 +50,8 @@ function createContext(): { context: CanvasRenderingContext2D; calls: FakeContex
     save: vi.fn(),
     restore: vi.fn(),
     translate: vi.fn(),
+    rotate: vi.fn(),
+    scale: vi.fn(),
     arcTo: vi.fn(),
     arc: vi.fn(),
     fillText: vi.fn(),

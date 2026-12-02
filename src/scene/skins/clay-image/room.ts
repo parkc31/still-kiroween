@@ -1,6 +1,7 @@
 import type { PropKind, SkinContext, Stage } from '../../../contracts';
 import { CLAY_PALETTE } from '../clay/palette';
 import { ball, glow, softShadow } from '../clay/shapes';
+import { drawAmbience } from './ambience';
 import type { AssetName, ImageLibrary } from './library';
 
 const SOURCE_SCALE = 0.25;
@@ -15,13 +16,6 @@ const STAGE_FILTERS: Readonly<Record<Stage, string>> = {
   suspicious: 'saturate(0.5) sepia(0.3) brightness(0.88)',
   scary: 'grayscale(1) brightness(0.62) contrast(0.92)',
 };
-/** The desk slab top sits 173 source pixels below the image top. */
-const DESK_SLAB_TOP = 173 * SOURCE_SCALE;
-/** Slab top sits just under the seated mascots' feet so they work behind the monitor. */
-const DESK_RAISE = 14;
-const DESK_SCALE = 0.9;
-const DESK_WIDTH = 640 * SOURCE_SCALE * DESK_SCALE;
-const DESK_HEIGHT = 360 * SOURCE_SCALE * DESK_SCALE;
 /** Silhouette art: 520px figure inside a 240x560 canvas, feet at y=540. */
 const SIL_WIDTH = 240;
 const SIL_HEIGHT = 560;
@@ -36,6 +30,7 @@ export function drawBackgroundImage(c: SkinContext, library: ImageLibrary, w: nu
   if (image === null || ![w, h].every((n) => Number.isFinite(n) && n > 0)) return false;
   c.ctx.imageSmoothingQuality = 'high';
   c.ctx.drawImage(image, 0, 0, w, h);
+  drawAmbience(c, w, h);
   return true;
 }
 
@@ -81,15 +76,6 @@ export function drawPropImage(
     c.ctx.restore();
     drawRestoredSparkle(c, x, y, progress);
   }
-  return true;
-}
-
-export function drawDeskImage(c: SkinContext, library: ImageLibrary, x: number, y: number): boolean {
-  const image = library.get('desk');
-  if (image === null || ![x, y].every(Number.isFinite)) return false;
-  softShadow(c.ctx, x, y + 30, DESK_WIDTH * 0.95, 12, 0.3);
-  c.ctx.imageSmoothingQuality = 'high';
-  c.ctx.drawImage(image, x - DESK_WIDTH / 2, y - DESK_RAISE - DESK_SLAB_TOP * DESK_SCALE, DESK_WIDTH, DESK_HEIGHT);
   return true;
 }
 

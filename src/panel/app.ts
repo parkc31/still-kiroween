@@ -25,6 +25,7 @@ import {
   type PipelineReplay,
   type RotPlayback,
 } from './webDemo';
+import { highlightAgent } from './highlight';
 
 export interface MountedPanel {
   destroy(): void;
@@ -221,7 +222,9 @@ export function mountPanel(root: HTMLElement): MountedPanel {
       scene = createScene(canvas);
       scene.update(createSceneState(derived));
       scene.onGhostClick(selectGhost);
-      scene.onAgentClick(() => undefined);
+      scene.onAgentClick((agentId) => {
+        highlightAgent(root, derivePanel(state, hauntingAt).ghosts.map(({ ghost }) => ghost), agentId);
+      });
     } catch {
       scene = null;
       errorMessage = 'The haunted office scene could not be rendered.';

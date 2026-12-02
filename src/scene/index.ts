@@ -6,12 +6,16 @@ import {
   type Skin,
 } from '../contracts';
 import { exorcismAt, type ExorcismFx } from './exorcismFx';
-import { computeLayout, type Rect, type SceneLayout } from './layout';
+import { hitTarget, sameTarget, type Burst, type Hover, type HoverTarget, type Poke } from './interaction';
+import { computeLayout, type SceneLayout } from './layout';
+import { BURST_DURATION_MS, POKE_DURATION_MS } from './motion';
 import { renderFrame, type RenderFrameResult } from './render';
 import { placeholderSkin } from './skins/placeholder';
 
 const FRAME_PHASE_MS = 250;
 const MAX_FRAME_DELTA_MS = 100;
+/** Cap at 30fps: the scene is ambient, and the IDE sidebar should stay cheap. */
+const MIN_FRAME_INTERVAL_MS = 1000 / 30 - 2;
 
 export interface CanvasBounds {
   left: number;
@@ -78,6 +82,14 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
   let destroyed = false;
   let ghostClick: ((ghostId: string) => void) | null = null;
   let agentClick: ((agentId: string) => void) | null = null;
+  let hover: Hover | null = null;
+  let pokes: readonly Poke[] = [];
+  let bursts: readonly Burst[] = [];
+  let lastRenderMs: number | null = null;
+
+  function nowElapsed(): number {
+    return elapsedSinceStart(previousFrameMs ?? 0, startedAtMs);
+  }
 
   function render(timestampMs: number): void {
     resizeCanvas(canvas, renderingContext);
@@ -90,7 +102,10 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
       deltaMs: frameDelta(timestampMs, previousFrameMs),
       actors,
       exorcisms: activeExorcisms(exorcisms, elapsedMs),
+      interaction: { hover, pokes, bursts },
     }, skin);
+    pokes = pokes.filter((poke) => elapsedMs - poke.startedAtMs < POKE_DURATION_MS);
+    bursts = bursts.filter((burst) => elapsedMs - burst.startedAtMs < BURST_DURATION_MS);
     actors = result.actors;
     stats = { hauntedRatio: result.hauntedRatio };
     previousFrameMs = timestampMs;
@@ -102,7 +117,10 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
     }
     frameHandle = scheduler.requestAnimationFrame((timestampMs) => {
       frameHandle = null;
-      render(timestampMs);
+      if (lastRenderMs === null || timestampMs - lastRenderMs >= MIN_FRAME_INTERVAL_MS) {
+        lastRenderMs = timestampMs;
+        render(timestampMs);
+      }
       scheduleFrame();
     });
   }
@@ -111,25 +129,40 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
     if (document.hidden) {
       cancelFrame();
       previousFrameMs = null;
+      lastRenderMs = null;
       return;
     }
     scheduleFrame();
   }
 
-  function handleClick(event: MouseEvent): void {
+  function targetAt(event: MouseEvent): HoverTarget | null {
     const point = clientPointToScenePoint(event, canvas.getBoundingClientRect());
-    if (point === null) {
+    return point === null ? null : hitTarget(renderLayout(state), point);
+  }
+
+  function setHover(target: HoverTarget | null): void {
+    if (sameTarget(target, hover?.target ?? null)) return;
+    hover = target === null ? null : { target, sinceMs: nowElapsed() };
+    canvas.style.cursor = target === null ? '' : 'pointer';
+  }
+
+  function handlePointerMove(event: MouseEvent): void {
+    setHover(targetAt(event));
+  }
+
+  function handlePointerLeave(): void {
+    setHover(null);
+  }
+
+  function handleClick(event: MouseEvent): void {
+    const target = targetAt(event);
+    if (target?.kind === 'prop') {
+      ghostClick?.(target.id);
       return;
     }
-    const layout = renderLayout(state);
-    const ghost = layout.props.find((prop) => pointInBounds(point, prop.bounds));
-    if (ghost !== undefined) {
-      ghostClick?.(ghost.ghostId);
-      return;
-    }
-    const agent = layout.agents.find((placement) => pointInBounds(point, placement.clickArea));
-    if (agent !== undefined) {
-      agentClick?.(agent.agentId);
+    if (target?.kind === 'agent') {
+      pokes = [...pokes, { agentId: target.id, startedAtMs: nowElapsed() }];
+      agentClick?.(target.id);
     }
   }
 
@@ -141,12 +174,15 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
   }
 
   canvas.addEventListener('click', handleClick);
+  canvas.addEventListener('pointermove', handlePointerMove);
+  canvas.addEventListener('pointerleave', handlePointerLeave);
   document.addEventListener('visibilitychange', handleVisibilityChange);
   render(0);
   scheduleFrame();
 
   return {
     update(nextState): void {
+      bursts = [...bursts, ...newBursts(state, nextState, nowElapsed())];
       state = copyState(nextState);
       exorcisms = updateExorcisms(exorcisms, state.exorcised, elapsedSinceStart(previousFrameMs ?? 0, startedAtMs));
       render(previousFrameMs ?? 0);
@@ -167,6 +203,8 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
       destroyed = true;
       cancelFrame();
       canvas.removeEventListener('click', handleClick);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('pointerleave', handlePointerLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     },
   };
@@ -262,17 +300,22 @@ function updateExorcisms(
   return [...active, ...additions];
 }
 
-function renderLayout(state: SceneState): SceneLayout {
-  return computeLayout(state.agents, state.ghosts);
+/**
+ * Exorcised ghosts leave the state at once, so their sparkle origin comes from
+ * where the prop hung in the previous state.
+ */
+function newBursts(previous: SceneState, next: SceneState, startedAtMs: number): Burst[] {
+  const known = new Set(previous.exorcised);
+  const props = new Map(renderLayout(previous).props.map((prop) => [prop.ghostId, prop]));
+  return next.exorcised.flatMap((ghostId): Burst[] => {
+    const prop = props.get(ghostId);
+    if (known.has(ghostId) || prop === undefined) return [];
+    return [{ ghostId, origin: { x: prop.anchor.x, y: prop.anchor.y - 14 }, startedAtMs }];
+  });
 }
 
-function pointInBounds(point: ScenePoint, bounds: Rect): boolean {
-  return (
-    point.x >= bounds.x &&
-    point.x <= bounds.x + bounds.width &&
-    point.y >= bounds.y &&
-    point.y <= bounds.y + bounds.height
-  );
+function renderLayout(state: SceneState): SceneLayout {
+  return computeLayout(state.agents, state.ghosts);
 }
 
 function isUsableBounds(bounds: CanvasBounds): boolean {

@@ -23,6 +23,8 @@ interface FakeContext {
   save: ReturnType<typeof vi.fn>;
   restore: ReturnType<typeof vi.fn>;
   translate: ReturnType<typeof vi.fn>;
+  rotate: ReturnType<typeof vi.fn>;
+  scale: ReturnType<typeof vi.fn>;
   arcTo: ReturnType<typeof vi.fn>;
   arc: ReturnType<typeof vi.fn>;
   fillText: ReturnType<typeof vi.fn>;
@@ -61,6 +63,8 @@ function createContext(): FakeContext {
     save: vi.fn(),
     restore: vi.fn(),
     translate: vi.fn(),
+    rotate: vi.fn(),
+    scale: vi.fn(),
     arcTo: vi.fn(),
     arc: vi.fn(),
     fillText: vi.fn(),
@@ -155,7 +159,7 @@ describe('createScene', () => {
     scene.update(demoStates[2]!);
 
     canvas.emit('click', { clientX: 90, clientY: 104 } as MouseEvent);
-    canvas.emit('click', { clientX: 294, clientY: 460 } as MouseEvent);
+    canvas.emit('click', { clientX: 212, clientY: 520 } as MouseEvent);
 
     expect(canvas.width).toBe(960);
     expect(canvas.height).toBe(600);
@@ -176,5 +180,38 @@ describe('createScene', () => {
 
     scene.destroy();
     expect(cancelAnimationFrame).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a pointer cursor over characters and props, and clears it on leave', () => {
+    const { document } = createDocument();
+    const canvas = createCanvas(document, createContext());
+    const scene = createScene(canvas);
+    scene.update(demoStates[2]!);
+
+    canvas.emit('pointermove', { clientX: 212, clientY: 520 } as MouseEvent);
+    expect((canvas.style as { cursor?: string }).cursor).toBe('pointer');
+    canvas.emit('pointermove', { clientX: 490, clientY: 320 } as MouseEvent);
+    expect((canvas.style as { cursor?: string }).cursor).toBe('');
+    canvas.emit('pointermove', { clientX: 90, clientY: 104 } as MouseEvent);
+    expect((canvas.style as { cursor?: string }).cursor).toBe('pointer');
+    canvas.emit('pointerleave', {} as MouseEvent);
+    expect((canvas.style as { cursor?: string }).cursor).toBe('');
+    scene.destroy();
+  });
+
+  it('caps animation at 30 frames per second', () => {
+    const { document, requestAnimationFrame } = createDocument();
+    const context = createContext();
+    const scene = createScene(createCanvas(document, context));
+    const latestFrame = () => requestAnimationFrame.mock.calls.at(-1)![0] as FrameRequestCallback;
+    const renders = () => context.setTransform.mock.calls.length;
+
+    latestFrame()(1_000);
+    const afterFirst = renders();
+    latestFrame()(1_010);
+    expect(renders()).toBe(afterFirst);
+    latestFrame()(1_040);
+    expect(renders()).toBe(afterFirst + 1);
+    scene.destroy();
   });
 });

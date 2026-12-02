@@ -72,11 +72,12 @@ describe('computeLayout', () => {
     );
   });
 
-  it('reports hidden agents beyond six while keeping visible desks evenly spaced', () => {
+  it('reports hidden agents beyond six while keeping visible desks evenly spaced in each row', () => {
     const layout = computeLayout(createAgents(8), []);
-    const deskGaps = layout.agents
+    const rows = ['back', 'front'].map((row) => layout.agents.filter((placement) => placement.row === row));
+    const gapsPerRow = rows.map((placements) => placements
       .slice(1)
-      .map((placement, index) => placement.desk.x - layout.agents[index]!.desk.x);
+      .map((placement, index) => placement.desk.x - placements[index]!.desk.x));
 
     expect(layout.hiddenAgents).toBe(2);
     expect(layout.agents.map((placement) => placement.agentId)).toEqual([
@@ -87,9 +88,28 @@ describe('computeLayout', () => {
       'agent-4',
       'agent-5',
     ]);
-    expect(
-      deskGaps.every((gap) => Math.abs(gap - deskGaps[0]!) < 0.000_000_000_1),
-    ).toBe(true);
+    expect(rows.map((placements) => placements.length)).toEqual([3, 3]);
+    for (const gaps of gapsPerRow) {
+      expect(gaps.every((gap) => gap > 0 && Math.abs(gap - gaps[0]!) < 0.000_000_000_1)).toBe(true);
+    }
+  });
+
+  it('keeps three or fewer agents in one full-size row with each desk to the right of its character', () => {
+    for (const count of [1, 2, 3]) {
+      const layout = computeLayout(createAgents(count), []);
+      expect(layout.agents.every((placement) => placement.row === 'single' && placement.scale === 1)).toBe(true);
+      expect(layout.agents.every((placement) => placement.desk.x > placement.seat.x)).toBe(true);
+    }
+  });
+
+  it('draws the back row smaller and higher than the front row so the rows never overlap', () => {
+    const layout = computeLayout(createAgents(6), []);
+    const back = layout.agents.filter((placement) => placement.row === 'back');
+    const front = layout.agents.filter((placement) => placement.row === 'front');
+    const backBottom = Math.max(...back.map((placement) => placement.protectedArea.y + placement.protectedArea.height));
+    const frontTop = Math.min(...front.map((placement) => placement.protectedArea.y));
+    expect(back[0]!.scale).toBeLessThan(front[0]!.scale);
+    expect(backBottom).toBeLessThanOrEqual(frontTop);
   });
 
   it('fills anchors with the most severe ghosts and maps their file groups to props', () => {

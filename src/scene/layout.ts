@@ -7,12 +7,19 @@ import {
 } from '../contracts';
 
 const MAX_VISIBLE_AGENTS = 6;
-const AGENT_MARGIN_X = 44;
-const AGENT_TOP = 172;
-const AGENT_WIDTH = 64;
-const AGENT_HEIGHT = 84;
-const HEAD_OFFSET_Y = 24;
-const DESK_Y = 268;
+/** Up to this many agents share one row; more split into a back and a front row. */
+const SINGLE_ROW_MAX = 3;
+const AGENT_MARGIN_X = 34;
+/** Character box at scale 1, standing on the floor to the left of its desk. */
+const AGENT_WIDTH = 46;
+const AGENT_HEIGHT = 70;
+const SEAT_OFFSET_X = -36;
+const DESK_OFFSET_X = 12;
+const ROWS = {
+  single: { floorY: 288, scale: 1 },
+  back: { floorY: 230, scale: 0.74 },
+  front: { floorY: 294, scale: 0.9 },
+} as const;
 const PROP_WIDTH = 28;
 const PROP_HEIGHT = 28;
 
@@ -42,9 +49,18 @@ export interface Rect {
   height: number;
 }
 
+export type AgentRow = 'single' | 'back' | 'front';
+
 export interface AgentPlacement {
   agentId: string;
+  /** Floor point under the middle of the desk. */
   desk: Point;
+  /** Floor point under the character's feet. */
+  seat: Point;
+  /** Drawing scale for the character and desk (back row is smaller). */
+  scale: number;
+  row: AgentRow;
+  /** The character's body box. Also the haunted-layer and hover bounds. */
   protectedArea: Rect;
   head: Point;
   clickArea: Rect;
@@ -66,8 +82,8 @@ export interface SceneLayout {
 }
 
 /**
- * Places the first six agents at evenly spaced desks and assigns the most
- * severe ghosts to non-overlapping wall anchors.
+ * Places up to six agents beside their desks (one row for three or fewer, a
+ * back and a front row otherwise) and assigns the most severe ghosts to wall anchors.
  */
 export function computeLayout(
   agents: readonly AgentInfo[],
@@ -77,44 +93,52 @@ export function computeLayout(
   const orderedGhosts = orderGhosts(ghosts);
 
   return {
-    agents: visibleAgents.map((agent, index) =>
-      createAgentPlacement(agent, index, visibleAgents.length),
-    ),
+    agents: visibleAgents.map((agent, index) => createAgentPlacement(agent, slotFor(index, visibleAgents.length))),
     props: orderedGhosts.slice(0, PROP_ANCHORS.length).map(createPropPlacement),
     hiddenAgents: Math.max(0, agents.length - MAX_VISIBLE_AGENTS),
     hiddenGhosts: Math.max(0, ghosts.length - PROP_ANCHORS.length),
   };
 }
 
-function createAgentPlacement(
-  agent: AgentInfo,
-  index: number,
-  visibleCount: number,
-): AgentPlacement {
-  const x = agentCenterX(index, visibleCount);
-  const protectedArea = {
-    x: x - AGENT_WIDTH / 2,
-    y: AGENT_TOP,
-    width: AGENT_WIDTH,
-    height: AGENT_HEIGHT,
-  };
+interface AgentSlot {
+  row: AgentRow;
+  index: number;
+  count: number;
+}
+
+/** Back row gets the first half (rounded up), front row the rest. */
+function slotFor(index: number, visibleCount: number): AgentSlot {
+  if (visibleCount <= SINGLE_ROW_MAX) return { row: 'single', index, count: visibleCount };
+  const backCount = Math.ceil(visibleCount / 2);
+  return index < backCount
+    ? { row: 'back', index, count: backCount }
+    : { row: 'front', index: index - backCount, count: visibleCount - backCount };
+}
+
+function createAgentPlacement(agent: AgentInfo, slot: AgentSlot): AgentPlacement {
+  const { floorY, scale } = ROWS[slot.row];
+  const centerX = slotCenterX(slot.index, slot.count);
+  const seat = { x: centerX + SEAT_OFFSET_X * scale, y: floorY };
+  const width = AGENT_WIDTH * scale;
+  const height = AGENT_HEIGHT * scale;
+  const protectedArea = { x: seat.x - width / 2, y: floorY - height, width, height };
 
   return {
     agentId: agent.id,
-    desk: { x, y: DESK_Y },
+    desk: { x: centerX + DESK_OFFSET_X * scale, y: floorY },
+    seat,
+    scale,
+    row: slot.row,
     protectedArea,
-    head: { x, y: AGENT_TOP + HEAD_OFFSET_Y },
+    head: { x: seat.x, y: floorY - height },
     clickArea: { ...protectedArea },
   };
 }
 
-function agentCenterX(index: number, visibleCount: number): number {
-  if (visibleCount === 0) {
-    return SCENE_WIDTH / 2;
-  }
-
+function slotCenterX(index: number, count: number): number {
+  if (count <= 0) return SCENE_WIDTH / 2;
   const usableWidth = SCENE_WIDTH - AGENT_MARGIN_X * 2;
-  return AGENT_MARGIN_X + (usableWidth * (index + 0.5)) / visibleCount;
+  return AGENT_MARGIN_X + (usableWidth * (index + 0.5)) / count;
 }
 
 function createPropPlacement(

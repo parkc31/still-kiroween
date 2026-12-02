@@ -2,9 +2,9 @@ import type { AgentLook, AgentPose, Skin, SkinContext } from '../../../contracts
 import { clay } from '../clay';
 import { drawHauntedMascot, drawMascot } from './agent';
 import { createImageLibrary, type ImageLibrary } from './library';
+import { drawDeskImage, drawDeskScreen } from './desk';
 import {
   drawBackgroundImage,
-  drawDeskImage,
   drawMiniGhostImage,
   drawPropImage,
   drawSilhouetteImage,
@@ -13,6 +13,19 @@ import { ASSET_URLS } from './urls';
 
 export interface HauntedAgentSkin extends Skin {
   drawHauntedAgent(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number): void;
+  drawDeskScreen(c: SkinContext, x: number, y: number, glow: number): void;
+}
+
+/** The code-drawn desk is 156 wide with legs 66 below its top; fit it to the 96-wide floor anchor. */
+const FALLBACK_DESK_SCALE = 0.62;
+const FALLBACK_DESK_LEGS = 67;
+
+function drawFallbackDesk(fallback: Skin, c: SkinContext, x: number, y: number): void {
+  c.ctx.save();
+  c.ctx.translate(x, y);
+  c.ctx.scale(FALLBACK_DESK_SCALE, FALLBACK_DESK_SCALE);
+  fallback.drawDesk(c, 0, -FALLBACK_DESK_LEGS);
+  c.ctx.restore();
 }
 
 /** Raster clay skin with a pixel-aligned horror layer for every mascot pose. */
@@ -27,7 +40,10 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
       if (!drawPropImage(c, library, kind, x, y, stage, exorcise)) fallback.drawProp(c, kind, x, y, stage, exorcise);
     },
     drawDesk: (c, x, y) => {
-      if (!drawDeskImage(c, library, x, y)) fallback.drawDesk(c, x, y);
+      if (!drawDeskImage(c, library, x, y)) drawFallbackDesk(fallback, c, x, y);
+    },
+    drawDeskScreen: (c, x, y, glow) => {
+      if (library.get('desk') !== null) drawDeskScreen(c, x, y, glow);
     },
     drawAgent: (c, look, x, y, pose, frame) => {
       if (!drawMascot(c, library, look, x, y, pose, frame)) fallback.drawAgent(c, look, x, y, pose, frame);
