@@ -46,7 +46,7 @@
     - 검증: `npx vitest run tests/scanner/exorcise.test.ts`
     - _Requirements: 6.1, 6.2, 6.3_
 
-- [ ] 6. Property-based tests (fast-check) P1~P5
+- [x] 6. Property-based tests (fast-check) P1~P5
   - `tests/scanner/arbitraries.ts`, `tests/scanner/properties.test.ts`
   - 검증: `npx vitest run tests/scanner/properties.test.ts`
   - _Requirements: 1.4, 4.5, 5.2_
