@@ -28,7 +28,7 @@
   - 검증: `npx vitest run tests/scene/glitch.test.ts tests/scene/exorcismFx.test.ts`
   - _Requirements: 6.2, 6.3_
 
-- [ ] 7. 그리기 `render.ts` + `demo-state.ts` (빙의 실 포함)
+- [x] 7. 그리기 `render.ts` + `demo-state.ts` (빙의 실 포함)
   - 검증: `npx vitest run tests/scene/render.test.ts`
   - _Requirements: 6.1, 1.1_
 
