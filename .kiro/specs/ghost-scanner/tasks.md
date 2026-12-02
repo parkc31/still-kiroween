@@ -20,7 +20,7 @@
     - _Requirements: 2.5, 2.6_
 
 - [ ] 3. 판정기 5종
-  - [ ] 3.1 dead-path (`detect/deadPath.ts`) — 코드 블록 제외, URL·glob 제외, 디렉터리 접두사
+  - [x] 3.1 dead-path (`detect/deadPath.ts`) — 코드 블록 제외, URL·glob 제외, 디렉터리 접두사
     - 검증: `npx vitest run tests/scanner/deadPath.test.ts`
     - _Requirements: 3.1, 3.6_
   - [ ] 3.2 legacy-hook, legacy-agent (`detect/legacyHook.ts`, `detect/legacyAgent.ts`) — tech.md 트리거 대응표 전부, enabled:false·userTriggered 제외, legacy-agent 세 경우(a 불일치 scary · b 일치 · c 미변환) — 3.6.2 실측 형식 픽스처(`kiroUpgrade` 포함)로

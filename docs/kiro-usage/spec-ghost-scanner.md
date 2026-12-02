@@ -1,3 +1,4 @@
 - 2026-12-02 | Spec-driven development: Kiro implemented and verified the steering parser with 7 focused tests, covering defaults, comma-separated and array patterns, and malformed YAML fallback.
 - 2026-12-02 | Spec-driven development: Kiro implemented the JSON/Markdown agent parser with 5 focused tests for file resources, invalid JSON isolation, and the default Kiro agent.
 - 2026-12-02 | Spec-driven development: Kiro parsed legacy and v1 hooks plus pre-V3 agent metadata with 11 focused tests, preserving triggers, script paths, source lines, and inheritance settings.
+- 2026-12-02 | Spec-driven development: Kiro implemented dead-path detection with 5 focused tests for three reference syntaxes, exclusions, directory prefixes, relative resolution, and 160-character evidence excerpts.
