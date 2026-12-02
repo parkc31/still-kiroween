@@ -1,7 +1,7 @@
 import type { AgentLook, AgentPose, SkinContext } from '../../../contracts';
 import { softShadow } from '../clay/shapes';
 import type { ImageLibrary } from './library';
-import { GPT_LOOP, charmAsset, gptVariant, mascotAsset, mascotFamily } from './mascots';
+import { PEBBLE_LOOP, charmAsset, mascotAsset, mascotFamily, pebbleVariant } from './mascots';
 
 const TAU = Math.PI * 2;
 /** Source images are 256x384 at 4x the logical scene resolution. */
@@ -31,15 +31,45 @@ function drawCharm(
   left: number,
   top: number,
 ): void {
-  const charm = library.get(charmAsset(gptVariant(look.model)));
+  const charm = library.get(charmAsset(pebbleVariant(look.model)));
   if (charm === null) return;
-  const loop = GPT_LOOP[pose];
+  const loop = PEBBLE_LOOP[pose];
   const x = left + loop.x * LOGICAL_SCALE;
   const y = top + loop.y * LOGICAL_SCALE;
   c.ctx.drawImage(charm, x - CHARM_SIZE / 2, y - 1.5, CHARM_SIZE, CHARM_SIZE);
 }
 
-/** Draws the mascot, or returns false so the caller can use the code-drawn fallback. */
+function placement(c: SkinContext, x: number, y: number, pose: AgentPose, frame: number) {
+  const lift = c.reducedMotion ? 0 : hop(pose, frame);
+  const width = SOURCE_WIDTH * LOGICAL_SCALE;
+  const height = SOURCE_HEIGHT * LOGICAL_SCALE;
+  return { lift, width, height, left: x - width / 2, top: y + BASELINE_PAD * LOGICAL_SCALE - height + lift };
+}
+
+function drawMascotLayer(
+  c: SkinContext,
+  library: ImageLibrary,
+  look: AgentLook,
+  x: number,
+  y: number,
+  pose: AgentPose,
+  frame: number,
+  haunted: boolean,
+): boolean {
+  if (![x, y, frame].every(Number.isFinite)) return false;
+  const family = mascotFamily(look);
+  const healthy = library.get(mascotAsset(family, pose));
+  const image = haunted ? library.get(mascotAsset(family, pose, true)) : healthy;
+  if (healthy === null || image === null) return false;
+  const box = placement(c, x, y, pose, frame);
+  if (!haunted) softShadow(c.ctx, x, y - 1.5, shadowWidth(pose) + box.lift * 2, 5, pose === 'celebrate' ? 0.24 : 0.3);
+  c.ctx.imageSmoothingQuality = 'high';
+  c.ctx.drawImage(image, box.left, box.top, box.width, box.height);
+  if (!haunted && family === 'pebble') drawCharm(c, library, look, pose, box.left, box.top);
+  return true;
+}
+
+/** Draws the healthy mascot, or false so the caller can use the code fallback. */
 export function drawMascot(
   c: SkinContext,
   library: ImageLibrary,
@@ -49,20 +79,18 @@ export function drawMascot(
   pose: AgentPose,
   frame: number,
 ): boolean {
-  if (![x, y, frame].every(Number.isFinite)) return false;
-  const family = mascotFamily(look);
-  const image = library.get(mascotAsset(family, pose));
-  if (image === null) return false;
+  return drawMascotLayer(c, library, look, x, y, pose, frame, false);
+}
 
-  const lift = c.reducedMotion ? 0 : hop(pose, frame);
-  const width = SOURCE_WIDTH * LOGICAL_SCALE;
-  const height = SOURCE_HEIGHT * LOGICAL_SCALE;
-  const left = x - width / 2;
-  const top = y + BASELINE_PAD * LOGICAL_SCALE - height + lift;
-
-  softShadow(c.ctx, x, y - 1.5, shadowWidth(pose) + lift * 2, 5, pose === 'celebrate' ? 0.24 : 0.3);
-  c.ctx.imageSmoothingQuality = 'high';
-  c.ctx.drawImage(image, left, top, width, height);
-  if (family === 'gpt') drawCharm(c, library, look, pose, left, top);
-  return true;
+/** Draws the pixel-aligned horror variant, intended to be clipped to haunted cells. */
+export function drawHauntedMascot(
+  c: SkinContext,
+  library: ImageLibrary,
+  look: AgentLook,
+  x: number,
+  y: number,
+  pose: AgentPose,
+  frame: number,
+): boolean {
+  return drawMascotLayer(c, library, look, x, y, pose, frame, true);
 }

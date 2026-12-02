@@ -1,5 +1,5 @@
 import type { Ghost, Haunting, SceneState, Skin, Stage } from '../contracts';
-import { stepActors, type ActorState } from './actors';
+import { seatedActor, stepActors, type ActorState } from './actors';
 import { type ExorcismFx, isExorcismCellVisible } from './exorcismFx';
 import {
   CELL_DITHER,
@@ -11,7 +11,7 @@ import {
   type FieldSource,
 } from './field';
 import { glitchAt, glitchBadgeText } from './glitch';
-import { roundProtectedCorners } from './protection';
+import { drawHauntedActorLayer } from './hauntedLayer';
 import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type SceneLayout } from './layout';
 import { silhouetteAt, silhouetteMask, type Silhouette } from './silhouette';
 const CELL_SIZE = 4;
@@ -20,6 +20,7 @@ const THREAD_WIDTH = 1.25;
 const SCARY_THREAD_WIDTH = 2;
 const HAUNT_OVERLAY_ALPHA = 0.72;
 const WARN_OVERLAY_ALPHA = 0.28;
+
 export interface RenderFrameOptions {
   state: SceneState;
   /** Caller-owned animation time in milliseconds. */
@@ -55,7 +56,7 @@ export function renderFrame(
   const final = options.state.hauntings.some((haunting) => haunting.final || haunting.spread >= 1);
   const field = computeField({
     sources,
-    protectedAreas: layout.agents.map((placement) => placement.protectedArea),
+    protectedAreas: [],
     cellSize: CELL_SIZE,
     phase: options.phase,
     reducedMotion: options.state.reducedMotion,
@@ -67,30 +68,25 @@ export function renderFrame(
   drawProps(frameContext, layout.props, options.state, effects, skin);
   drawDesks(frameContext, layout.agents, skin);
   drawActors(frameContext, layout.agents, options.state, actors, options.phase, final, skin);
-  drawHauntingField(ctx, roundedField(field, layout, sources, options, final), skin, sources, effects);
+  drawHauntingField(ctx, field, skin, sources, effects);
+  const sourceEffects = sources.map((source) => ({ source, effect: effects.get(source.ghostId) }));
+  drawHauntedActorLayer({
+    context: frameContext,
+    field,
+    placements: layout.agents,
+    state: options.state,
+    actors,
+    skin,
+    glitch: glitchAt({ final, reducedMotion: options.state.reducedMotion, phase: options.phase, seed: ACTOR_SEED }),
+    isCellVisible: (column, row) => {
+      const cell = field.cells[row * field.columns + column] ?? CELL_NONE;
+      return cell !== CELL_NONE && visibleAfterExorcism(column, row, field, sourceEffects);
+    },
+  });
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
   drawPossessionThreads(ctx, layout, options.state, skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
   return { layout, field, actors, silhouettes, hauntedRatio: field.ratio };
-}
-function roundedField(
-  field: FieldResult,
-  layout: SceneLayout,
-  sources: readonly FieldSource[],
-  options: RenderFrameOptions,
-  final: boolean,
-): FieldResult {
-  if (final || field.ratio === 0 && !sources.some((source) => source.spread > 0)) return field;
-  const areas = layout.agents.map((placement) => placement.protectedArea);
-  const unprotected = computeField({
-    sources,
-    protectedAreas: [],
-    cellSize: CELL_SIZE,
-    phase: options.phase,
-    reducedMotion: options.state.reducedMotion,
-    final,
-  });
-  return roundProtectedCorners(field, unprotected, areas);
 }
 interface RenderSource extends FieldSource {
   ghostId: string;
@@ -168,6 +164,7 @@ function drawActors(
     }
   });
 }
+
 function drawGlitchedAgent(
   context: { ctx: CanvasRenderingContext2D; t: number; reducedMotion: boolean },
   skin: Skin,
@@ -397,16 +394,6 @@ function drawSelection(
   ctx.lineWidth = THREAD_WIDTH;
   ctx.strokeRect(selected.bounds.x, selected.bounds.y, selected.bounds.width, selected.bounds.height);
   ctx.restore();
-}
-function seatedActor(agentId: string): ActorState {
-  return {
-    agentId,
-    pose: 'seated',
-    position: { x: 0, y: 0 },
-    frame: 0,
-    elapsedMs: 0,
-    runState: null,
-  };
 }
 function possessionGlitch(phase: number): number {
   return Math.floor(Math.max(0, phase)) % 6 === 0 ? 0.35 : 0;

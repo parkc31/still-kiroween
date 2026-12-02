@@ -1,4 +1,4 @@
-const FAMILIES = ['claude', 'gpt', 'grok'] as const;
+const FAMILIES = ['quill', 'pebble', 'spark'] as const;
 const POSES = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const;
 
 type StaticAsset =
@@ -7,7 +7,8 @@ type StaticAsset =
   | 'ornament-sun' | 'ornament-leaf' | 'ornament-moon';
 
 /** Names of every bundled raster asset, matching files in ./assets. */
-export type AssetName = StaticAsset | `${(typeof FAMILIES)[number]}-${(typeof POSES)[number]}`;
+type MascotAsset = `${(typeof FAMILIES)[number]}-${(typeof POSES)[number]}`;
+export type AssetName = StaticAsset | MascotAsset | `${MascotAsset}-haunted`;
 
 const STATIC_ASSETS: readonly StaticAsset[] = [
   'bg-room', 'desk', 'silhouette', 'mini-ghost',
@@ -17,11 +18,13 @@ const STATIC_ASSETS: readonly StaticAsset[] = [
 
 export const ASSET_NAMES: readonly AssetName[] = [
   ...STATIC_ASSETS,
-  ...FAMILIES.flatMap((family) => POSES.map((pose): AssetName => `${family}-${pose}`)),
+  ...FAMILIES.flatMap((family) => POSES.flatMap((pose): readonly AssetName[] => [
+    `${family}-${pose}`, `${family}-${pose}-haunted`,
+  ])),
 ];
 
 export interface ImageLibrary {
-  /** Returns a fully decoded image, or null while it is loading or failed. */
+  /** Returns a loaded image with valid dimensions, or null while loading or failed. */
   get(name: AssetName): CanvasImageSource | null;
 }
 

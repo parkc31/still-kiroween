@@ -63,6 +63,7 @@ export function createFakeContext(options: FakeContextOptions = {}): FakeCanvas 
     arc: method('arc'),
     ellipse: method('ellipse'),
     roundRect: method('roundRect'),
+    rect: method('rect'),
     fill: method('fill'),
     stroke: method('stroke'),
     fillRect: method('fillRect'),

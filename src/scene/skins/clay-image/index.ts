@@ -1,6 +1,6 @@
-import type { Skin } from '../../../contracts';
+import type { AgentLook, AgentPose, Skin, SkinContext } from '../../../contracts';
 import { clay } from '../clay';
-import { drawMascot } from './agent';
+import { drawHauntedMascot, drawMascot } from './agent';
 import { createImageLibrary, type ImageLibrary } from './library';
 import {
   drawBackgroundImage,
@@ -11,11 +11,12 @@ import {
 } from './room';
 import { ASSET_URLS } from './urls';
 
-/**
- * Raster clay skin. Every draw call falls back to the code-drawn clay skin until
- * its image has loaded, so a missing or failed asset never leaves a blank scene.
- */
-export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay): Skin {
+export interface HauntedAgentSkin extends Skin {
+  drawHauntedAgent(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number): void;
+}
+
+/** Raster clay skin with a pixel-aligned horror layer for every mascot pose. */
+export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay): HauntedAgentSkin {
   return {
     id: 'clay-image',
     horror: fallback.horror,
@@ -31,6 +32,9 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
     drawAgent: (c, look, x, y, pose, frame) => {
       if (!drawMascot(c, library, look, x, y, pose, frame)) fallback.drawAgent(c, look, x, y, pose, frame);
     },
+    drawHauntedAgent: (c, look, x, y, pose, frame) => {
+      drawHauntedMascot(c, library, look, x, y, pose, frame);
+    },
     drawSilhouette: (c, x, y, scale) => {
       if (!drawSilhouetteImage(c, library, x, y, scale)) fallback.drawSilhouette(c, x, y, scale);
     },
@@ -41,4 +45,4 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
   };
 }
 
-export const clayImage: Skin = createClayImageSkin(createImageLibrary(ASSET_URLS));
+export const clayImage: HauntedAgentSkin = createClayImageSkin(createImageLibrary(ASSET_URLS));

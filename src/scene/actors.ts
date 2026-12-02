@@ -157,3 +157,8 @@ function hashAgentId(agentId: string): number {
 function normaliseSeed(seed: number): number {
   return Number.isFinite(seed) ? Math.trunc(seed) >>> 0 : 0;
 }
+
+
+export function seatedActor(agentId: string): ActorState {
+  return { agentId, pose: 'seated', position: { x: 0, y: 0 }, frame: 0, elapsedMs: 0, runState: null };
+}

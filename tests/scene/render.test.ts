@@ -91,6 +91,37 @@ describe('renderFrame', () => {
     expect(calls.stroke).toHaveBeenCalled();
   });
 
+  it('lets haunted cells cross agents and clips the horror mascot layer to those cells', () => {
+    const { context, calls } = createContext();
+    const drawHauntedAgent = vi.fn();
+    const state = {
+      ...demoStates[2]!,
+      hauntings: demoStates[2]!.hauntings.map((haunting) => ({ ...haunting, spread: 1, final: false })),
+    };
+    const hauntedSkin = { ...placeholderSkin, id: 'haunted-layer-test', drawHauntedAgent };
+    const result = renderFrame(context, { state, elapsedMs: 500, phase: 2 }, hauntedSkin);
+    const area = result.layout.agents[0]!.protectedArea;
+    const columns = Array.from({ length: Math.ceil(area.width / result.field.cellSize) }, (_, i) => Math.floor(area.x / result.field.cellSize) + i);
+    const rows = Array.from({ length: Math.ceil(area.height / result.field.cellSize) }, (_, i) => Math.floor(area.y / result.field.cellSize) + i);
+    const cells = rows.flatMap((row) => columns.map((column) => result.field.cells[row * result.field.columns + column]));
+    expect(cells.some((cell) => cell !== 0)).toBe(true);
+    expect(drawHauntedAgent).toHaveBeenCalled();
+    expect(calls.rect).toHaveBeenCalled();
+    expect(calls.clip).toHaveBeenCalled();
+  });
+
+  it('applies final-stage glitch offsets to the haunted mascot layer too', () => {
+    const { context } = createContext();
+    const drawHauntedAgent = vi.fn();
+    const hauntedSkin = { ...placeholderSkin, id: 'haunted-final-test', drawHauntedAgent };
+    renderFrame(context, {
+      state: demoStates[3]!,
+      elapsedMs: 500,
+      phase: 2,
+    }, hauntedSkin);
+    expect(drawHauntedAgent.mock.calls.length).toBeGreaterThan(demoStates[3]!.agents.length);
+  });
+
   it('draws chromatic offset passes only during the final stage', () => {
     const { context, calls } = createContext();
     renderFrame(context, {

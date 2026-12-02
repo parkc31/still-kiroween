@@ -127,11 +127,11 @@ mascot, no logo, no text" + the pose row from §4.
 
 | # | Files |
 |---|---|
-| 3–7 | `claude-seated.png`, `claude-working.png`, `claude-celebrate.png`, `claude-blocked.png`, `claude-waiting.png` |
-| 8–12 | `gpt-seated.png`, `gpt-working.png`, `gpt-celebrate.png`, `gpt-blocked.png`, `gpt-waiting.png` |
-| 13–17 | `grok-seated.png`, `grok-working.png`, `grok-celebrate.png`, `grok-blocked.png`, `grok-waiting.png` |
+| 3–7 | `quill-seated.png`, `quill-working.png`, `quill-celebrate.png`, `quill-blocked.png`, `quill-waiting.png` |
+| 8–12 | `pebble-seated.png`, `pebble-working.png`, `pebble-celebrate.png`, `pebble-blocked.png`, `pebble-waiting.png` |
+| 13–17 | `spark-seated.png`, `spark-working.png`, `spark-celebrate.png`, `spark-blocked.png`, `spark-waiting.png` |
 
-Example (Claude, seated): *"[prefix] An original clay mascot named Quill: a plump round ink-drop creature, soft rounded
+Example (Quill, seated): *"[prefix] An original clay mascot named Quill: a plump round ink-drop creature, soft rounded
 teardrop body with the point at the top curling slightly like a calligraphy stroke, warm terracotta-coral clay with a
 cream belly patch, tiny round reading glasses, simple dot eyes, soft cheek blush, stubby arms and feet, wearing a chunky
 cream knit scarf. Calm and thoughtful. Full body, centered, original mascot, no logo, no text. Sitting on an invisible
@@ -157,14 +157,17 @@ Draw each in its **healthy, cheerful** state; code fades them as they rot. Keep 
 | # | File | Size | Prompt (after the prefix) |
 |---|---|---|---|
 | 24 | `mini-ghost.png` | 128×128 | Only a tiny cute round white clay ghost with a wavy bottom edge, two small dark dot eyes, slightly worried look, floating. |
-| 25 | `silhouette.png` | 240×560 | Only a very tall, thin, faceless figure made of matte pure-black clay, long arms hanging, slightly hunched, with **two small glowing red dot eyes** near the top. Pure black body (no gray shading, no rim light), red eyes only. This is the only creepy asset; code reveals it through cracks. |
+| 25 | `silhouette.png` | 240×560 | Only a very tall, thin, faceless figure made of matte pure-black clay, long arms hanging, slightly hunched, with **two small glowing red dot eyes** near the top. Pure black body (no gray shading, no rim light), red eyes only. Code reveals it through cracks. |
 
-Total: **25 images**.
+### 5.6 Haunted mascot layers (256×384, transparent)
+For every mascot pose in §5.2, create a `-haunted` companion (`quill-seated-haunted.png`, etc.). These 15 layers retain the original pixel-for-pixel alpha, size, baseline, silhouette and pose. Colors are converted deterministically to the fixed four-level bone/charcoal horror palette with 1-bit ordered dithering, glowing red eyes and one crooked red possession crack. The renderer clips these layers to contaminated 4×4 cells, so a character changes only where the spreading dots touch it.
+
+Total: **40 images** (25 healthy/base assets + 15 pixel-aligned haunted mascot layers).
 
 ---
 
 ## 6. Order and gate
-1. **Gate batch (stop after this and hand back):** `bg-room.png`, `claude-seated.png`, `gpt-seated.png`, `grok-seated.png`.
+1. **Gate batch (stop after this and hand back):** `bg-room.png`, `quill-seated.png`, `pebble-seated.png`, `spark-seated.png`.
    We composite these into the real app side by side and a human approves the three characters before anything else is made.
 2. After approval: the other 4 poses of each character (with that character's approved seated image as reference),
    then the GPT charms, then desk, props and ghost bits.
