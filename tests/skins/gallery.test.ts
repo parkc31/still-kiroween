@@ -19,6 +19,14 @@ describe('clay skin gallery horror preview', () => {
     expect(new Set(rendered).size).toBeGreaterThanOrEqual(3);
   });
 
+  it('raises the upper spotlight to bone-white while keeping unlit rot dark', () => {
+    const unlit = horrorColor(150, 150, 150, 0, 8);
+    const spotlighted = horrorColor(150, 150, 150, 1, 8);
+
+    expect(HORROR_PALETTE.levels.indexOf(spotlighted)).toBeGreaterThan(HORROR_PALETTE.levels.indexOf(unlit));
+    expect(spotlighted).toBe(HORROR_PALETTE.levels[3]);
+  });
+
   it('is deterministic for the same sampled cell', () => {
     const first = horrorColor(118, 103, 92, 0.64, 11);
     const second = horrorColor(118, 103, 92, 0.64, 11);

@@ -39,5 +39,5 @@
 - [x] 9.3 디자인 평가 3회차 피드백 반영 — docs/reviews/design-eval-3.md 의 "고칠 것"만 고친다 (범위 확장 금지)
   - 검증: `npm run verify`
 
-- [ ] 9.4 디자인 평가 4회차 피드백 반영 — docs/reviews/design-eval-4.md 의 "고칠 것"만 고친다 (범위 확장 금지)
+- [x] 9.4 디자인 평가 4회차 피드백 반영 — docs/reviews/design-eval-4.md 의 "고칠 것"만 고친다 (범위 확장 금지)
   - 검증: `npm run verify`

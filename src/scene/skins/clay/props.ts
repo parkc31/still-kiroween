@@ -47,7 +47,7 @@ function propPalette(kind: PropKind, stage: Stage | null): PropPalette {
 }
 
 function drawWallMountShadow(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
-  softShadow(ctx, x + 5, y - height / 2 + 2, width, height, 0.3);
+  softShadow(ctx, x + 8, y - height / 2 + 6, width, height, 0.32);
 }
 
 function drawScroll(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
@@ -112,6 +112,7 @@ function drawBrokenHookHandle(ctx: CanvasRenderingContext2D, x: number, y: numbe
 }
 
 function drawClock(ctx: CanvasRenderingContext2D, x: number, y: number, palette: PropPalette): void {
+  drawWallMountShadow(ctx, x, y, 56, 43);
   softShadow(ctx, x + 2, y + 4, 52, 10, 0.35);
   pill(ctx, x - 14, y - 8, 8, 9, 4, palette.primary);
   pill(ctx, x + 6, y - 8, 8, 9, 4, palette.primary);

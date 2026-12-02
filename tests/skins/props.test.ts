@@ -86,9 +86,9 @@ describe('clay rule props', () => {
     const scroll = draw('scroll', 'cute');
     const board = draw('board', 'cute');
 
-    expect(hasEllipse(scroll.calls, 85, 58, 24, 14)).toBe(true);
+    expect(hasEllipse(scroll.calls, 88, 62, 24, 14)).toBe(true);
     expect(hasEllipse(scroll.calls, 82, 73, 23, 3.5)).toBe(true);
-    expect(hasEllipse(board.calls, 85, 54.5, 24.5, 17.5)).toBe(true);
+    expect(hasEllipse(board.calls, 88, 58.5, 24.5, 17.5)).toBe(true);
     expect(hasEllipse(board.calls, 82, 73, 23.5, 3.5)).toBe(true);
   });
 
@@ -97,6 +97,7 @@ describe('clay rule props', () => {
 
     expect(hasLargeSideHook(clock.calls)).toBe(true);
     expect(hasArc(clock.calls, 98, 67, 2.8)).toBe(true);
+    expect(hasEllipse(clock.calls, 88, 54.5, 28, 21.5)).toBe(true);
     expect(hasEllipse(clock.calls, 82, 74, 26, 5)).toBe(true);
   });
 

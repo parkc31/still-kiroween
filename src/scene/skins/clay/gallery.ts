@@ -158,7 +158,7 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
   clay.drawProp(c, 'scroll', 142, 128, final ? 'scary' : 'cute', 0);
   clay.drawProp(c, 'board', 202, 128, final ? 'scary' : 'suspicious', 0);
   clay.drawProp(c, 'clock', 258, 128, final ? 'scary' : 'cute', 0);
-  clay.drawDesk(c, 320, 264);
+  clay.drawDesk(c, 170, 300);
   AGENTS.forEach((look, index) => {
     const x = ROOM_AGENT_START_X + index * ROOM_AGENT_GAP;
     const pose: AgentPose = index === 1 ? 'working' : index === 3 ? 'blocked' : 'seated';
@@ -172,14 +172,16 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
   clay.drawMiniGhost(c, 438, 220);
 }
 
+function agentProtection(centerX: number): readonly RoundedProtection[] {
+  return [
+    { x: centerX - 32, y: 160, width: 64, height: 68, radius: 30 },
+    { x: centerX - 36, y: 211, width: 72, height: 67, radius: 28 },
+    { x: centerX - 39, y: 263, width: 78, height: 25, radius: 12 },
+  ];
+}
+
 function protectedAgentAreas(): readonly RoundedProtection[] {
-  return AGENTS.map((_, index) => ({
-    x: ROOM_AGENT_START_X + index * ROOM_AGENT_GAP - 39,
-    y: 148,
-    width: 78,
-    height: 140,
-    radius: 31,
-  }));
+  return AGENTS.flatMap((_, index) => agentProtection(ROOM_AGENT_START_X + index * ROOM_AGENT_GAP));
 }
 
 export function isInsideRoundedProtection(pointX: number, pointY: number, area: RoundedProtection): boolean {
@@ -192,7 +194,7 @@ export function isInsideRoundedProtection(pointX: number, pointY: number, area: 
 export function horrorColor(red: number, green: number, blue: number, spotlight: number, threshold: number): string {
   if (red > 135 && red > green * 1.45 && red > blue * 1.4) return clay.horror.accent;
   const luminance = (red * 0.3 + green * 0.59 + blue * 0.11) / 255;
-  const adjusted = Math.min(1, Math.pow(luminance, 0.8) * (0.55 + spotlight * 0.9));
+  const adjusted = Math.min(1, Math.pow(luminance, 0.8) * (0.42 + spotlight * 1.35));
   const level = Math.max(0, Math.min(3, Math.floor(adjusted * 3.6 + threshold / 16 - 0.42)));
   return clay.horror.levels[level] ?? clay.horror.levels[0];
 }
@@ -272,7 +274,7 @@ function paintHorrorCell(
   if (!shouldPaintEdge(depth, threshold)) return;
   const sampleX = Math.min(ctx.canvas.width - 1, x + 2);
   const sampleY = Math.min(ctx.canvas.height - 1, y + 2);
-  const spotlight = Math.max(0, 1 - Math.hypot(x - center.x, y - center.y + 42) / Math.max(1, radius * 0.8));
+  const spotlight = Math.max(0, 1 - Math.hypot(x - center.x, y - center.y + 42) / Math.max(1, radius * 0.6));
   ctx.fillStyle = sampledColor(pixels, silhouette, sampleX, sampleY, spotlight, threshold);
   ctx.fillRect(x, y, 4, 4);
 }
