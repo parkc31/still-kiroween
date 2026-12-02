@@ -6,7 +6,7 @@
 - [x] 1. 팔레트와 클레이 기본 도형 (`palette.ts`, `shapes.ts`: blob/pill/ball + `softShadow`·`rimLight`·`glow`) + 테스트 하네스(가짜 2D context)
   - 검증: `npx vitest run tests/skins/shapes.test.ts`
   - _Requirements: 1.2, 1.3, 5.4_
-- [ ] 2. 방 배경과 책상 (`room.ts`)
+- [x] 2. 방 배경과 책상 (`room.ts`)
   - 검증: `npx vitest run tests/skins/room.test.ts`
   - _Requirements: 3.1, 5.2, 5.3_
 - [ ] 3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)
