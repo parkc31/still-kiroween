@@ -1,0 +1,2 @@
+- [clay-skin] 8 | 루트 Playwright 설정의 `testDir: 'e2e'`가 필수 경로 `tests/skins/gallery.e2e.ts`를 수집하지 않아 소유권 밖 설정 변경 없이는 검증할 수 없음 | Error: No tests found. | `tests/skins`를 포함하는 Playwright 프로젝트/설정을 추가한 뒤 검증 명령 재실행
+- [clay-skin] 2026-12-02 14:41 | 루프 정지: 2번 연속 진행 없음 | 로그 /Users/parkchan/Projects/still-kiroween/.still-kiroween/logs/clay-skin-1202-144053-it3.log | 사람이 확인
