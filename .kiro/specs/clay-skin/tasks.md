@@ -12,7 +12,7 @@
 - [x] 3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)
   - 검증: `npx vitest run tests/skins/agent.test.ts`
   - _Requirements: 2.1, 2.2, 2.3, 5.1_
-- [ ] 4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)
+- [x] 4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)
   - 검증: `npx vitest run tests/skins/props.test.ts`
   - _Requirements: 3.2, 5.1_
 - [ ] 5. 배지, 작은 유령, 실루엣 (`badge.ts`, `ghost.ts`)
