@@ -9,7 +9,7 @@
 - [x] 2. 방 배경과 책상 (`room.ts`)
   - 검증: `npx vitest run tests/skins/room.test.ts`
   - _Requirements: 3.1, 5.2, 5.3_
-- [ ] 3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)
+- [x] 3. 캐릭터: 포즈 5종 × 모자 4종 × 모델 장식 (`agent.ts`)
   - 검증: `npx vitest run tests/skins/agent.test.ts`
   - _Requirements: 2.1, 2.2, 2.3, 5.1_
 - [ ] 4. 규칙 소품 3종 × 단계 × 퇴마 진행도 (`props.ts`)
