@@ -145,18 +145,20 @@ describe('clay agent hats and poses', () => {
     const tools = [scanner, scene, panel, extension].map((fake) => JSON.stringify(fake.calls));
 
     expect(new Set(tools).size).toBe(4);
-    expect(hasArc(scanner.calls, 10, 50, 5)).toBe(true);
-    expect(hasRoundRect(scene.calls, 8, 50, 3.5, 13)).toBe(true);
-    expect(hasRoundRect(panel.calls, 5, 45, 12, 15)).toBe(true);
-    expect(hasRoundRect(extension.calls, 6, 47, 11, 11)).toBe(true);
+    expect(hasArc(scanner.calls, 11, 49, 6.5)).toBe(true);
+    expect(hasRoundRect(scene.calls, 8, 49, 5, 15)).toBe(true);
+    expect(hasRoundRect(panel.calls, 5, 42, 16, 19)).toBe(true);
+    expect(hasRoundRect(extension.calls, 5, 44, 14, 14)).toBe(true);
   });
 
-  it('makes working lean and waiting raise one arm above the head', () => {
+  it('makes working lean, blocked slump, and waiting raise one arm above the head', () => {
     const working = draw(0, 'GPT-5.6 Sol', 'working', 0.25);
+    const blocked = draw(0, 'GPT-5.6 Sol', 'blocked', 0.25);
     const waiting = draw(0, 'GPT-5.6 Sol', 'waiting', 0.25);
 
-    expect(hasArc(working.calls, 34, 29, 13)).toBe(true);
-    expect(hasRoundRect(working.calls, 16, 63, 9, 12)).toBe(true);
+    expect(hasArc(working.calls, 37, 30, 13)).toBe(true);
+    expect(hasRoundRect(working.calls, 9, 63, 10, 12)).toBe(true);
+    expect(hasArc(blocked.calls, 30, 39.5, 13)).toBe(true);
     expect(hasRoundRect(waiting.calls, 44, 12, 8, 40)).toBe(true);
   });
 

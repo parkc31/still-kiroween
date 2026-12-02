@@ -2,10 +2,10 @@ import type { AgentLook, AgentPose, PropKind, SkinContext, Stage } from '../../.
 import { clay } from './index';
 
 const LOGICAL_ROOM = { width: 480, height: 300 } as const;
-const ROOM_AGENT_SCALE = 1.2;
-const ROOM_BADGE_SCALE = 1.25;
-const ROOM_AGENT_START_X = 164;
-const ROOM_AGENT_GAP = 78;
+const ROOM_AGENT_SCALE = 1.6;
+const ROOM_BADGE_SCALE = 1.55;
+const ROOM_AGENT_START_X = 132;
+const ROOM_AGENT_GAP = 98;
 const AGENT_POSES = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const satisfies readonly AgentPose[];
 const PROP_KINDS = ['scroll', 'board', 'clock'] as const satisfies readonly PropKind[];
 const PROP_STAGES = ['cute', 'suspicious', 'scary'] as const satisfies readonly Stage[];
@@ -155,10 +155,10 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
   AGENTS.forEach((look, index) => {
     const x = ROOM_AGENT_START_X + index * ROOM_AGENT_GAP;
     const pose: AgentPose = index === 1 ? 'working' : index === 3 ? 'blocked' : 'seated';
-    drawScaled(ctx, x, 274, ROOM_AGENT_SCALE, (scaledContext) => {
+    drawScaled(ctx, x, 286, ROOM_AGENT_SCALE, (scaledContext) => {
       clay.drawAgent(scaledContext, look, 0, 0, pose, 0.4);
     }, reducedMotion);
-    drawScaled(ctx, x, 174, ROOM_BADGE_SCALE, (scaledContext) => {
+    drawScaled(ctx, x, 142, ROOM_BADGE_SCALE, (scaledContext) => {
       clay.drawBadge(scaledContext, look.model, 0, 0, final ? 0.9 : 0);
     }, reducedMotion);
   });
@@ -167,10 +167,10 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
 
 function protectedAgentRects(): readonly Rect[] {
   return AGENTS.map((_, index) => ({
-    x: ROOM_AGENT_START_X + index * ROOM_AGENT_GAP - 36,
-    y: 176,
-    width: 72,
-    height: 100,
+    x: ROOM_AGENT_START_X + index * ROOM_AGENT_GAP - 48,
+    y: 150,
+    width: 96,
+    height: 136,
   }));
 }
 

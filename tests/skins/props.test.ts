@@ -35,6 +35,13 @@ function hasEllipse(calls: readonly CanvasCall[], x: number, y: number, radiusX:
   ));
 }
 
+function hasHookCurve(calls: readonly CanvasCall[]): boolean {
+  return callsNamed(calls, 'bezierCurveTo').some((call) => (
+    call.args[0] === 78 && call.args[1] === 61 && call.args[2] === 89 && call.args[3] === 60
+    && call.args[4] === 88 && call.args[5] === 52
+  ));
+}
+
 describe('clay rule props', () => {
   it('draws deterministic and distinct scroll, board, and clock silhouettes', () => {
     const recordings = KINDS.map((kind) => draw(kind, 'cute').calls);
@@ -79,18 +86,20 @@ describe('clay rule props', () => {
     const scroll = draw('scroll', 'cute');
     const board = draw('board', 'cute');
 
-    expect(hasEllipse(scroll.calls, 82, 55, 22, 15)).toBe(true);
-    expect(hasEllipse(scroll.calls, 80, 72, 22, 3)).toBe(true);
-    expect(hasEllipse(board.calls, 82, 52, 22.5, 18)).toBe(true);
-    expect(hasEllipse(board.calls, 80, 72, 21.5, 3)).toBe(true);
+    expect(hasEllipse(scroll.calls, 83, 64, 23, 5)).toBe(true);
+    expect(hasEllipse(scroll.calls, 80, 73, 23, 3.5)).toBe(true);
+    expect(hasEllipse(board.calls, 83, 64, 23.5, 5)).toBe(true);
+    expect(hasEllipse(board.calls, 80, 73, 23.5, 3.5)).toBe(true);
   });
 
-  it('marks the hook clock with a clay hook and disconnected spring', () => {
+  it('marks the clock face with a large hook and a disconnected spring', () => {
     const clock = draw('clock', 'cute');
 
     expect(hasArc(clock.calls, 83, 19, 6)).toBe(true);
-    expect(hasArc(clock.calls, 100, 41, 2.5)).toBe(true);
-    expect(hasArc(clock.calls, 106, 51, 1.8)).toBe(true);
+    expect(hasHookCurve(clock.calls)).toBe(true);
+    expect(hasArc(clock.calls, 99, 40, 3.2)).toBe(true);
+    expect(hasArc(clock.calls, 104, 45, 3)).toBe(true);
+    expect(hasEllipse(clock.calls, 80, 73, 25, 4)).toBe(true);
   });
 
   it.each(KINDS)('grounds the %s with contact and overlap shadows plus shared clay lighting', (kind) => {
