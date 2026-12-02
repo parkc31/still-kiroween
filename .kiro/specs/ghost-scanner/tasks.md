@@ -68,5 +68,5 @@
   - 검증: `npx vitest run tests/scanner/power.test.ts && npm run verify`
   - _Requirements: 8.1, 8.2, 8.3, 8.4_
 
-- [ ]* 10. 성능: 파일 5,000개 스냅샷 스캔이 200ms 안
+- [x]* 10. 성능: 파일 5,000개 스냅샷 스캔이 200ms 안
   - 검증: `npx vitest run tests/scanner/perf.test.ts`
