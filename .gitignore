@@ -11,3 +11,4 @@ e2e/screenshots/*.png
 dist-ext/
 *.vsix
 .kiro/settings/*.lock
+.playwright-mcp/

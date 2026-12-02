@@ -1,0 +1,1 @@
+- [clay-skin] 2026-12-02 15:39 | 디자인 평가 5회차에도 미달 | docs/reviews/design-eval-5.md | G1에서 사람이 갤러리를 보고 판단
