@@ -1,7 +1,6 @@
 import type { HauntingAtFn, ScanResult } from '../../src/contracts';
 import { derivePanel } from '../../src/panel/derive';
-import { fakeSnapshot } from '../../src/panel/fakes';
-import { scan } from '../../src/panel/engine';
+import { fakeScan as scan, fakeSnapshot } from '../../src/panel/fakes';
 import { createInitialPanelState, reducePanelState } from '../../src/panel/state';
 
 const testHauntingAt: HauntingAtFn = (ghost, today) => ({

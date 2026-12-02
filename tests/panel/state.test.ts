@@ -1,6 +1,5 @@
 import fc from 'fast-check';
-import { fakeSnapshot } from '../../src/panel/fakes';
-import { scan } from '../../src/panel/engine';
+import { fakeScan as scan, fakeSnapshot } from '../../src/panel/fakes';
 import { createInitialPanelState, reducePanelState } from '../../src/panel/state';
 
 const scannedState = () => reducePanelState(createInitialPanelState(), {

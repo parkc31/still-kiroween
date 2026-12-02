@@ -24,7 +24,7 @@
 - [x] 7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween`)
   - 검증: `npm run build`
   - _Requirements: 4.2_
-- [ ] 8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트
+- [x] 8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트
   - `engine.ts` 교체 (createScene에 `src/scene/skins/clay`의 skin 전달, 없으면 placeholder), `node scripts/snapshot.mjs ../still-kiroween-demo src/samples/haunted-demo.json north-pole/gift-tracker --demo` (데모 저장소가 없으면 BLOCKED에 "npm run demo-repo 필요"), `tests/panel/samples.integration.test.ts`
   - 검증: `npx vitest run tests/panel/samples.integration.test.ts`
 - [ ] 9. (main 전용) 도그푸딩 샘플 + 녹화 실행

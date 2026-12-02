@@ -1,0 +1,53 @@
+{
+  "name": "north-pole/gift-tracker",
+  "source": "local",
+  "isDemo": true,
+  "scannedAt": "2026-12-02",
+  "files": [
+    ".kiro/agents/api-dev.json",
+    ".kiro/agents/planner.json",
+    ".kiro/agents/tester.json",
+    ".kiro/hooks/lint-on-save.json",
+    ".kiro/hooks/security-review.kiro.hook",
+    ".kiro/specs/login/requirements.md",
+    ".kiro/specs/login/tasks.md",
+    ".kiro/steering/api-style.md",
+    ".kiro/steering/code-style.md",
+    ".kiro/steering/design.md",
+    ".kiro/steering/testing.md",
+    "package.json",
+    "pnpm-lock.yaml",
+    "README.md",
+    "src/gifts/list.test.ts",
+    "src/gifts/list.ts",
+    "src/main.ts",
+    "src/routes/index.ts"
+  ],
+  "contents": {
+    ".kiro/agents/api-dev.json": "{ \"name\": \"api-dev\",\n  \"resources\": [\"file://.kiro/steering/api-style.md\", \"file://.kiro/steering/code-style.md\"],\n  \"permissions\": { \"rules\": [ { \"capability\": \"shell\", \"match\": [\"git push*\"], \"effect\": \"deny\" } ] } }\n",
+    ".kiro/agents/planner.json": "{ \"name\": \"planner\",\n  \"resources\": [\"file://.kiro/specs/**\"],\n  \"permissions\": { \"rules\": [ { \"capability\": \"fs_write\", \"match\": [\".kiro/specs/**\"], \"effect\": \"allow\" } ] } }\n",
+    ".kiro/agents/tester.json": "{\n  \"name\": \"tester\",\n  \"resources\": [\n    \"file://.kiro/steering/testing.md\"\n  ],\n  \"allowedTools\": [\n    \"read\",\n    \"shell\"\n  ],\n  \"toolsSettings\": {\n    \"shell\": {\n      \"deniedCommands\": [\n        \"git push.*\"\n      ]\n    }\n  },\n  \"permissions\": {\n    \"rules\": [\n      {\n        \"capability\": \"shell\",\n        \"match\": [\n          \"git push*\"\n        ],\n        \"effect\": \"deny\"\n      },\n      {\n        \"capability\": \"fs_read\",\n        \"effect\": \"allow\"\n      },\n      {\n        \"capability\": \"shell\",\n        \"effect\": \"allow\"\n      }\n    ]\n  },\n  \"kiroUpgrade\": {\n    \"revision\": 3,\n    \"fingerprint\": \"sha256:26a41f869def474e788bd2811ece6cdc430679386991b77f97bff1d2df6c7b70\",\n    \"source\": \"sha256:3d2c016824066950838af91abae6a9690f0e7ee2a92e985a300ab8979c05e094\"\n  }\n}\n",
+    ".kiro/hooks/lint-on-save.json": "{ \"version\": \"v1\",\n  \"hooks\": [ { \"name\": \"lint-on-save\", \"trigger\": \"PostFileSave\", \"matcher\": \"\\\\.ts$\",\n    \"action\": { \"type\": \"command\", \"command\": \"bash scripts/lint.sh {{filePath}}\" } } ] }\n",
+    ".kiro/hooks/security-review.kiro.hook": "{ \"name\": \"security-review\", \"version\": \"1.0.0\", \"enabled\": true,\n  \"when\": { \"type\": \"fileCreated\", \"patterns\": [\"src/api/**/*.ts\"] },\n  \"then\": { \"type\": \"askAgent\", \"prompt\": \"A new API file was created. Check it for hardcoded secrets and missing input validation.\" } }\n",
+    ".kiro/specs/login/requirements.md": "# Login\nUsers sign in with a magic link.\n",
+    ".kiro/specs/login/tasks.md": "# Implementation Plan\n- [x] 1. Add login route\n- [ ] 2. Send magic link email\n- [ ] 3. Verify token\n- [ ] 4. Add logout\n",
+    ".kiro/steering/api-style.md": "---\ninclusion: fileMatch\nfileMatchPattern: \"src/api/**\"\n---\n# API style\nReturn JSON envelopes from every handler.\n",
+    ".kiro/steering/code-style.md": "# Code style\nShared helpers live in `src/legacy/helpers.ts`.\nPrefer small pure functions.\n",
+    ".kiro/steering/design.md": "# Design\nUse the gift palette in `src/main.ts`.\n",
+    ".kiro/steering/testing.md": "# Testing rules\nWrite every unit test with Vitest next to the file it tests.\nRun `pnpm test` before committing.\n",
+    "package.json": "{ \"name\": \"gift-tracker\", \"private\": true, \"scripts\": { \"test\": \"vitest run\" },\n  \"devDependencies\": { \"vitest\": \"^2.1.0\", \"typescript\": \"^5.7.0\", \"vite\": \"^6.0.0\" } }\n"
+  },
+  "lastModified": {
+    ".kiro/agents/api-dev.json": "2026-10-20",
+    ".kiro/agents/planner.json": "2026-10-20",
+    ".kiro/agents/tester.json": "2026-12-02",
+    ".kiro/hooks/lint-on-save.json": "2026-10-15",
+    ".kiro/hooks/security-review.kiro.hook": "2026-10-18",
+    ".kiro/specs/login/requirements.md": "2026-10-30",
+    ".kiro/specs/login/tasks.md": "2026-10-30",
+    ".kiro/steering/api-style.md": "2026-10-25",
+    ".kiro/steering/code-style.md": "2026-10-31",
+    ".kiro/steering/design.md": "2026-12-20",
+    ".kiro/steering/testing.md": "2026-10-28"
+  }
+}

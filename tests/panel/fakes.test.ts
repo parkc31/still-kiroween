@@ -1,5 +1,4 @@
-import { exorcise, hauntingAt, scan } from '../../src/panel/engine';
-import { fakeSnapshot } from '../../src/panel/fakes';
+import { fakeExorcise as exorcise, fakeHauntingAt as hauntingAt, fakeScan as scan, fakeSnapshot } from '../../src/panel/fakes';
 
 describe('panel fake engine', () => {
   it('returns a deterministic demo scan with agents and evidence', () => {

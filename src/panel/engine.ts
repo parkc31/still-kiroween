@@ -1,11 +1,14 @@
-import type { CreateSceneFn, ExorciseFn, HauntingAtFn, ScanFn } from '../contracts';
-import { createFakeScene, fakeExorcise, fakeHauntingAt, fakeScan } from './fakes';
+import type { CreateSceneFn, ExorciseFn, HauntingAtFn, ScanFn, Skin } from '../contracts';
+import { exorcise as createExorcism, hauntingAt as calculateHaunting, scan as scanSnapshot } from '../scanner';
+import { createScene as createProductionScene } from '../scene';
+import { clay } from '../scene/skins/clay';
+import { placeholderSkin } from '../scene/skins/placeholder';
 
-/**
- * The panel's only scanner and scene integration boundary.
- * Task 8 replaces these fake implementations with the production engines.
- */
-export const scan: ScanFn = fakeScan;
-export const hauntingAt: HauntingAtFn = fakeHauntingAt;
-export const exorcise: ExorciseFn = fakeExorcise;
-export const createScene: CreateSceneFn = createFakeScene;
+const preferredSkin: Skin | null = clay;
+const sceneSkin = preferredSkin ?? placeholderSkin;
+
+/** The panel's only scanner and scene integration boundary. */
+export const scan: ScanFn = scanSnapshot;
+export const hauntingAt: HauntingAtFn = calculateHaunting;
+export const exorcise: ExorciseFn = createExorcism;
+export const createScene: CreateSceneFn = (canvas) => createProductionScene(canvas, sceneSkin);

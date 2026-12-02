@@ -1,5 +1,5 @@
 import type { RepoSnapshot } from '../contracts';
-import { fakeSnapshot } from '../panel/fakes';
+import hauntedDemoData from './haunted-demo.json';
 
 export interface DemoSample {
   id: string;
@@ -7,25 +7,36 @@ export interface DemoSample {
   snapshot: RepoSnapshot;
 }
 
+const hauntedDemoSnapshot: RepoSnapshot = {
+  name: hauntedDemoData.name,
+  source: 'local',
+  isDemo: hauntedDemoData.isDemo,
+  scannedAt: hauntedDemoData.scannedAt,
+  files: [...hauntedDemoData.files],
+  contents: { ...hauntedDemoData.contents },
+  lastModified: { ...hauntedDemoData.lastModified },
+};
+
 const christmasReadySnapshot: RepoSnapshot = {
-  ...fakeSnapshot,
   name: 'christmas-ready',
+  source: 'sample',
   isDemo: false,
+  scannedAt: hauntedDemoSnapshot.scannedAt,
   files: ['.kiro/steering/testing.md'],
   contents: {
     '.kiro/steering/testing.md': 'Run the test suite before committing.',
   },
   lastModified: {
-    '.kiro/steering/testing.md': fakeSnapshot.scannedAt,
+    '.kiro/steering/testing.md': hauntedDemoSnapshot.scannedAt,
   },
 };
 
 const registeredSamples: readonly DemoSample[] = [
-  { id: 'haunted-demo', label: 'Haunted demo', snapshot: fakeSnapshot },
+  { id: 'haunted-demo', label: 'Haunted demo', snapshot: hauntedDemoSnapshot },
   { id: 'christmas-ready', label: 'Christmas ready', snapshot: christmasReadySnapshot },
 ];
 
-/** Built-in snapshots available before main-branch scanner integration. */
+/** Built-in snapshots available to the web demo. */
 export const demoSamples: readonly DemoSample[] = registeredSamples.map(copySample);
 
 export function findDemoSample(id: string): DemoSample | null {
