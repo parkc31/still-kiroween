@@ -32,7 +32,7 @@
   - 검증: `npx vitest run tests/scene/render.test.ts`
   - _Requirements: 6.1, 1.1_
 
-- [ ] 8. 컨트롤러 `index.ts` (클릭 좌표 변환은 순수 함수로 분리해 테스트)
+- [x] 8. 컨트롤러 `index.ts` (클릭 좌표 변환은 순수 함수로 분리해 테스트)
   - 검증: `npx vitest run tests/scene/controller.test.ts`
   - _Requirements: 7.1_
 

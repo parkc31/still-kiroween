@@ -5,3 +5,4 @@
 - 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to implement deterministic runner-to-pose transitions, a 1.2-second completion celebration, and seeded desk-local working paths. | 4 actor tests, 70 full-suite tests
 - 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to add deterministic final-stage chromatic glitch frames, badge glyph corruption, and 0.8-second outside-in exorcism cleanup. | 6 focused tests, 76 full-suite tests
 - 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to render four deterministic room states with skin-only drawing, cell-masked silhouettes, possession threads, final-stage glitch passes, and exorcism fades. | 3 render tests, 79 full-suite tests
+- 2026-12-02 | spec/steering/scene-dev | Used spec-driven TDD to add a device-pixel-aware rAF scene controller with pure pointer coordinate conversion, hit callbacks, visibility pausing, and cleanup. | 3 controller tests, 82 full-suite tests

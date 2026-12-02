@@ -1,0 +1,180 @@
+import { describe, expect, it, vi } from 'vitest';
+import { demoStates } from '../../src/scene/demo-state';
+import { clientPointToScenePoint, createScene } from '../../src/scene/index';
+
+interface FakeContext {
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
+  globalAlpha: number;
+  lineWidth: number;
+  font: string;
+  textAlign: CanvasTextAlign;
+  textBaseline: CanvasTextBaseline;
+  beginPath: ReturnType<typeof vi.fn>;
+  rect: ReturnType<typeof vi.fn>;
+  clip: ReturnType<typeof vi.fn>;
+  moveTo: ReturnType<typeof vi.fn>;
+  lineTo: ReturnType<typeof vi.fn>;
+  fill: ReturnType<typeof vi.fn>;
+  stroke: ReturnType<typeof vi.fn>;
+  fillRect: ReturnType<typeof vi.fn>;
+  strokeRect: ReturnType<typeof vi.fn>;
+  setLineDash: ReturnType<typeof vi.fn>;
+  save: ReturnType<typeof vi.fn>;
+  restore: ReturnType<typeof vi.fn>;
+  translate: ReturnType<typeof vi.fn>;
+  arcTo: ReturnType<typeof vi.fn>;
+  arc: ReturnType<typeof vi.fn>;
+  fillText: ReturnType<typeof vi.fn>;
+  clearRect: ReturnType<typeof vi.fn>;
+  setTransform: ReturnType<typeof vi.fn>;
+}
+
+interface FakeCanvas extends HTMLCanvasElement {
+  emit(type: string, event: Event): void;
+}
+
+interface FakeDocument extends Document {
+  setHidden(hidden: boolean): void;
+  emit(type: string): void;
+}
+
+function createContext(): FakeContext {
+  return {
+    fillStyle: '',
+    strokeStyle: '',
+    globalAlpha: 1,
+    lineWidth: 1,
+    font: '',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
+    beginPath: vi.fn(),
+    rect: vi.fn(),
+    clip: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    fillRect: vi.fn(),
+    strokeRect: vi.fn(),
+    setLineDash: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    translate: vi.fn(),
+    arcTo: vi.fn(),
+    arc: vi.fn(),
+    fillText: vi.fn(),
+    clearRect: vi.fn(),
+    setTransform: vi.fn(),
+  };
+}
+
+function createDocument(): {
+  document: FakeDocument;
+  requestAnimationFrame: ReturnType<typeof vi.fn>;
+  cancelAnimationFrame: ReturnType<typeof vi.fn>;
+} {
+  let hidden = false;
+  const listeners = new Map<string, EventListener>();
+  const requestAnimationFrame = vi.fn(() => 11);
+  const cancelAnimationFrame = vi.fn();
+  const view = {
+    devicePixelRatio: 2,
+    requestAnimationFrame,
+    cancelAnimationFrame,
+  } as unknown as Window;
+  const document = {
+    get hidden() {
+      return hidden;
+    },
+    defaultView: view,
+    addEventListener(type: string, listener: EventListener) {
+      listeners.set(type, listener);
+    },
+    removeEventListener(type: string) {
+      listeners.delete(type);
+    },
+    setHidden(nextHidden: boolean) {
+      hidden = nextHidden;
+    },
+    emit(type: string) {
+      listeners.get(type)?.(new Event(type));
+    },
+  } as unknown as FakeDocument;
+
+  return { document, requestAnimationFrame, cancelAnimationFrame };
+}
+
+function createCanvas(document: FakeDocument, context: FakeContext): FakeCanvas {
+  const listeners = new Map<string, EventListener>();
+  return {
+    width: 0,
+    height: 0,
+    style: { width: '', height: '' },
+    ownerDocument: document,
+    getContext: vi.fn(() => context),
+    getBoundingClientRect: vi.fn(() => ({ left: 10, top: 20, width: 960, height: 600 })),
+    addEventListener(type: string, listener: EventListener) {
+      listeners.set(type, listener);
+    },
+    removeEventListener(type: string) {
+      listeners.delete(type);
+    },
+    emit(type: string, event: Event) {
+      listeners.get(type)?.(event);
+    },
+  } as unknown as FakeCanvas;
+}
+
+describe('clientPointToScenePoint', () => {
+  it('maps displayed canvas coordinates to the fixed scene coordinates', () => {
+    expect(clientPointToScenePoint(
+      { clientX: 490, clientY: 320 },
+      { left: 10, top: 20, width: 960, height: 600 },
+    )).toEqual({ x: 240, y: 150 });
+  });
+
+  it('rejects points when the displayed canvas has invalid dimensions', () => {
+    expect(clientPointToScenePoint(
+      { clientX: 10, clientY: 20 },
+      { left: 10, top: 20, width: 0, height: 600 },
+    )).toBeNull();
+  });
+});
+
+describe('createScene', () => {
+  it('scales for device pixels, dispatches hits, and pauses while hidden', () => {
+    const { document, requestAnimationFrame, cancelAnimationFrame } = createDocument();
+    const context = createContext();
+    const canvas = createCanvas(document, context);
+    const scene = createScene(canvas);
+    const ghostClick = vi.fn();
+    const agentClick = vi.fn();
+    scene.onGhostClick(ghostClick);
+    scene.onAgentClick(agentClick);
+    scene.update(demoStates[2]!);
+
+    canvas.emit('click', { clientX: 90, clientY: 104 } as MouseEvent);
+    canvas.emit('click', { clientX: 294, clientY: 460 } as MouseEvent);
+
+    expect(canvas.width).toBe(960);
+    expect(canvas.height).toBe(600);
+    expect(canvas.style.width).toBe('480px');
+    expect(canvas.style.height).toBe('300px');
+    expect(context.setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
+    expect(ghostClick).toHaveBeenCalledWith('demo-dead-path');
+    expect(agentClick).toHaveBeenCalledWith('kiro');
+    expect(scene.getStats().hauntedRatio).toBeGreaterThan(0);
+
+    document.setHidden(true);
+    document.emit('visibilitychange');
+    expect(cancelAnimationFrame).toHaveBeenCalledWith(11);
+
+    document.setHidden(false);
+    document.emit('visibilitychange');
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(2);
+
+    scene.destroy();
+    expect(cancelAnimationFrame).toHaveBeenCalledTimes(2);
+  });
+});
