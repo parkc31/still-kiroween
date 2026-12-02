@@ -12,3 +12,4 @@
 - 2026-12-02 | Spec-driven development: Kiro added 5 fast-check properties with 100 default runs each, proving scan determinism, spread monotonicity and bounds, zero-match repair, and immutable inputs.
 - 2026-12-02 | Spec-driven development: Kiro built and verified the dependency-free Git snapshot CLI and self-scan summary with 1 child-process integration test, producing RepoSnapshot JSON with tracked files, current rule content, commit dates, and dirty-rule date handling.
 - 2026-12-02 | Spec-driven development: Kiro exported the scanner’s three contract-typed operations from one public module, documented all five evidence codes with 3 repair examples, and verified them with 2 focused API tests.
+- 2026-12-02 | Spec-driven development: Kiro packaged a manual Still Kiroween power with all 5 evidence-code repair guides, 10 v1 hook trigger mappings, and 2 metadata/content tests.

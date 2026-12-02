@@ -62,7 +62,7 @@
   - 검증: `npx vitest run tests/scanner/api.test.ts && npm run verify`
   - _Requirements: 전체_
 
-- [ ] 9. Kiro power (`power/plugin.json`, `power/skills/exorcise-stale-rules/SKILL.md`)
+- [x] 9. Kiro power (`power/plugin.json`, `power/skills/exorcise-stale-rules/SKILL.md`)
   - design.md "Kiro power" 절의 형식 그대로. SKILL.md는 영어, 증거 코드 5종마다 찾는 법·위험·고치는 법·예시
   - `tests/scanner/power.test.ts`: plugin.json 필수 필드와 keywords 개수(5~10), SKILL.md front matter, 본문에 GRACE_DAYS 값과 트리거 대응표의 v1 이름들(SessionStart, Stop, PostFileSave 등)이 있는지
   - 검증: `npx vitest run tests/scanner/power.test.ts && npm run verify`
