@@ -10,3 +10,4 @@
 - 2026-12-02 | Spec-driven development: Kiro implemented deterministic haunting spread with 6 focused tests covering grace, possessing and zombie rates, stage capping, wandering ghosts, final spread, and reversed dates.
 - 2026-12-02 | Spec-driven development: Kiro implemented deterministic exorcism proposals with 7 focused tests covering all five evidence codes, safe migration diffs, automatic permission repair, and manual-only risky fixes.
 - 2026-12-02 | Spec-driven development: Kiro added 5 fast-check properties with 100 default runs each, proving scan determinism, spread monotonicity and bounds, zero-match repair, and immutable inputs.
+- 2026-12-02 | Spec-driven development: Kiro built and verified the dependency-free Git snapshot CLI and self-scan summary with 1 child-process integration test, producing RepoSnapshot JSON with tracked files, current rule content, commit dates, and dirty-rule date handling.

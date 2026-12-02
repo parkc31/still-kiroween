@@ -51,7 +51,7 @@
   - 검증: `npx vitest run tests/scanner/properties.test.ts`
   - _Requirements: 1.4, 4.5, 5.2_
 
-- [ ] 7. 스냅샷 도구 `scripts/snapshot.mjs` + `scripts/self-scan-summary.ts`
+- [x] 7. 스냅샷 도구 `scripts/snapshot.mjs` + `scripts/self-scan-summary.ts`
   - 의존성 없이 Node 표준 모듈만. 이 저장소에 실행해서 JSON이 RepoSnapshot 형태인지 확인하는 테스트(`tests/scanner/snapshotScript.test.ts`, child_process로 실행, 결과 파일은 OS 임시 폴더)
   - `npm run self-scan`이 끝까지 돌고 유령 요약(또는 All clear.)을 출력해야 한다
   - 검증: `npx vitest run tests/scanner/snapshotScript.test.ts && npm run self-scan`
