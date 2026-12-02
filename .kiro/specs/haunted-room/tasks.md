@@ -12,7 +12,7 @@
   - 검증: `npx vitest run tests/scene/layout.test.ts`
   - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 3. 오염 필드 `field.ts` (+ property tests Q1~Q3)
+- [x] 3. 오염 필드 `field.ts` (+ property tests Q1~Q3)
   - 검증: `npx vitest run tests/scene/field.test.ts`
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
