@@ -318,3 +318,129 @@ button:focus-visible {
     animation-iteration-count: 1 !important;
   }
 }
+
+.exorcism-detail__evidence,
+.exorcism-detail__fix {
+  display: grid;
+  gap: 10px;
+}
+
+.exorcism-detail h3 {
+  margin: 0;
+  color: var(--clay-wall-dark);
+  font-size: 0.9rem;
+}
+
+.exorcism-detail__rule,
+.exorcism-detail__fix p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+}
+
+.exorcism-detail__evidence-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exorcism-detail__evidence-item {
+  padding: 10px;
+  border-radius: 12px;
+  background: #f5dfc3;
+}
+
+.exorcism-detail__evidence-item p {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.exorcism-detail__line {
+  color: #614c57;
+  font-weight: 500;
+}
+
+.exorcism-detail pre {
+  margin: 0;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 10px;
+  color: var(--horror-bone);
+  background: var(--horror-muted);
+  font-size: 0.73rem;
+}
+
+.exorcism-detail__action,
+.demo-controls__rot,
+.demo-controls__select {
+  min-height: 38px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 900;
+}
+
+.exorcism-detail__action,
+.demo-controls__rot {
+  width: fit-content;
+  padding: 9px 13px;
+  color: var(--clay-cream);
+  cursor: pointer;
+  background: var(--clay-wall-dark);
+  box-shadow: 0 3px 8px rgb(45 31 44 / 18%);
+}
+
+.exorcism-detail__action:hover,
+.demo-controls__rot:hover {
+  background: var(--clay-evergreen);
+}
+
+.exorcism-detail__action:disabled,
+.demo-controls__rot:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.demo-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.demo-controls h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.demo-controls__label {
+  align-self: center;
+  color: #614c57;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.demo-controls__select {
+  grid-column: 1;
+  width: 100%;
+  padding: 7px 10px;
+  color: var(--clay-ink);
+  background: #fffdf5;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%);
+}
+
+.demo-controls__rot {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+
+.panel-error {
+  margin: 14px 0 0;
+  padding: 12px;
+  border-radius: 14px;
+  color: var(--clay-cream);
+  font-weight: 800;
+  background: var(--horror-red);
+}

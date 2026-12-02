@@ -71,6 +71,15 @@ describe('panel state reducer', () => {
     }));
   });
 
+  it('resets rot playback without clearing session-only exorcisms', () => {
+    const advanced = reducePanelState(scannedState(), { type: 'rotTick', offsetDays: 12 });
+    const exorcised = reducePanelState(advanced, { type: 'exorcise', ghostId: 'fake-dead-path' });
+    const reset = reducePanelState(exorcised, { type: 'resetRot' });
+
+    expect(reset.rotOffsetDays).toBe(0);
+    expect(reset.exorcisedGhostIds).toEqual(['fake-dead-path']);
+  });
+
   it('restores the exact ghost list after exorcise then undo', () => {
     fc.assert(fc.property(fc.constantFrom('fake-dead-path', 'fake-legacy-hook'), (ghostId) => {
       const before = scannedState();

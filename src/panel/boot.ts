@@ -60,3 +60,5 @@ function listenToWindow(listener: (payload: unknown) => void): () => void {
   window.addEventListener('message', onMessage);
   return () => window.removeEventListener('message', onMessage);
 }
+
+export { mountPanel, type MountedPanel } from './app';

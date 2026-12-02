@@ -2,6 +2,8 @@ import type { DerivedAgent, DerivedGhost, PanelDerived } from '../../src/panel/d
 import { renderGhosts } from '../../src/panel/ui/ghosts';
 import { renderPanelLayout } from '../../src/panel/ui/layout';
 import { renderPipeline } from '../../src/panel/ui/pipeline';
+import { renderDemoControls } from '../../src/panel/ui/demoControls';
+import { demoSamples } from '../../src/samples';
 
 const ghosts: readonly DerivedGhost[] = [{
   ghost: {
@@ -82,6 +84,20 @@ describe('panel UI render functions', () => {
     expect(rows).toContain('Scary');
     expect(rows).toContain('aria-pressed="true"');
     expect(clear).toContain('All clear. Merry Christmas.');
+  });
+
+  it('renders demo selection and rot controls with the current sample selected', () => {
+    const html = renderDemoControls({
+      samples: demoSamples,
+      selectedSampleId: 'haunted-demo',
+      rotState: 'idle',
+    });
+
+    expect(html).toContain('WEB DEMO');
+    expect(html).toContain('data-action="select-sample"');
+    expect(html).toContain('value="haunted-demo" selected');
+    expect(html).toContain('data-action="toggle-rot"');
+    expect(html).toContain('>Let it rot<');
   });
 
   it('escapes untrusted runtime values before placing them in HTML', () => {

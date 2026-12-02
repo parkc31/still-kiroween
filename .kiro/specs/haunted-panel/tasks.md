@@ -21,7 +21,7 @@
 - [x] 6. 퇴마 패널과 복사 (`ui/detail.ts`)
   - 검증: `npx vitest run tests/panel/detail.test.ts`
   - _Requirements: 3.4_
-- [ ] 7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween`)
+- [x] 7. 조립 (`index.html`, `src/main.ts`, 키보드, reduced motion, `window.__stillKiroween`)
   - 검증: `npm run build`
   - _Requirements: 4.2_
 - [ ] 8. (main 전용) 실제 엔진 통합 + 데모 샘플 스냅샷 + 기대 결과 테스트

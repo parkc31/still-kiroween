@@ -17,6 +17,7 @@ export type PanelAction =
   | { type: 'setRuns'; runs: readonly RunStatus[] }
   | { type: 'setScan'; snapshot: RepoSnapshot; result: ScanResult; today: string }
   | { type: 'rotTick'; offsetDays: number }
+  | { type: 'resetRot' }
   | { type: 'select'; ghostId: string | null }
   | { type: 'exorcise'; ghostId: string }
   | { type: 'undo' };
@@ -45,6 +46,8 @@ export function reducePanelState(state: PanelState, action: PanelAction): PanelS
       return setScan(state, action);
     case 'rotTick':
       return setRotOffset(state, action.offsetDays);
+    case 'resetRot':
+      return state.rotOffsetDays === 0 ? state : { ...state, rotOffsetDays: 0 };
     case 'select':
       return selectGhost(state, action.ghostId);
     case 'exorcise':
