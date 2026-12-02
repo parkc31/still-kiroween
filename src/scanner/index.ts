@@ -1,4 +1,4 @@
-import type { Evidence, Ghost, GhostKind, ScanFn, Stage } from '../contracts.js';
+import type { Evidence, ExorciseFn, Ghost, GhostKind, HauntingAtFn, ScanFn, Stage } from '../contracts.js';
 import { detectBrokenHook } from './detect/brokenHook.js';
 import { detectDeadPaths } from './detect/deadPath.js';
 import { detectLegacyAgent, legacyAgentMaxStage } from './detect/legacyAgent.js';
@@ -8,9 +8,17 @@ import { defaultResourceInheritanceDisabled, parseAgentRules, parseAgents, type 
 import { parseHook, type HookRule } from './parse/hooks.js';
 import { parseSteering, type SteeringRule } from './parse/steering.js';
 import { resolvePossession } from './possession.js';
+import { exorcise as createExorcism } from './exorcise.js';
+import { hauntingAt as calculateHaunting } from './haunting.js';
 import { normalizeSnapshot } from './snapshot.js';
 
 type ScannableRule = SteeringRule | HookRule | AgentRule;
+
+/** Calculates deterministic haunting severity for a ghost on a supplied date. */
+export const hauntingAt: HauntingAtFn = calculateHaunting;
+
+/** Builds a deterministic, evidence-specific repair proposal without modifying its inputs. */
+export const exorcise: ExorciseFn = createExorcism;
 
 /** Scans a normalized repository snapshot for the five supported stale-rule ghost types. */
 export const scan: ScanFn = snapshot => {

@@ -57,7 +57,7 @@
   - 검증: `npx vitest run tests/scanner/snapshotScript.test.ts && npm run self-scan`
   - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 8. 공개 API 정리와 문서
+- [x] 8. 공개 API 정리와 문서
   - `src/scanner/index.ts`가 `scan`, `hauntingAt`, `exorcise`를 contracts 타입으로 내보내는지 타입 테스트(`tests/scanner/api.test.ts`), `docs/scanner.md`에 판정 규칙·예시 3개
   - 검증: `npx vitest run tests/scanner/api.test.ts && npm run verify`
   - _Requirements: 전체_
