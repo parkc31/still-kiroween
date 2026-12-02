@@ -15,7 +15,7 @@ Read this whole file before generating anything. Follow the order in §6 and sto
 | `reference/style-direction-clay.png` | The approved art direction (soft 3D clay). The dark dithered blob in it is the code horror effect — **ignore it**. | Match the softness, roundness, palette and lighting. Aim much higher in material quality. |
 | `reference/layout-guide.png` | 1920×1200 map of where things sit in the room. Colored boxes only, not a style reference. | Compose the room background (asset 1) to match it. |
 | `reference/current-demo.png` | Today's app, drawn with code shapes. | Shows what we are replacing. It looks like flat shapes; your job is to make it look like a real handmade clay miniature. |
-| `reference/current-gallery.png` | Today's character poses and props, code-drawn. | Pose and prop *ideas* to keep (silhouettes, what each object means). Do not copy the flat look. |
+| `reference/current-gallery.png` | Today's poses and props, code-drawn (the human-looking characters there are being replaced by mascots). | Pose and prop *ideas* only. Do not copy the human characters or the flat look. |
 
 ---
 
@@ -70,21 +70,45 @@ Start every prompt with this exact block, then add the asset's own prompt from �
 
 ---
 
-## 4. Characters — how they are assembled
-The app shows up to 6 agent characters at once. To keep them consistent and cheap, a character is built from layers
-that code stacks at the same anchor point:
+## 4. Characters — three original AI mascots (not humans)
+The characters are **not people**. Each one is an original clay mascot that stands for an AI model family the app shows
+running in the office. Three families only: **Claude**, **GPT**, **Grok**.
 
-1. **Body in a pose** (5 poses). Sweater is **plain light-gray clay** (`#d9d4d0`) so code can recolor it red/blue/green/purple.
-   No hat, no scarf, short brown hair `#76503d`. Same face in every pose: 2.5-head-tall chibi, big round head,
-   two small dark dot eyes, soft pink cheek blush, tiny smile or neutral mouth, stubby arms, short legs, dark brown boots.
-2. **Scarf** (1 image), plain white clay so code can recolor it.
-3. **Hat** (4 kinds), in their own colors.
-4. **Ornament** (4 kinds), a small charm pinned to the hat that tells the AI model family.
+**Brand safety (strict):** these are original creatures that only evoke a personality. Do **not** use or imitate any
+company logo or brand mark: no starburst / asterisk / spark shapes, no interlocking knot or hexagon-flower shapes, no
+letter "X" or any letterforms, no company colors used as a logo. No text anywhere.
 
-**Alignment rules (important):** every body image is 256×384, figure centered horizontally, **boots resting on a baseline
-16px above the bottom edge**, head the same size in every pose (head diameter ≈ 110px), and the head center at about
-x=128, y=150 (except *blocked*, where the head droops lower by ~18px). Hats, scarf and ornaments are drawn so they fit that
-head/neck. We fine-align in post; consistent head size matters more than exact pixels.
+**Shared traits (so they look like one cast):** same clay material and lighting, about 2–2.5 heads tall overall, chunky
+and toy-like, small stubby limbs, simple dot eyes with a tiny white highlight, soft cheek blush, readable at small size
+(they appear about 60–80px tall in the app). Each wears one baked-in Christmas accessory. Each has a **clearly different
+body shape** so they are recognizable by silhouette alone.
+
+| Family | Character | Body and color | Personality | Baked-in Christmas accessory |
+|---|---|---|---|---|
+| **Claude** | **"Quill"** — a plump round ink-drop creature | Soft rounded teardrop body (point at the top, curling slightly like a calligraphy stroke), warm terracotta-coral clay `#d9825f` → `#b8603f`, cream belly patch | Calm, thoughtful, bookish; tiny round reading glasses | A chunky cream knit scarf |
+| **GPT** | **"Pebble"** — a smooth pebble-shaped little helper bot | Wide rounded river-pebble body, soft mint-teal clay `#7fd3c0` → `#3e9c8a`, a small rounded dark screen-face where the eyes and mouth glow softly mint | Eager, helpful, busy | A red Santa hat with white brim and pom-pom (with a small loop at the side where a charm hangs, see ornaments) |
+| **Grok** | **"Spark"** — a cheeky little imp | Small bean-shaped body with one big messy tuft of hair-like clay on top and pointy little ears, charcoal clay `#4a4652` → `#2b2830` with electric-violet accents `#9b7bff` on the tuft tips and cheeks | Mischievous, grinning, playful | A green elf hat worn crooked, gold bell at the tip |
+
+**GPT sub-models:** the app runs three GPT variants (Sol, Terra, Luna). They use the same Pebble body; a small charm hangs
+from the Santa hat loop to tell them apart: **sun** (Sol), **leaf** (Terra), **moon** (Luna). The charms are separate
+images (§5.3) that code pins on.
+
+**Poses (5 per character):**
+| Pose | Description (silhouette must differ clearly) |
+|---|---|
+| `seated` | Sitting on an invisible stool, relaxed, limbs resting. This is the idle pose. |
+| `working` | Leaning forward about 7°, small hop mid-step, both little hands raised in front as if typing. |
+| `celebrate` | Both arms raised high, small jump, happy closed-eye smile. |
+| `blocked` | Slumped: whole body sagging, head/top drooped forward and lower, arms hanging, sad face. |
+| `waiting` | Standing, one hand raised high as if asking a question, patient face. |
+
+**Alignment rules (important):** every pose image is 256×384, character centered horizontally, **feet resting on a
+baseline 16px above the bottom edge**, same overall size in every pose of the same character (about 300px tall standing,
+about 260px seated). The three characters should be roughly the same height as each other. We fine-align in post.
+
+**Consistency workflow:** for each character, first make the `seated` pose. After it is approved, generate the other four
+poses **with the approved seated image attached as the reference** ("same character, same proportions, same colors,
+same accessory, new pose").
 
 ---
 
@@ -94,59 +118,56 @@ Naming is exact. Save as PNG.
 ### 5.1 Room
 | # | File | Size | Background | Prompt (after the prefix) |
 |---|---|---|---|---|
-| 1 | `bg-room.png` | 1920×1200 | opaque | A cozy miniature Christmas office room seen from the front, no people, no desks, no furniture in the lower part. Back wall in dusty plum clay with very subtle soft texture. Warm caramel wooden clay floor starting at 64% of the image height (y≈768px), soft plank seams. In the upper right a rounded cream clay window frame (about x 1350–1770, y 110–440) with a cross mullion, deep blue night sky outside with a few soft snowflakes. On the left, standing on the floor, a chubby rounded clay Christmas tree (center x≈312px, about 390px wide, top near y≈370) with small glossy red, blue and gold bulbs and a soft warm glow around them. Keep the upper wall band from x 0 to 1340 mostly plain (small wall items are added later). Keep the floor below y≈920 plain and empty (desks and characters are added later). Warm cozy light inside, cool blue light from the window. Match the layout guide image. |
+| 1 | `bg-room.png` | 1920×1200 | opaque | A cozy miniature Christmas office room seen from the front, no characters, no desks, no furniture in the lower part. Back wall in dusty plum clay with very subtle soft texture. Warm caramel wooden clay floor starting at 64% of the image height (y≈768px), soft plank seams. In the upper right a rounded cream clay window frame (about x 1350–1770, y 110–440) with a cross mullion, deep blue night sky outside with a few soft snowflakes. On the left, standing on the floor, a chubby rounded clay Christmas tree (center x≈312px, about 390px wide, top near y≈370) with small glossy red, blue and gold bulbs and a soft warm glow around them. Keep the upper wall band from x 0 to 1340 mostly plain (small wall items are added later). Keep the floor below y≈920 plain and empty (desks and characters are added later). Warm cozy light inside, cool blue light from the window. Match the layout guide image. |
 | 2 | `desk.png` | 640×360 | transparent | A single small rounded clay office desk in warm brown, seen from the front, wide rounded top slab (about 620px wide) on two short stubby legs, with a chunky rounded dark gray clay computer monitor standing on it slightly right of center. Monitor screen is a smooth glowing mint green with no content. Nothing else on the desk. Bottom of the legs touches the bottom edge minus 8px padding. |
 
-### 5.2 Character bodies (256×384, transparent) — see §4 for the shared character description and alignment
-Use this sentence in each prompt: *"A cute original chibi clay office worker, 2.5 heads tall, big round head, short brown
-hair, small dark dot eyes, pink cheek blush, plain light-gray knit sweater, stubby arms, short legs, dark brown boots,
-no hat, no scarf, full body, centered."* then add the pose:
+### 5.2 Characters (256×384, transparent) — 3 characters × 5 poses = 15 images
+Prompt = prefix + the character row from §4 (body, color, personality, accessory) + "full body, centered, original
+mascot, no logo, no text" + the pose row from §4.
 
-| # | File | Pose |
+| # | Files |
+|---|---|
+| 3–7 | `claude-seated.png`, `claude-working.png`, `claude-celebrate.png`, `claude-blocked.png`, `claude-waiting.png` |
+| 8–12 | `gpt-seated.png`, `gpt-working.png`, `gpt-celebrate.png`, `gpt-blocked.png`, `gpt-waiting.png` |
+| 13–17 | `grok-seated.png`, `grok-working.png`, `grok-celebrate.png`, `grok-blocked.png`, `grok-waiting.png` |
+
+Example (Claude, seated): *"[prefix] An original clay mascot named Quill: a plump round ink-drop creature, soft rounded
+teardrop body with the point at the top curling slightly like a calligraphy stroke, warm terracotta-coral clay with a
+cream belly patch, tiny round reading glasses, simple dot eyes, soft cheek blush, stubby arms and feet, wearing a chunky
+cream knit scarf. Calm and thoughtful. Full body, centered, original mascot, no logo, no text. Sitting on an invisible
+stool, relaxed, limbs resting."*
+
+### 5.3 GPT charms (96×96, transparent)
+| # | File | Prompt (after the prefix) |
 |---|---|---|
-| 3 | `agent-seated.png` | Sitting upright on an invisible stool, hands resting on knees, relaxed calm face. (This is the idle pose.) |
-| 4 | `agent-working.png` | Leaning forward about 7°, legs wider apart in a small hop mid-step, both hands raised in front as if typing on a keyboard, focused face. Must be clearly different from seated in silhouette alone. |
-| 5 | `agent-celebrate.png` | Both arms raised high in a V, small jump, happy closed-eye smile. |
-| 6 | `agent-blocked.png` | Slumped: shoulders dropped, head drooped forward and lower, arms hanging, small sad face. Silhouette clearly hunched. |
-| 7 | `agent-waiting.png` | Standing, one hand raised high as if asking a question, other arm down, patient face. |
-
-### 5.3 Character layers (transparent)
-| # | File | Size | Prompt (after the prefix) |
-|---|---|---|---|
-| 8 | `scarf.png` | 256×384 | Only a chunky knitted clay scarf wrapped around an invisible neck with one short tail hanging on the right, plain white clay, positioned where a neck would be at about y≈215 on a 256×384 canvas. Nothing else. |
-| 9 | `hat-santa.png` | 256×256 | Only a soft red clay Santa hat with a fluffy white clay brim and white pom-pom flopping to the right, sized for a round head about 110px wide, brim at the vertical center. Nothing else. |
-| 10 | `hat-elf.png` | 256×256 | Only a green clay elf hat with a gold-yellow brim and a small gold bell at the tip, tip curling right, same head size. Nothing else. |
-| 11 | `hat-earmuffs.png` | 256×256 | Only a pair of fluffy pale blue clay earmuffs on a thin gray headband, sized to sit on a round head about 110px wide. Nothing else. |
-| 12 | `hat-beanie.png` | 256×256 | Only a coral-pink clay knit beanie with a folded cuff and a small pom-pom on top, same head size. Nothing else. |
-| 13 | `ornament-sun.png` | 96×96 | Only a tiny glossy gold clay sun charm with rounded rays. Nothing else. |
-| 14 | `ornament-leaf.png` | 96×96 | Only a tiny glossy green clay leaf charm. Nothing else. |
-| 15 | `ornament-moon.png` | 96×96 | Only a tiny glossy silver clay crescent moon charm. Nothing else. |
-| 16 | `ornament-star.png` | 96×96 | Only a tiny glossy warm-white clay star charm with rounded points. Nothing else. |
+| 18 | `ornament-sun.png` | Only a tiny glossy gold clay sun charm with rounded rays and a small loop on top. Nothing else. |
+| 19 | `ornament-leaf.png` | Only a tiny glossy green clay leaf charm with a small loop on top. Nothing else. |
+| 20 | `ornament-moon.png` | Only a tiny glossy silver clay crescent moon charm with a small loop on top. Nothing else. |
 
 ### 5.4 Rule props (192×192, transparent) — small objects that hang on the wall
 Draw each in its **healthy, cheerful** state; code fades them as they rot. Keep each object about 130px wide, centered.
 
 | # | File | Meaning | Prompt (after the prefix) |
 |---|---|---|---|
-| 17 | `prop-scroll.png` | a written rule | Only a small rolled parchment scroll in cream and tan clay, partly unrolled, hanging flat against a wall, a few soft embossed lines suggesting writing (no readable letters), wooden clay rod ends. |
-| 18 | `prop-board.png` | an agent profile | Only a small rounded clay ID-card pinboard: a blue clay frame holding a cream card with a tiny round portrait blob and a few soft embossed lines (no readable text), two gold pins at the top corners. |
-| 19 | `prop-clock.png` | a hook (automation trigger) | Only a small rounded red clay wind-up desk clock with a cream face and simple hands, and a visible **fish-hook-shaped key / handle curling out of its side**, slightly loose spring. The hook shape must be obvious. |
+| 21 | `prop-scroll.png` | a written rule | Only a small rolled parchment scroll in cream and tan clay, partly unrolled, hanging flat against a wall, a few soft embossed lines suggesting writing (no readable letters), wooden clay rod ends. |
+| 22 | `prop-board.png` | an agent profile | Only a small rounded clay ID-card pinboard: a blue clay frame holding a cream card with a tiny round portrait blob and a few soft embossed lines (no readable text), two gold pins at the top corners. |
+| 23 | `prop-clock.png` | a hook (automation trigger) | Only a small rounded red clay wind-up desk clock with a cream face and simple hands, and a visible **fish-hook-shaped key / handle curling out of its side**, slightly loose spring. The hook shape must be obvious. |
 
 ### 5.5 Ghost bits (transparent)
 | # | File | Size | Prompt (after the prefix) |
 |---|---|---|---|
-| 20 | `mini-ghost.png` | 128×128 | Only a tiny cute round white clay ghost with a wavy bottom edge, two small dark dot eyes, slightly worried look, floating. |
-| 21 | `silhouette.png` | 240×560 | Only a very tall, thin, faceless figure made of matte pure-black clay, long arms hanging, slightly hunched, with **two small glowing red dot eyes** near the top. Pure black body (no gray shading, no rim light), red eyes only. This is the only creepy asset; code reveals it through cracks. |
+| 24 | `mini-ghost.png` | 128×128 | Only a tiny cute round white clay ghost with a wavy bottom edge, two small dark dot eyes, slightly worried look, floating. |
+| 25 | `silhouette.png` | 240×560 | Only a very tall, thin, faceless figure made of matte pure-black clay, long arms hanging, slightly hunched, with **two small glowing red dot eyes** near the top. Pure black body (no gray shading, no rim light), red eyes only. This is the only creepy asset; code reveals it through cracks. |
 
-Total: **21 images**.
+Total: **25 images**.
 
 ---
 
 ## 6. Order and gate
-1. **Gate batch (stop after this and hand back):** `bg-room.png`, `agent-seated.png`, `hat-santa.png`, `scarf.png`.
-   We composite these into the real app and a human approves the look before anything else is made.
-2. After approval: the other 4 poses (generate them using `agent-seated.png` as the image reference so the face and
-   proportions match), then the remaining hats/ornaments, then props, desk and ghost bits.
+1. **Gate batch (stop after this and hand back):** `bg-room.png`, `claude-seated.png`, `gpt-seated.png`, `grok-seated.png`.
+   We composite these into the real app side by side and a human approves the three characters before anything else is made.
+2. After approval: the other 4 poses of each character (with that character's approved seated image as reference),
+   then the GPT charms, then desk, props and ghost bits.
 3. For every image after the first, attach the already-approved images as references and say
    "match the exact clay material, lighting direction and camera of the reference".
 
@@ -155,7 +176,8 @@ Total: **21 images**.
 - No outlines, no text, no logo, no brand, no franchise look-alike.
 - Transparent (or flat `#FF00FF`) background on every asset except `bg-room.png`; no ground shadow on transparent assets.
 - Exact file name and size; subject not touching the edges.
-- Character bodies: same head size and face as `agent-seated.png`; sweater light gray; no hat, no scarf.
+- Characters: not human; recognizable by silhouette alone; same proportions, colors and accessory as that character's
+  approved seated image; no logo-like shapes (no starburst/asterisk, no knot, no letter X).
 
 ## 8. Delivery
 Put files in `docs/design/assets/raw/` (or send them back in a zip with the same names), plus a filled-in
