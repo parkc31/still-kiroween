@@ -49,12 +49,19 @@ function createWebviewHarness() {
       return { dispose: () => undefined };
     }
   } as unknown as vscode.Webview;
-  const view = { webview } as vscode.WebviewView;
+  const disposeListeners: Array<() => void> = [];
+  const onDidDispose = ((listener: () => void) => {
+    disposeListeners.push(listener);
+    return { dispose: () => undefined };
+  }) as vscode.Event<void>;
+  const view = { webview, onDidDispose } as unknown as vscode.WebviewView;
 
   return {
     webview,
     view,
     posted,
+    onDidDispose,
+    dispose: () => disposeListeners.forEach((listener) => listener()),
     send: (message: unknown) => receive?.(message)
   };
 }
@@ -187,5 +194,31 @@ describe('PanelProvider', () => {
     await Promise.resolve();
 
     expect(harness.posted).toEqual([]);
+  });
+
+  it('broadcasts to sidebar and editor webviews until one is disposed', async () => {
+    const sidebar = createWebviewHarness();
+    const tab = createWebviewHarness();
+    const context = {
+      extensionUri: { path: '/extension' },
+      asAbsolutePath: (path: string) => `/extension/${path}`
+    } as unknown as vscode.ExtensionContext;
+    const provider = new PanelProvider({
+      context,
+      vscodeApi: { joinPath: (base) => base },
+      getScan: () => scanMessage,
+      openRule: () => undefined,
+      exorcise: () => undefined,
+      readIndexHtml: () => '<head></head>'
+    });
+    provider.resolveWebviewView(sidebar.view);
+    provider.attachWebview(tab.webview, tab.onDidDispose);
+    await provider.sendExorcised('ghost-1');
+    expect(sidebar.posted).toEqual([{ type: 'exorcised', ghostId: 'ghost-1' }]);
+    expect(tab.posted).toEqual([{ type: 'exorcised', ghostId: 'ghost-1' }]);
+    tab.dispose();
+    await provider.sendExorcised('ghost-2');
+    expect(sidebar.posted).toHaveLength(2);
+    expect(tab.posted).toHaveLength(1);
   });
 });

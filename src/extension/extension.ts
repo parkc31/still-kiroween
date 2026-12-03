@@ -289,6 +289,15 @@ export function activate(context: vscode.ExtensionContext): void {
       createFileDecorationProvider(() => currentState, decorationChanges.event)
     ),
     vscode.window.registerWebviewViewProvider(PANEL_VIEW_ID, panelProvider),
+    vscode.commands.registerCommand('stillKiroween.openInEditor', () => {
+      const tab = vscode.window.createWebviewPanel(
+        'stillKiroween.editor',
+        'Still Kiroween',
+        { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false },
+        { retainContextWhenHidden: true }
+      );
+      panelProvider.attachWebview(tab.webview, tab.onDidDispose);
+    }),
     vscode.commands.registerCommand('stillKiroween.rescan', () => refresh()),
     vscode.commands.registerCommand('stillKiroween.exorcise', () => exorciseCurrent()),
     vscode.commands.registerCommand('stillKiroween.showReport', async () => {

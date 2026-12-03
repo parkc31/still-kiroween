@@ -179,16 +179,22 @@ function createAssetUri(
 
 /** Webview host for the panel app. Host-specific edits stay behind callbacks. */
 export class PanelProvider implements vscode.WebviewViewProvider {
-  private currentWebview: vscode.Webview | null = null;
+  private readonly webviews = new Set<vscode.Webview>();
 
   public constructor(private readonly options: PanelProviderOptions) {}
 
   public resolveWebviewView(webviewView: vscode.WebviewView): void {
-    const { context, vscodeApi } = this.options;
-    const webview = webviewView.webview;
-    const distUri = vscodeApi.joinPath(context.extensionUri, 'dist');
+    this.attachWebview(webviewView.webview, webviewView.onDidDispose);
+  }
 
-    this.currentWebview = webview;
+  /** Wires a webview (sidebar view or editor tab) to this provider. */
+  public attachWebview(
+    webview: vscode.Webview,
+    onDispose: vscode.Event<void>
+  ): void {
+    const { context, vscodeApi } = this.options;
+    const distUri = vscodeApi.joinPath(context.extensionUri, 'dist');
+    this.webviews.add(webview);
     webview.options = {
       enableScripts: true,
       localResourceRoots: [distUri]
@@ -196,6 +202,9 @@ export class PanelProvider implements vscode.WebviewViewProvider {
     webview.html = this.renderHtml(webview);
     webview.onDidReceiveMessage((message: unknown) => {
       void this.handleMessage(message);
+    });
+    onDispose(() => {
+      this.webviews.delete(webview);
     });
   }
 
@@ -239,17 +248,15 @@ export class PanelProvider implements vscode.WebviewViewProvider {
   }
 
   private async post(message: HostToPanel): Promise<void> {
-    const webview = this.currentWebview;
-    if (webview === null) return;
-
-    try {
-      await webview.postMessage(message);
-    } catch {
-      this.currentWebview = null;
-    }
+    await Promise.all([...this.webviews].map(async (webview) => {
+      try {
+        await webview.postMessage(message);
+      } catch {
+        this.webviews.delete(webview);
+      }
+    }));
   }
 }
-
 export function createPanelProvider(options: PanelProviderOptions): PanelProvider {
   return new PanelProvider(options);
 }

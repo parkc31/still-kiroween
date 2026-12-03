@@ -47,7 +47,7 @@
     "type": "git",
     "url": "https://github.com/<you>/still-kiroween"
   },
-  "main": "./dist-ext/extension.js",
+  "main": "./dist-ext/extension.cjs",
   "categories": [
     "Linters",
     "Visualization",
@@ -83,6 +83,10 @@
       ]
     },
     "commands": [
+      {
+        "command": "stillKiroween.openInEditor",
+        "title": "Still Kiroween: Open in Editor"
+      },
       {
         "command": "stillKiroween.rescan",
         "title": "Still Kiroween: Rescan .kiro"

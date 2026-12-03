@@ -7,7 +7,7 @@ await build({
   format: 'cjs',
   target: 'node20',
   external: ['vscode'],
-  outfile: 'dist-ext/extension.js',
+  outfile: 'dist-ext/extension.cjs',
   sourcemap: true,
   logLevel: 'warning',
 });
