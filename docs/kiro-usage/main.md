@@ -25,3 +25,9 @@
 - 2026-12-03 | 호러 화면 P0-1(바이브 코딩, 사람 지시) | 240×150 4톤 디더를 12fps 캐시·2렌더 deferred readback으로 구현하고 URL haunt 촬영 모드와 2배 CSS 캔버스를 검증 | 디더 평균 0.53ms, 전체 프레임 최대 9.20ms, 스크린샷 4장, 테스트 352개 통과
   - surprise: Kiro CLI가 Playwright 이미지 결과 뒤 `write ERANGE`로 응답을 누락했지만 도구 부작용은 유지되어 작은 배치 호출로 검증을 완료
 - 2026-12-03 | Kiro CLI 세션 사용량 스냅샷 | 완료된 `usage_summary` 19개에서 824.09 credits(성공 293.24·실패 530.84), 모델 요청 760회, 도구 사용 754회, 실행 17.10시간 확인 | 원시 input/output token 필드는 없어 추정하지 않음
+- 2026-12-03 | kiro-cli 무인 실행 + 에이전트 permissions로 병렬 작업 6건(T4, W1, W2, scene-fix, panel-fix, panel-design) | 쓰기 폴더가 묶인 scene-dev/panel-dev를 별도 worktree에서 동시에 돌려 병합 충돌 0, 보호 경로 diff 0 | 테스트 352 → 382
+  - surprise: Kiro CLI가 데모 저장소 tester.json을 첫 로드 때 V3로 자동 변환하면서 `git push*`만 deny하고 shell 전체를 allow로 만들었다. toolsSettings에만 있던 금지 명령이 조용히 사라지는 바로 그 상황을 Kiro가 직접 재현했다.
+  - surprise: 백그라운드로 띄운 kiro-cli 두 개가 부모 도구 호출이 끊기자 함께 종료돼 20분간 아무 로그 없이 멈춰 있었다. 이어서 `--resume`으로 같은 세션을 살리자 남은 작업만 마무리했다.
+  - surprise: 14:15 kiro-cli가 `Internal error (code -32603): write ERANGE`로 두 에이전트를 동시에 멈췄다(큰 출력 추정). "큰 출력은 파일로 돌려 tail로 읽어라"를 붙여 --resume하자 재발 없음.
+- 2026-12-03 | Kiro IDE에 VSIX 설치 후 실측 | 테스트 156개가 통과하던 확장이 IDE에서 활성화 실패(`type: module` + CJS 번들). Kiro IDE exthost.log로 원인 확인 후 `.cjs`로 수정 | 설치 1회로 발견
+  - surprise: 단위 테스트로는 잡히지 않은 두 가지가 실제 IDE에서만 드러났다. 확장 활성화 실패, 그리고 확장 호스트의 퇴마 연결이 임시 값(`null`/`false`)으로 남아 Quick Fix가 아예 안 뜨던 것.
