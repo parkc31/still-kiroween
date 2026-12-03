@@ -10,6 +10,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'out');
 const FINAL = process.argv.includes('--final');
 const urls = JSON.parse(readFileSync(join(HERE, 'urls.json'), 'utf8'));
+// Personal details (school email, year) live in private.json, which is never committed.
+const PRIVATE = join(HERE, 'private.json');
+if (existsSync(PRIVATE)) {
+  const priv = JSON.parse(readFileSync(PRIVATE, 'utf8'));
+  urls.student = { ...urls.student, ...(priv.student ?? {}) };
+}
 const results = [];
 const pass = (name) => results.push(['PASS', name]);
 const fail = (name, why) => results.push(['FAIL', `${name}: ${why}`]);
@@ -83,7 +89,7 @@ async function urlChecks() {
     s === 200 ? pass(`${name} opens`) : fail(name, `HTTP ${s} for ${url}`);
   }
   const st = urls.student;
-  for (const k of ['schoolEmail', 'year']) if (!st[k]) pending(`student ${k}`, 'ask the user, then set it in urls.json');
+  for (const k of ['schoolEmail', 'year']) if (!st[k]) pending(`student ${k}`, 'ask the user, then set it in private.json (never commit it)');
   if (urls.kiroween2025Registered === null) pending('Kiroween 2025 registration', 'ask the user (true/false in urls.json)');
 }
 

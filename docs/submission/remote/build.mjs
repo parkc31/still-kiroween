@@ -14,6 +14,12 @@ const RAW = 'https://raw.githubusercontent.com/parkc31/still-kiroween/main/docs/
 const FFMPEG = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find(existsSync) ?? 'ffmpeg';
 
 const urls = JSON.parse(readFileSync(join(HERE, 'urls.json'), 'utf8'));
+// Personal details (school email, year) live in private.json, which is never committed.
+const PRIVATE = join(HERE, 'private.json');
+if (existsSync(PRIVATE)) {
+  const priv = JSON.parse(readFileSync(PRIVATE, 'utf8'));
+  urls.student = { ...urls.student, ...(priv.student ?? {}) };
+}
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
 /** Replaces known placeholders. Unknown or still-empty ones stay as [[...]] so check.mjs can flag them. */

@@ -28,7 +28,7 @@ node docs/submission/remote/check.mjs
 ```
 - 기대 결과: 마지막 줄이 `OK: 0 fail, ...`. `TODO`는 아직 생기지 않은 URL과 사람에게 물을 항목이라 괜찮다.
 - `FAIL`이 있으면 멈추고 그 줄을 사람에게 보여 준다.
-- 사람에게 미리 물어 `urls.json`의 `student.schoolEmail`, `student.year`, `kiroween2025Registered`(true/false)를 채운다.
+- 학교 이메일·학년은 `private.json`에 있다(커밋하지 않는 파일. 절대 `git add` 하지 않는다). `urls.json`의 `kiroween2025Registered`가 `null`이면 사람에게 "Kiroween 2025에 등록한 적이 있나요?"라고 묻고 `true`/`false`로 채운다.
 
 ## 단계 1. 영어 블로그 → dev.to (10분)
 1. https://dev.to/new 를 연다. 로그인이 필요하면 멈춘다.
