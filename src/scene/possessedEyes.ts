@@ -2,6 +2,7 @@ import type { AgentLook, AgentPose, SceneState, Skin, SkinContext, Stage } from 
 import { withAgentFrame, type AgentFrame } from './actorLayer';
 
 export const POSSESSED_EYE_COLOR = '#b0101a';
+export const POSSESSED_EYE_CORE_COLOR = '#ff6b74';
 
 const STAGE_RANK: Readonly<Record<Stage, number>> = {
   cute: 0,
@@ -30,8 +31,8 @@ export interface PossessedEyesSkin extends Skin {
 }
 
 const HIDDEN_EYES: PossessedEyeAppearance = { level: 'none', alpha: 0, glowRadius: 0 };
-const SUSPICIOUS_EYES: PossessedEyeAppearance = { level: 'suspicious', alpha: 0.22, glowRadius: 0 };
-const SCARY_EYES: PossessedEyeAppearance = { level: 'scary', alpha: 1, glowRadius: 1.5 };
+const SUSPICIOUS_EYES: PossessedEyeAppearance = { level: 'suspicious', alpha: 0.28, glowRadius: 2.5 };
+const SCARY_EYES: PossessedEyeAppearance = { level: 'scary', alpha: 1, glowRadius: 5 };
 
 /** Resolves only direct possession. Final-stage room collapse never marks healthy agents. */
 export function possessedEyeAppearance(

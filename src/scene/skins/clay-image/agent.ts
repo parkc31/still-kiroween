@@ -1,5 +1,10 @@
 import type { AgentLook, AgentPose, SkinContext } from '../../../contracts';
-import { POSSESSED_EYE_COLOR, possessedEyeBrightness, type PossessedEyeAppearance } from '../../possessedEyes';
+import {
+  POSSESSED_EYE_COLOR,
+  POSSESSED_EYE_CORE_COLOR,
+  possessedEyeBrightness,
+  type PossessedEyeAppearance,
+} from '../../possessedEyes';
 import { softShadow } from '../clay/shapes';
 import type { ImageLibrary } from './library';
 import { PEBBLE_LOOP, charmAsset, mascotAsset, mascotEyePoints, mascotFamily, pebbleVariant } from './mascots';
@@ -12,7 +17,8 @@ const LOGICAL_SCALE = 0.25;
 /** Feet rest 16 source pixels above the bottom edge. */
 const BASELINE_PAD = 16;
 const CHARM_SIZE = 15;
-const EYE_RADIUS = 0.8;
+const EYE_RADIUS = 2.35;
+const EYE_CORE_RADIUS = 0.7;
 
 function hop(pose: AgentPose, frame: number): number {
   const wave = Math.sin(frame * TAU);
@@ -115,15 +121,22 @@ export function drawPossessedMascotEyes(
   const alpha = possessedEyeBrightness(appearance, c.t, c.reducedMotion);
   if (alpha <= 0) return false;
 
+  const points = mascotEyePoints(look, pose).map((point) => ({
+    x: box.left + point.x * LOGICAL_SCALE,
+    y: box.top + point.y * LOGICAL_SCALE,
+  }));
   c.ctx.save();
   c.ctx.globalAlpha *= alpha;
   c.ctx.fillStyle = POSSESSED_EYE_COLOR;
-  c.ctx.shadowColor = POSSESSED_EYE_COLOR;
+  c.ctx.shadowColor = POSSESSED_EYE_CORE_COLOR;
   c.ctx.shadowBlur = appearance.glowRadius;
   c.ctx.beginPath();
-  for (const point of mascotEyePoints(look, pose)) {
-    c.ctx.arc(box.left + point.x * LOGICAL_SCALE, box.top + point.y * LOGICAL_SCALE, EYE_RADIUS, 0, TAU);
-  }
+  for (const point of points) c.ctx.arc(point.x, point.y, EYE_RADIUS, 0, TAU);
+  c.ctx.fill();
+  c.ctx.shadowBlur = 0;
+  c.ctx.fillStyle = POSSESSED_EYE_CORE_COLOR;
+  c.ctx.beginPath();
+  for (const point of points) c.ctx.arc(point.x, point.y, EYE_CORE_RADIUS, 0, TAU);
   c.ctx.fill();
   c.ctx.restore();
   return true;

@@ -1,4 +1,4 @@
-import type { EvidenceCode, Ghost, SceneState, Skin } from '../contracts';
+import { SCENE_HEIGHT, SCENE_WIDTH, type EvidenceCode, type Ghost, type SceneState, type Skin } from '../contracts';
 import type { AgentFrame } from './actorLayer';
 import { selectedGhostLines } from './interaction';
 import type { Point, PropPlacement, Rect, SceneLayout } from './layout';
@@ -15,10 +15,10 @@ const FALLBACK_LABELS = {
   zombie: 'LEGACY AGENT',
   wandering: 'ZERO MATCH',
 } as const;
-const LABEL_CHARACTER_WIDTH = 4.2;
-const LABEL_HEIGHT = 10;
-const LABEL_GAP = 2;
-const LABEL_MARGIN = 3;
+const LABEL_CHARACTER_WIDTH = 4.9;
+const LABEL_HEIGHT = 12;
+const LABEL_GAP = 3;
+const LABEL_MARGIN = 4;
 const BUBBLE_WIDTH = 250;
 const BUBBLE_HEIGHT = 58;
 const BUBBLE_MARGIN = 4;
@@ -58,34 +58,38 @@ export function ghostLabelText(ghost: Ghost): string {
   return code === undefined ? FALLBACK_LABELS[ghost.kind] : GHOST_LABELS[code];
 }
 
-/** Places labels above props, lifting later labels when their text boxes overlap. */
+/** Places each readable label below its prop without covering any wall object. */
 export function ghostLabelLayouts(
   props: readonly PropPlacement[],
   ghosts: readonly Ghost[],
 ): readonly GhostLabelLayout[] {
   const ghostsById = new Map(ghosts.map((ghost) => [ghost.id, ghost]));
+  const propBounds = props.map((prop) => prop.bounds);
   return props.reduce<GhostLabelLayout[]>((placed, prop) => {
     const ghost = ghostsById.get(prop.ghostId);
     if (ghost === undefined) return placed;
     const text = ghostLabelText(ghost);
     const width = text.length * LABEL_CHARACTER_WIDTH + LABEL_MARGIN * 2;
     const initial = {
-      x: prop.anchor.x - width / 2,
-      y: prop.bounds.y - LABEL_HEIGHT - LABEL_GAP,
+      x: clamp(prop.anchor.x - width / 2, 1, SCENE_WIDTH - width - 1),
+      y: prop.bounds.y + prop.bounds.height + LABEL_GAP,
       width,
       height: LABEL_HEIGHT,
     };
-    const bounds = liftAboveOverlaps(initial, placed.map((label) => label.bounds));
+    const occupied = [...propBounds, ...placed.map((label) => label.bounds)];
+    const bounds = dropBelowOverlaps(initial, occupied);
     return [...placed, { ghostId: ghost.id, text, bounds }];
   }, []);
 }
 
-function liftAboveOverlaps(initial: Rect, occupied: readonly Rect[]): Rect {
-  let y = initial.y;
-  while (occupied.some((bounds) => rectanglesOverlap({ ...initial, y }, bounds))) {
-    y -= LABEL_HEIGHT + LABEL_GAP;
-  }
-  return { ...initial, y: Math.max(1, y) };
+function dropBelowOverlaps(initial: Rect, occupied: readonly Rect[]): Rect {
+  const collision = occupied.find((bounds) => rectanglesOverlap(initial, bounds));
+  if (collision === undefined) return initial;
+  const nextY = collision.y + collision.height + LABEL_GAP;
+  const moved = { ...initial, y: nextY };
+  return nextY + LABEL_HEIGHT <= SCENE_HEIGHT - 1
+    ? dropBelowOverlaps(moved, occupied)
+    : { ...initial, y: SCENE_HEIGHT - LABEL_HEIGHT - 1 };
 }
 
 function rectanglesOverlap(first: Rect, second: Rect): boolean {
@@ -171,14 +175,17 @@ export function drawGhostLabels(
   ctx.save();
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.font = '700 7px ui-monospace, SFMono-Regular, Consolas, monospace';
+  ctx.font = '700 8px ui-monospace, SFMono-Regular, Consolas, monospace';
   for (const label of ghostLabelLayouts(layout.props, state.ghosts)) {
     ctx.fillStyle = skin.horror.levels[0];
     ctx.fillRect(label.bounds.x, label.bounds.y, label.bounds.width, label.bounds.height);
+    ctx.strokeStyle = skin.horror.levels[2];
+    ctx.lineWidth = 1;
+    ctx.strokeRect(label.bounds.x + 0.5, label.bounds.y + 0.5, label.bounds.width - 1, label.bounds.height - 1);
     ctx.fillStyle = skin.horror.accent;
     ctx.fillRect(label.bounds.x, label.bounds.y, 2, label.bounds.height);
     ctx.fillStyle = skin.horror.levels[3];
-    ctx.fillText(label.text, label.bounds.x + LABEL_MARGIN, label.bounds.y + 1);
+    ctx.fillText(label.text, label.bounds.x + LABEL_MARGIN, label.bounds.y + 2);
   }
   ctx.restore();
 }

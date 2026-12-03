@@ -4,9 +4,9 @@ import { bubbleLines, type Burst, type Hover, type SceneInteraction } from './in
 import type { PropPlacement, SceneLayout } from './layout';
 import { burstParticles, hashSeed, hoverProgress, propSway, shakeOffset, type Particle } from './motion';
 
-/** Props hang from a hook about this far above their anchor. */
+/** Props pivot from a wall hook while their visual center stays on the layout anchor. */
 const PROP_PIVOT_Y = 36;
-const PROP_CENTER_Y = 14;
+const PROP_CENTER_Y = 0;
 const PROP_HOVER_GROWTH = 0.12;
 const BUBBLE_PADDING = 5;
 const BUBBLE_GAP = 10;

@@ -224,7 +224,7 @@ describe('renderFrame', () => {
     renderFrame(final.context, { state: demoStates[3]!, elapsedMs: 500, phase: 2 }, eyeSkin);
     expect(drawPossessedEyes).toHaveBeenCalledTimes(1);
     expect(drawPossessedEyes.mock.calls[0]?.[1].agentId).toBe('scene-dev');
-    expect(drawPossessedEyes.mock.calls[0]?.[6]).toEqual({ level: 'scary', alpha: 1, glowRadius: 1.5 });
+    expect(drawPossessedEyes.mock.calls[0]?.[6]).toEqual({ level: 'scary', alpha: 1, glowRadius: 5 });
 
     const cellOrders = final.calls.fillRect.mock.calls.flatMap((args, index) => (
       args[2] === 4 && args[3] === 4 ? [final.calls.fillRect.mock.invocationCallOrder[index]!] : []

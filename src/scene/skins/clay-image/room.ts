@@ -1,11 +1,11 @@
 import type { PropKind, SkinContext, Stage } from '../../../contracts';
+import { PROP_SIZE } from '../../layout';
 import { CLAY_PALETTE } from '../clay/palette';
 import { ball, glow, softShadow } from '../clay/shapes';
 import { drawAmbience } from './ambience';
 import type { AssetName, ImageLibrary } from './library';
 
-const SOURCE_SCALE = 0.25;
-const PROP_SIZE = 192 * SOURCE_SCALE;
+const PROP_BACKDROP_SIZE = PROP_SIZE - 4;
 const PROP_ASSETS: Readonly<Record<PropKind, AssetName>> = {
   scroll: 'prop-scroll',
   board: 'prop-board',
@@ -34,11 +34,29 @@ export function drawBackgroundImage(c: SkinContext, library: ImageLibrary, w: nu
   return true;
 }
 
+function drawPropBackdrop(c: SkinContext, x: number, y: number): void {
+  const { ctx } = c;
+  const half = PROP_BACKDROP_SIZE / 2;
+  ctx.save();
+  ctx.shadowColor = 'rgba(25, 12, 24, 0.72)';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = 'rgba(49, 30, 50, 0.9)';
+  ctx.beginPath();
+  ctx.roundRect(x - half, y - half, PROP_BACKDROP_SIZE, PROP_BACKDROP_SIZE, 9);
+  ctx.fill();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0)';
+  ctx.strokeStyle = 'rgba(255, 235, 199, 0.82)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawStaged(c: SkinContext, image: CanvasImageSource, x: number, y: number, stage: Stage | null): void {
   c.ctx.save();
   const filter = STAGE_FILTERS[stage ?? 'cute'];
   if (filter !== 'none') c.ctx.filter = filter;
-  c.ctx.drawImage(image, x - PROP_SIZE / 2, y - PROP_SIZE * 0.78, PROP_SIZE, PROP_SIZE);
+  c.ctx.drawImage(image, x - PROP_SIZE / 2, y - PROP_SIZE / 2, PROP_SIZE, PROP_SIZE);
   c.ctx.restore();
 }
 
@@ -66,8 +84,9 @@ export function drawPropImage(
   if (image === null || ![x, y].every(Number.isFinite)) return false;
   const progress = Number.isFinite(exorcise) ? Math.min(1, Math.max(0, exorcise)) : 0;
 
-  softShadow(c.ctx, x + 9, y - 12, 38, 24, 0.34);
-  softShadow(c.ctx, x + 1, y + 3, 30, 6, 0.3);
+  softShadow(c.ctx, x + 9, y - 12, 44, 28, 0.4);
+  softShadow(c.ctx, x + 1, y + PROP_SIZE / 2, 38, 7, 0.34);
+  drawPropBackdrop(c, x, y);
   drawStaged(c, image, x, y, stage);
   if (progress > 0) {
     c.ctx.save();
