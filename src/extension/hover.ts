@@ -1,3 +1,4 @@
+import { displayModel } from './modelLabel.js';
 import type { Ghost, ISODate, RunStatus } from '../contracts.js';
 
 function daysBetween(start: ISODate, end: ISODate): number {
@@ -17,7 +18,7 @@ function runningModel(agentId: string, runs: readonly RunStatus[]): string | nul
     candidate.state === 'working' &&
     candidate.model.trim().length > 0
   ));
-  return run?.model.trim() ?? null;
+  return run === undefined ? null : displayModel(run.model);
 }
 
 function possessionLines(ghost: Ghost, runs: readonly RunStatus[]): string[] {

@@ -91,7 +91,8 @@ describe('panel UI render functions', () => {
     const html = renderPipeline(agents);
 
     expect(html).toContain('API Dev');
-    expect(html).toContain('GPT-5.6 Sol');
+    expect(html).toContain('Sol');
+    expect(html).not.toContain('GPT-5.6');
     expect(html).toContain('1/4');
     expect(html).toContain('Working');
     expect(html).toContain('Not directly affected');

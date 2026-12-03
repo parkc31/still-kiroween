@@ -1,3 +1,4 @@
+import { displayModel } from '../modelLabel';
 import type { RunStatus } from '../../contracts';
 import type { DerivedAgent } from '../derive';
 import { escapeHtml } from './escape';
@@ -47,7 +48,7 @@ function areAllAgentsIdle(agents: readonly DerivedAgent[]): boolean {
 
 function renderAgentRow({ agent, run, notDirectlyAffected }: DerivedAgent): string {
   const progress = normalizeProgress(run?.tasksDone ?? 0, run?.tasksTotal ?? 0);
-  const model = run?.model.trim() || '—';
+  const model = (run == null ? '' : displayModel(run.model)) || '—';
   const state = normalizeRunState(run?.state);
   const task = run?.task ?? 'No task assigned';
   const unaffected = notDirectlyAffected

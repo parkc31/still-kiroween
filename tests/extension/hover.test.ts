@@ -39,7 +39,8 @@ describe('buildHoverMarkdown', () => {
     expect(markdown).toContain('dead-path');
     expect(markdown).toContain('The referenced file does not exist.');
     expect(markdown).toContain('### Possesses');
-    expect(markdown).toContain('api-dev (GPT-5.6 Luna)');
+    expect(markdown).toContain('api-dev (Luna)');
+    expect(markdown).not.toContain('GPT-5.6');
     expect(markdown).toContain('### Neglected\n11 days');
     expect(markdown).toContain('### What it does');
   });
@@ -49,7 +50,7 @@ describe('buildHoverMarkdown', () => {
     const markdown = buildHoverMarkdown(baseGhost, [stoppedRun], '2026-12-01');
 
     expect(markdown).toContain('- api-dev\n');
-    expect(markdown).not.toContain('GPT-5.6 Luna');
+    expect(markdown).not.toContain('Luna');
   });
 
   it('clamps future modification dates and handles unpossessed ghosts', () => {
