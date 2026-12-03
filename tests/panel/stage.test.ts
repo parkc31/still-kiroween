@@ -47,17 +47,24 @@ function renderStageWith(overrides: Partial<Parameters<typeof renderStage>[0]> =
 }
 
 describe('web demo stage', () => {
-  it('renders the stage identity, extension link, demo marker, and first-click hint', () => {
+  it('renders the product context, usage guide, legend, and stage controls', () => {
     const html = renderStageWith();
 
-    expect(html).toContain('STILL KIROWEEN');
-    expect(html).toContain('65% haunted · 1 ghost');
-    expect(html).toContain('WEB DEMO');
-    expect(html).toContain('The real thing is a Kiro IDE extension');
+    expect(html).toContain('<h1>Still Kiroween</h1>');
+    expect(html).toContain("Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.");
+    expect(html).toContain('Sample data. 65% haunted, 1 ghost.');
+    expect(html).toContain('This is a web demo. The original product is a Kiro IDE extension.');
     expect(html).toContain('https://github.com/parkc31/still-kiroween#install-the-extension');
     expect(html).toContain('target="_blank" rel="noopener"');
-    expect(html).toContain('Demo data');
-    expect(html).toContain('Click a ghost to see why · click again to exorcise');
+    expect(html).toContain('How to use');
+    expect(html).toContain('What the ghosts mean');
+    expect(html).toContain('<code>dead-path</code>');
+    expect(html).toContain('<code>legacy-hook</code>');
+    expect(html).toContain('<code>legacy-agent</code>');
+    expect(html).toContain('<code>zero-match</code>');
+    expect(html).toContain('<code>broken-hook</code>');
+    expect(html).toContain('Scrolls are steering rules, clocks are hooks, and boards are agent profiles.');
+    expect(html).toContain('Choose a wall prop once to inspect it, then again to exorcise it.');
     expect(html).toContain('data-action="select-sample"');
     expect(html).toContain('data-action="toggle-rot"');
   });
@@ -68,16 +75,15 @@ describe('web demo stage', () => {
       hintVisible: false,
     });
 
-    expect(html).not.toContain('Click a ghost to see why · click again to exorcise');
-    expect(html).toContain("Why it's a ghost: This rule points to a missing file.");
+    expect(html).not.toContain('Choose a wall prop once to inspect it, then again to exorcise it.');
+    expect(html).toContain('Selected evidence:</strong> This rule points to a missing file.');
   });
 
   it('keeps a session-only exorcism notice and its copy fallback visible until dismissed', () => {
     const html = renderStageWith({ exorcism, exorcisedRuleFile: '.kiro/steering/code-style.md' });
 
-    expect(html).toContain('Exorcised code-style.md');
-    expect(html).toContain('this session only');
-    expect(html).toContain('In Kiro IDE this is a Quick Fix that edits the file.');
+    expect(html).toContain('Exorcised code-style.md in this session.');
+    expect(html).toContain('The Kiro IDE extension applies this as a Quick Fix to the real file.');
     expect(html).toContain('data-action="copy-fix"');
     expect(html).toContain('>Copy fix<');
     expect(html).toContain('data-copy-source');

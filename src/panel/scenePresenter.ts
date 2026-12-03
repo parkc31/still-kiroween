@@ -126,5 +126,5 @@ function renderMarkup(input: PanelRenderInput): string {
     })
     : '';
 
-  return `${renderPanelLayout({ derived, isDemo: input.isDemo, view })}${stage}${detail}${demoControls}${error}`;
+  return `${stage}${renderPanelLayout({ derived, isDemo: input.isDemo, view })}${detail}${demoControls}${error}`;
 }

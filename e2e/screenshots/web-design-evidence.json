@@ -1,0 +1,65 @@
+{
+  "contract": "Judge-facing web demo: the room and sample/rot controls remain in the first viewport at 1440x900, 1024x768, and 390x844; explanatory content follows or sits beside the room; the extension sidebar and host scene remain unchanged.",
+  "targetViewports": ["1440x900", "1024x768", "390x844"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Playwright verifies semantic headings, labeled select and buttons, a 3px keyboard focus outline, noopener on the external link, and the reduced-motion CSS override. Token contrast tests enforce WCAG AA pairs."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Playwright geometry checks keep the 8:5 canvas uncropped and separate from controls at all target viewports; desktop uses a side guide while tablet and mobile place the guide below the controls."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "Bundled snapshots scan synchronously with no server or network loading state."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "The e2e workflow selects Christmas ready and verifies the 0% haunted, 0 ghosts summary."
+    },
+    "error": {
+      "status": "not-applicable",
+      "reason": "The visible sample picker contains only bundled, validated snapshots and has no remote failure path."
+    },
+    "partial": {
+      "status": "not-applicable",
+      "reason": "Each bundled snapshot is complete and local; the stage does not merge incremental data."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "The exorcised capture shows the session-only confirmation, Copy fix, and Dismiss actions after a ghost is removed."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "The static demo reads bundled files only and requests no account, file, camera, or network permission."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x900",
+      "artifact": "web-design-1440x900.png",
+      "observation": "The Christmas room dominates the left stage, controls remain below it, and the compact how-to and five-item legend occupy one quiet right rail without page scroll."
+    },
+    {
+      "viewport": "1024x768",
+      "artifact": "web-design-1024x768.png",
+      "observation": "Title, product context, full canvas, sample picker, and Let it rot control all fit in the first viewport; the guide continues below for reading."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "web-design-390x844.png",
+      "observation": "The mobile order is title, complete 8:5 scene, sample and rot controls, then the explanatory guide; labels wrap without clipping."
+    },
+    {
+      "viewport": "1440x900 selected",
+      "artifact": "web-design-1440x900-selected.png",
+      "observation": "A selected wall prop exposes one evidence sentence above the room while the scene remains the largest element."
+    },
+    {
+      "viewport": "1440x900 exorcised",
+      "artifact": "web-design-1440x900-exorcised.png",
+      "observation": "The session-only exorcism confirmation, Copy fix, and Dismiss controls appear in the existing control rail without nested cards or overlays."
+    }
+  ]
+}
