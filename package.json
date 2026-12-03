@@ -82,6 +82,16 @@
         }
       ]
     },
+    "configuration": {
+      "title": "Still Kiroween",
+      "properties": {
+        "stillKiroween.autoArrangeLayout": {
+          "type": "boolean",
+          "default": true,
+          "description": "When the Still Kiroween view is opened, arrange the editor as code | scene over terminal."
+        }
+      }
+    },
     "commands": [
       {
         "command": "stillKiroween.openInEditor",

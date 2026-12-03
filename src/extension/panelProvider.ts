@@ -34,6 +34,8 @@ export interface PanelProviderOptions {
   getScan: () => ScanMessage;
   openRule: (ghostId: string) => void | Promise<void>;
   exorcise: (ghostId: string) => boolean | void | Promise<boolean | void>;
+  /** Called when the sidebar view becomes visible (activity bar icon clicked). */
+  onViewVisible?: () => void;
   readIndexHtml?: () => string;
   createNonce?: () => string;
 }
@@ -194,6 +196,11 @@ export class PanelProvider implements vscode.WebviewViewProvider {
 
   public resolveWebviewView(webviewView: vscode.WebviewView): void {
     this.attachWebview(webviewView.webview, webviewView.onDidDispose);
+    const notify = (): void => {
+      if (webviewView.visible) this.options.onViewVisible?.();
+    };
+    webviewView.onDidChangeVisibility?.(notify);
+    notify();
   }
 
   /** Wires a webview (sidebar view or editor tab) to this provider. */

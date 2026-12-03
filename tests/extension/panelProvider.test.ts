@@ -232,3 +232,41 @@ describe('withDeclaredView', () => {
     expect(withDeclaredView(scene, 'scene')).toBe(scene);
   });
 });
+describe('PanelProvider onViewVisible', () => {
+  it('notifies when the sidebar view is visible at resolve and when it becomes visible again', () => {
+    const harness = createWebviewHarness();
+    let visible = true;
+    let changeVisibility: (() => void) | undefined;
+    const view = {
+      webview: harness.webview,
+      onDidDispose: harness.onDidDispose,
+      get visible() {
+        return visible;
+      },
+      onDidChangeVisibility: (listener: () => void) => {
+        changeVisibility = listener;
+        return { dispose: () => undefined };
+      }
+    } as unknown as vscode.WebviewView;
+    let calls = 0;
+    const provider = new PanelProvider({
+      context: { extensionUri: { path: '/e' } } as unknown as vscode.ExtensionContext,
+      vscodeApi: { joinPath: (base) => base },
+      getScan: () => scanMessage,
+      openRule: () => undefined,
+      exorcise: () => undefined,
+      onViewVisible: () => {
+        calls += 1;
+      },
+      readIndexHtml: () => '<head></head>'
+    });
+    provider.resolveWebviewView(view);
+    expect(calls).toBe(1);
+    visible = false;
+    changeVisibility?.();
+    expect(calls).toBe(1);
+    visible = true;
+    changeVisibility?.();
+    expect(calls).toBe(2);
+  });
+});

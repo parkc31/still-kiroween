@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import type { RepoSnapshot } from '../contracts.js';
+import type { Exorcism, Ghost, RepoSnapshot } from '../contracts.js';
 import { createExtensionEngine } from './engine.js';
 import { createGitDateResolver } from './gitDates.js';
 import { arrangeWorkspaceLayout } from './layout.js';
@@ -17,6 +17,7 @@ import {
   createCodeActionProvider,
   createFileDecorationProvider,
   createHoverProvider,
+  createWorkspaceEdit,
   ghostAtCursor,
   type AdapterState
 } from './vscodeAdapters.js';
@@ -251,7 +252,26 @@ export function activate(context: vscode.ExtensionContext): void {
     });
   };
 
-  const getExorcism = async (): Promise<null> => null;
+  const getExorcism = async (ghost: Ghost): Promise<Exorcism | null> =>
+    engine.exorcise(ghost, currentSnapshot);
+  const exorciseFromPanel = async (ghostId: string): Promise<boolean> => {
+    const ghost = currentState.result.ghosts.find((item) => item.id === ghostId);
+    if (ghost === undefined) return false;
+    const exorcism = engine.exorcise(ghost, currentSnapshot);
+    if (exorcism.edits.length === 0) {
+      const document = await vscode.workspace.openTextDocument({
+        language: 'diff',
+        content: exorcism.diff
+      });
+      await vscode.window.showTextDocument(document, { preview: false });
+      return false;
+    }
+    const applied = await vscode.workspace.applyEdit(
+      createWorkspaceEdit(currentState, exorcism)
+    );
+    if (applied) void refresh();
+    return applied;
+  };
   const exorciseCurrent = async (): Promise<void> => {
     const editor = vscode.window.activeTextEditor;
     if (editor === undefined) return;
@@ -260,21 +280,32 @@ export function activate(context: vscode.ExtensionContext): void {
       void vscode.window.showInformationMessage('No ghost is haunting this line.');
       return;
     }
-    void vscode.window.showInformationMessage(
-      'This ghost has no automatic exorcism yet.'
-    );
+    await exorciseFromPanel(ghost.id);
   };
 
+  let sceneTab: vscode.WebviewPanel | undefined;
+  let arranging = false;
+  const autoArrange = (): void => {
+    const enabled = vscode.workspace
+      .getConfiguration('stillKiroween')
+      .get<boolean>('autoArrangeLayout', true);
+    if (!enabled || arranging || sceneTab !== undefined) return;
+    arranging = true;
+    void arrangeWorkspaceLayout({ openScene: (column) => openScene(column) })
+      .finally(() => {
+        arranging = false;
+      });
+  };
   const panelProvider = new PanelProvider({
     context,
     vscodeApi: { joinPath: vscode.Uri.joinPath },
     getScan,
     openRule,
-    exorcise: async () => false
+    exorcise: exorciseFromPanel,
+    onViewVisible: () => autoArrange()
   });
 
-  let sceneTab: vscode.WebviewPanel | undefined;
-  const openScene = (column: vscode.ViewColumn): void => {
+  function openScene(column: vscode.ViewColumn): void {
     if (sceneTab !== undefined) {
       sceneTab.reveal(column, false);
       return;
@@ -290,7 +321,7 @@ export function activate(context: vscode.ExtensionContext): void {
       sceneTab = undefined;
     });
     panelProvider.attachWebview(tab.webview, tab.onDidDispose, 'scene');
-  };
+  }
   context.subscriptions.push(
     diagnosticCollection,
     statusBar,
