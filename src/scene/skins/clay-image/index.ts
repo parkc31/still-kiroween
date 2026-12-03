@@ -1,7 +1,7 @@
 import type { AgentLook, AgentPose, Skin, SkinContext } from '../../../contracts';
 import type { PossessedEyeAppearance } from '../../possessedEyes';
 import { clay } from '../clay';
-import { drawHauntedMascot, drawMascot, drawPossessedMascotEyes } from './agent';
+import { drawElf, drawHauntedElf, drawPossessedElfEyes } from './agent';
 import { createImageLibrary, type ImageLibrary } from './library';
 import { drawDeskImage, drawDeskScreen } from './desk';
 import {
@@ -30,7 +30,7 @@ function drawFallbackDesk(fallback: Skin, c: SkinContext, x: number, y: number):
   c.ctx.restore();
 }
 
-/** Raster clay skin with a pixel-aligned horror layer for every mascot pose. */
+/** Raster clay skin with eight indexed elves and code-driven horror overlays. */
 export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay): HauntedAgentSkin {
   return {
     id: 'clay-image',
@@ -48,13 +48,13 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
       if (library.get('desk') !== null) drawDeskScreen(c, x, y, glow);
     },
     drawAgent: (c, look, x, y, pose, frame) => {
-      if (!drawMascot(c, library, look, x, y, pose, frame)) fallback.drawAgent(c, look, x, y, pose, frame);
+      if (!drawElf(c, library, look, x, y, pose, frame)) fallback.drawAgent(c, look, x, y, pose, frame);
     },
     drawHauntedAgent: (c, look, x, y, pose, frame) => {
-      drawHauntedMascot(c, library, look, x, y, pose, frame);
+      drawHauntedElf(c, library, look, x, y, pose, frame);
     },
     drawPossessedEyes: (c, look, x, y, pose, frame, appearance) => {
-      drawPossessedMascotEyes(c, library, look, x, y, pose, frame, appearance);
+      drawPossessedElfEyes(c, library, look, x, y, pose, frame, appearance);
     },
     drawSilhouette: (c, x, y, scale) => {
       if (!drawSilhouetteImage(c, library, x, y, scale)) fallback.drawSilhouette(c, x, y, scale);

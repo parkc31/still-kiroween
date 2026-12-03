@@ -7,9 +7,9 @@ import {
   possessedEyeBrightness,
   type PossessedEyeAppearance,
 } from '../../src/scene/possessedEyes';
-import { drawPossessedMascotEyes } from '../../src/scene/skins/clay-image/agent';
+import { drawPossessedElfEyes } from '../../src/scene/skins/clay-image/agent';
 import type { ImageLibrary } from '../../src/scene/skins/clay-image/library';
-import { mascotEyePoints } from '../../src/scene/skins/clay-image/mascots';
+import { elfEyePoints } from '../../src/scene/skins/clay-image/elves';
 
 const AGENTS: readonly AgentInfo[] = [
   { id: 'possessed', displayName: 'Possessed', resources: [], isDefault: false },
@@ -80,16 +80,12 @@ describe('possessed eye state', () => {
     expect(possessedEyeBrightness(appearance, 4_500, false)).toBe(possessedEyeBrightness(appearance, 4_500, false));
   });
 
-  it('defines two in-bounds face points for every mascot and pose', () => {
-    const families = [
-      { model: 'GPT-5.6 Sol', index: 0 },
-      { model: 'Claude Opus', index: 1 },
-      { model: 'Grok 4', index: 2 },
-    ] as const;
+  it('defines two in-bounds face points for every elf and pose', () => {
+    const elves = Array.from({ length: 8 }, (_, index) => ({ model: null, index }));
     const poses = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const;
-    for (const family of families) {
+    for (const elf of elves) {
       for (const pose of poses) {
-        const points = mascotEyePoints({ agentId: 'a', displayName: 'A', ...family }, pose);
+        const points = elfEyePoints({ agentId: 'a', displayName: 'A', ...elf }, pose);
         expect(points).toHaveLength(2);
         expect(points.every(({ x, y }) => x > 0 && x < 256 && y > 0 && y < 384)).toBe(true);
         expect(points[0].x).toBeLessThan(points[1].x);
@@ -127,7 +123,7 @@ describe('possessed eye state', () => {
       },
     });
     const library: ImageLibrary = { get: () => ({}) as CanvasImageSource };
-    const drawn = drawPossessedMascotEyes(
+    const drawn = drawPossessedElfEyes(
       { ctx: ctx as unknown as CanvasRenderingContext2D, t: 500, reducedMotion: false },
       library,
       { agentId: 'a', displayName: 'A', model: 'GPT-5.6 Sol', index: 0 },

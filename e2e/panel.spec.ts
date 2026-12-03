@@ -130,7 +130,11 @@ test('presents the judge-facing product guide and core workflow at 1440x900', as
   await openDemo(page, 1440, 900);
 
   await expectProductGuide(page);
-  await expect(page.locator('.stage-topbar__summary')).toContainText(/% haunted, 5 ghosts/);
+  await expect(page.locator('.stage-topbar__summary')).toContainText('0% haunted, 5 ghosts');
+  await expect(page.locator('.stage-a11y__ghost')).toHaveCount(5);
+  await expect(page.locator('.stage-a11y__ghost')).toContainText([
+    'cute', 'cute', 'cute', 'cute', 'cute',
+  ]);
   await expect(page.getByLabel('Sample repository')).toHaveValue('haunted-demo');
   await expectStageGeometry(page);
   await expectOneScreen(page);
@@ -139,6 +143,7 @@ test('presents the judge-facing product guide and core workflow at 1440x900', as
   const initialGhostCount = await page.locator('.stage-a11y__ghost').count();
   await page.getByRole('button', { name: 'Let it rot' }).click();
   await expect(page.locator('.stage-topbar__summary')).toContainText('100% haunted');
+  await page.screenshot({ path: screenshotPath('1440x900-haunted'), fullPage: true });
 
   const ghost = page.locator('.stage-a11y__ghost').first();
   await activateSceneGhost(ghost);
@@ -178,7 +183,11 @@ test('orders scene, controls, then the guide on a 390x844 screen', async ({ page
   }));
   expect(positions.scene).toBeLessThan(positions.controls);
   expect(positions.controls).toBeLessThan(positions.guide);
+  await expect(page.locator('.stage-topbar__summary')).toContainText('0% haunted, 5 ghosts');
   await page.screenshot({ path: screenshotPath('390x844'), fullPage: true });
+  await page.getByRole('button', { name: 'Let it rot' }).click();
+  await expect(page.locator('.stage-topbar__summary')).toContainText('100% haunted');
+  await page.screenshot({ path: screenshotPath('390x844-haunted'), fullPage: true });
 });
 
 test('maps a scaled canvas click to the logical ghost prop', async ({ page }) => {

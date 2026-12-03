@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import { demoStates } from '../../src/scene/demo-state';
 import { displayModel } from '../../src/scene/displayModel';
 import { renderFrame } from '../../src/scene/render';
-import { mascotFamily, pebbleVariant } from '../../src/scene/skins/clay-image/mascots';
+import { elfId } from '../../src/scene/skins/clay-image/elves';
 import { placeholderSkin } from '../../src/scene/skins/placeholder';
 
 function context(): CanvasRenderingContext2D {
@@ -37,12 +37,13 @@ describe('scene model presentation', () => {
     expect(labels.every((label) => Array.from(label).length === 3)).toBe(true);
   });
 
-  it('keeps mascot selection on the original model name', () => {
-    const looks = [0, 1, 2].map((index) => ({
+  it('keeps all eight elf selections stable on the agent index across model changes', () => {
+    const looks = Array.from({ length: 8 }, (_, index) => ({
       agentId: `agent-${index}`, displayName: `Agent ${index}`, model: 'GPT-5.6 Sol', index,
     }));
+    const expected = ['holly', 'fir', 'clove', 'frost', 'plum', 'pip', 'bell', 'snow'];
 
-    expect(looks.map(mascotFamily)).toEqual(['pebble', 'pebble', 'pebble']);
-    expect(looks.map((look) => pebbleVariant(look.model))).toEqual(['sun', 'sun', 'sun']);
+    expect(looks.map(elfId)).toEqual(expected);
+    expect(looks.map((look) => elfId({ ...look, model: 'Claude Opus' }))).toEqual(expected);
   });
 });

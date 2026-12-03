@@ -1,4 +1,4 @@
-import { scan } from '../../src/panel/engine';
+import { hauntingAt, scan } from '../../src/panel/engine';
 import { fakeSnapshot } from '../../src/panel/fakes';
 import demoRunsJsonl from '../../src/samples/runs/demo.jsonl?raw';
 import {
@@ -6,6 +6,7 @@ import {
   assignRecordedRuns,
   createPipelineReplay,
   createRotPlayback,
+  cuteDemoStartDate,
   parsePipelineEvents,
   previewPipelineRuns,
   requiredRotOffsetDays,
@@ -55,6 +56,19 @@ describe('web demo helpers', () => {
     expect(scan(ready!.snapshot).ghosts).toEqual([]);
     expect(ready?.snapshot.files).not.toBe(fakeSnapshot.files);
     expect(findDemoSample('still-kiroween')?.snapshot.isDemo).toBe(false);
+  });
+
+  it('starts the haunted judge sample at Cute with zero spread and all five findings', () => {
+    const sample = findDemoSample('haunted-demo');
+    const result = scan(sample!.snapshot);
+    const startDate = cuteDemoStartDate(result, sample!.snapshot.scannedAt);
+    const hauntings = result.ghosts.map((ghost) => hauntingAt(ghost, startDate));
+
+    expect(result.ghosts).toHaveLength(5);
+    expect(hauntings.every(({ stage, spread, final }) => (
+      stage === 'cute' && spread === 0 && !final
+    ))).toBe(true);
+    expect(requiredRotOffsetDays(result, startDate, hauntingAt)).toBeGreaterThan(0);
   });
 
   it('maps recorded runs to English demo agents, tasks, models, and real task totals', () => {

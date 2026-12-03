@@ -1,26 +1,31 @@
-const FAMILIES = ['quill', 'pebble', 'spark'] as const;
-const POSES = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const;
+export const ELF_IDS = [
+  'holly', 'fir', 'clove', 'frost', 'plum', 'pip', 'bell', 'snow',
+] as const;
+export const ELF_POSES = ['seated', 'working', 'celebrate', 'blocked', 'waiting'] as const;
+
+export type ElfId = (typeof ELF_IDS)[number];
+export type ElfPose = (typeof ELF_POSES)[number];
+export type ElfAssetName = `elf-${ElfId}-${ElfPose}`;
 
 type StaticAsset =
   | 'bg-room' | 'desk' | 'silhouette' | 'mini-ghost'
-  | 'prop-scroll' | 'prop-board' | 'prop-clock'
-  | 'ornament-sun' | 'ornament-leaf' | 'ornament-moon';
+  | 'prop-scroll' | 'prop-board' | 'prop-clock';
 
 /** Names of every bundled raster asset, matching files in ./assets. */
-type MascotAsset = `${(typeof FAMILIES)[number]}-${(typeof POSES)[number]}`;
-export type AssetName = StaticAsset | MascotAsset | `${MascotAsset}-haunted`;
+export type AssetName = StaticAsset | ElfAssetName;
 
 const STATIC_ASSETS: readonly StaticAsset[] = [
   'bg-room', 'desk', 'silhouette', 'mini-ghost',
   'prop-scroll', 'prop-board', 'prop-clock',
-  'ornament-sun', 'ornament-leaf', 'ornament-moon',
 ];
+
+export const ELF_ASSET_NAMES: readonly ElfAssetName[] = ELF_IDS.flatMap((elf) => (
+  ELF_POSES.map((pose): ElfAssetName => `elf-${elf}-${pose}`)
+));
 
 export const ASSET_NAMES: readonly AssetName[] = [
   ...STATIC_ASSETS,
-  ...FAMILIES.flatMap((family) => POSES.flatMap((pose): readonly AssetName[] => [
-    `${family}-${pose}`, `${family}-${pose}-haunted`,
-  ])),
+  ...ELF_ASSET_NAMES,
 ];
 
 export interface ImageLibrary {

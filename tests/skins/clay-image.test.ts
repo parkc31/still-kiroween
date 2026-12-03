@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { AgentLook, SkinContext } from '../../src/contracts';
 import { clay } from '../../src/scene/skins/clay';
 import { createClayImageSkin } from '../../src/scene/skins/clay-image';
-import { ASSET_NAMES, createImageLibrary, type AssetName, type ImageLibrary } from '../../src/scene/skins/clay-image/library';
-import { pebbleVariant, mascotAsset, mascotFamily } from '../../src/scene/skins/clay-image/mascots';
+import { elfAsset, elfId } from '../../src/scene/skins/clay-image/elves';
+import {
+  ASSET_NAMES,
+  ELF_ASSET_NAMES,
+  ELF_IDS,
+  ELF_POSES,
+  createImageLibrary,
+  type AssetName,
+  type ImageLibrary,
+} from '../../src/scene/skins/clay-image/library';
 import { ASSET_URLS } from '../../src/scene/skins/clay-image/urls';
 import { createFakeContext, type CanvasCall } from './fake-context';
 
@@ -22,81 +30,89 @@ function context(): { c: SkinContext; readonly calls: readonly CanvasCall[] } {
 }
 
 const drawImages = (calls: readonly CanvasCall[]) => calls.filter((call) => call.name === 'drawImage');
+const imageName = (call: CanvasCall | undefined): unknown => (
+  (call?.args[0] as { name?: unknown } | undefined)?.name
+);
 
-describe('clay image skin mascots', () => {
-  it('chooses the mascot family from the running model name', () => {
-    expect(mascotFamily(look('Claude Opus'))).toBe('quill');
-    expect(mascotFamily(look('Grok 4'))).toBe('spark');
-    expect(['GPT-5.6 Sol', 'Terra', 'Luna'].map((model) => mascotFamily(look(model)))).toEqual(['pebble', 'pebble', 'pebble']);
-    expect([0, 1, 2, 3].map((index) => mascotFamily(look(null, index)))).toEqual(['pebble', 'quill', 'spark', 'pebble']);
+describe('clay image skin elf cast', () => {
+  it('declares eight unique elf identities in approved manifest order', () => {
+    expect(ELF_IDS).toEqual([
+      'holly', 'fir', 'clove', 'frost', 'plum', 'pip', 'bell', 'snow',
+    ]);
+    expect(new Set(ELF_IDS).size).toBe(8);
   });
 
-  it('maps GPT sub-models to their charm and every family to its pose image', () => {
-    expect(['GPT-5.6 Sol', 'GPT Terra', 'GPT Luna', null].map(pebbleVariant)).toEqual(['sun', 'leaf', 'moon', 'sun']);
-    expect(mascotAsset('spark', 'blocked')).toBe('spark-blocked');
-    expect(mascotAsset('spark', 'blocked', true)).toBe('spark-blocked-haunted');
+  it('assigns elves by stable agent index and wraps after eight', () => {
+    expect(Array.from({ length: 10 }, (_, index) => elfId(look(null, index)))).toEqual([
+      'holly', 'fir', 'clove', 'frost', 'plum', 'pip', 'bell', 'snow', 'holly', 'fir',
+    ]);
+    expect(elfId(look('GPT-5.6 Sol', -1))).toBe('snow');
   });
 
-  it('declares a bundled URL for every asset name', () => {
+  it('keeps one elf identity across all five agent states', () => {
+    const agent = look('GPT-5.6 Terra', 4);
+    expect(ELF_POSES.map(() => elfId(agent))).toEqual(Array.from({ length: 5 }, () => 'plum'));
+    expect(ELF_POSES.map((pose) => elfAsset(elfId(agent), pose))).toEqual([
+      'elf-plum-seated',
+      'elf-plum-working',
+      'elf-plum-celebrate',
+      'elf-plum-blocked',
+      'elf-plum-waiting',
+    ]);
+  });
+
+  it('declares 40 elf pose URLs and one URL for every runtime asset', () => {
+    expect(ELF_ASSET_NAMES).toHaveLength(40);
+    expect(new Set(ELF_ASSET_NAMES).size).toBe(40);
+    expect(ELF_ASSET_NAMES.every((name) => ASSET_URLS[name].includes(`/elf-`))).toBe(true);
     expect(Object.keys(ASSET_URLS).sort()).toEqual([...ASSET_NAMES].sort());
-    expect(ASSET_NAMES).toHaveLength(40);
+    expect(ASSET_NAMES).toHaveLength(47);
   });
 });
 
 describe('clay image skin drawing', () => {
-  it('draws the pose image at the logical 64x96 size with the feet on the baseline', () => {
-    const skin = createClayImageSkin(libraryWith(['quill-working']), clay);
+  it('maps every state to its matching pose image', () => {
+    const names = ELF_POSES.map((pose) => elfAsset('clove', pose));
+    const skin = createClayImageSkin(libraryWith(names), clay);
+    const drawn = ELF_POSES.map((pose) => {
+      const scene = context();
+      skin.drawAgent(scene.c, look(null, 2), 100, 200, pose, 0);
+      return imageName(drawImages(scene.calls)[0]);
+    });
+    expect(drawn).toEqual(names);
+  });
+
+  it('preserves the 256x384 aspect ratio and floor anchor at logical 64x96', () => {
+    const skin = createClayImageSkin(libraryWith(['elf-fir-working']), clay);
     const scene = context();
-    skin.drawAgent(scene.c, look('Claude Opus'), 100, 200, 'working', 0);
+    skin.drawAgent(scene.c, look(null, 1), 100, 200, 'working', 0);
     const [call] = drawImages(scene.calls);
     expect(drawImages(scene.calls)).toHaveLength(1);
     expect(call?.args.slice(1)).toEqual([68, 108, 64, 96]);
   });
 
-  it('hangs the charm on GPT mascots only', () => {
-    const skin = createClayImageSkin(libraryWith(['pebble-seated', 'ornament-moon', 'quill-seated']), clay);
-    const pebble = context();
-    skin.drawAgent(pebble.c, look('GPT Luna'), 100, 200, 'seated', 0);
-    expect(drawImages(pebble.calls)).toHaveLength(2);
-    const quill = context();
-    skin.drawAgent(quill.c, look('Claude Opus'), 100, 200, 'seated', 0);
-    expect(drawImages(quill.calls)).toHaveLength(1);
+  it('uses the same aligned elf pose under global haunted corruption', () => {
+    const skin = createClayImageSkin(libraryWith(['elf-holly-seated']), clay);
+    const scene = context();
+    skin.drawHauntedAgent(scene.c, look(null, 0), 100, 200, 'seated', 0);
+    const [call] = drawImages(scene.calls);
+    expect(imageName(call)).toBe('elf-holly-seated');
+    expect(call?.args.slice(1)).toEqual([68, 108, 64, 96]);
+    expect(scene.calls.some((entry) => entry.name === 'ellipse')).toBe(false);
   });
 
-  it('draws the pixel-aligned horror pose without another shadow', () => {
-    const skin = createClayImageSkin(libraryWith(['quill-seated', 'quill-seated-haunted']), clay);
+  it('does not paint an elf image before its pose has loaded', () => {
+    const skin = createClayImageSkin(libraryWith([]), clay);
     const scene = context();
-    skin.drawHauntedAgent(scene.c, look('Claude Opus'), 100, 200, 'seated', 0);
-    expect(drawImages(scene.calls)[0]?.args.slice(1)).toEqual([68, 108, 64, 96]);
-    expect(scene.calls.some((call) => call.name === 'ellipse')).toBe(false);
-  });
-
-  it('does not substitute a healthy image when the horror layer is missing', () => {
-    const skin = createClayImageSkin(libraryWith(['quill-seated']), clay);
-    const scene = context();
-    skin.drawHauntedAgent(scene.c, look('Claude Opus'), 100, 200, 'seated', 0);
+    skin.drawHauntedAgent(scene.c, look(null, 0), 100, 200, 'seated', 0);
     expect(drawImages(scene.calls)).toHaveLength(0);
-  });
-
-  it('does not paint a horror image over the code fallback before its healthy pair loads', () => {
-    const skin = createClayImageSkin(libraryWith(['quill-seated-haunted']), clay);
-    const scene = context();
-    skin.drawHauntedAgent(scene.c, look('Claude Opus'), 100, 200, 'seated', 0);
-    expect(drawImages(scene.calls)).toHaveLength(0);
-  });
-
-  it('keeps the healthy charm below the clipped Pebble horror layer', () => {
-    const skin = createClayImageSkin(libraryWith(['pebble-seated', 'pebble-seated-haunted', 'ornament-moon']), clay);
-    const scene = context();
-    skin.drawHauntedAgent(scene.c, look('GPT Luna'), 100, 200, 'seated', 0);
-    expect(drawImages(scene.calls)).toHaveLength(1);
   });
 
   it('stands still when reduced motion is requested', () => {
-    const skin = createClayImageSkin(libraryWith(['spark-celebrate']), clay);
+    const skin = createClayImageSkin(libraryWith(['elf-pip-celebrate']), clay);
     const draw = (frame: number) => {
       const fake = createFakeContext();
-      skin.drawAgent({ ctx: fake.ctx, t: 0, reducedMotion: true }, look('Grok'), 50, 150, 'celebrate', frame);
+      skin.drawAgent({ ctx: fake.ctx, t: 0, reducedMotion: true }, look(null, 5), 50, 150, 'celebrate', frame);
       return drawImages(fake.calls)[0]?.args;
     };
     expect(draw(0.25)).toEqual(draw(0.75));
@@ -171,6 +187,6 @@ describe('clay image skin fallback', () => {
     expect(library.get('desk')).toBeNull();
     images.forEach((image) => Object.assign(image, { complete: true, naturalWidth: 10 }));
     expect(library.get('desk')).not.toBeNull();
-    expect(images).toHaveLength(40);
+    expect(images).toHaveLength(47);
   });
 });

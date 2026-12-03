@@ -68,6 +68,16 @@ const EVENT_TYPES = new Set<PipelineEvent['type']>([
   'design_eval_giveup',
 ]);
 
+/** Starts the judge demo before any finding has aged beyond the cute grace period. */
+export function cuteDemoStartDate(scan: ScanResult, fallback: string): string {
+  const first = scan.ghosts[0]?.since;
+  if (first === undefined) return fallback;
+  return scan.ghosts.reduce(
+    (earliest, ghost) => ghost.since < earliest ? ghost.since : earliest,
+    first,
+  );
+}
+
 /** Returns the first future day that makes any spreading ghost reach its final stage. */
 export function requiredRotOffsetDays(
   scan: ScanResult,
