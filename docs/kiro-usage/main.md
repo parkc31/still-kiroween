@@ -35,3 +35,4 @@
   - surprise: 승인 폴더에는 manifest와 달리 seated 8개가 없고 나머지 포즈 32개만 있었다. 기존에 옮겨진 seated 6개는 유지하고 Bell·Snow seated 2개는 승인 preview에서 투명 256×384로 복원해 16px 기준선과 눈 좌표를 다시 검증했다.
 - 2026-12-03 | 8인 엘프 seated 에셋 재검수(바이브 코딩, 사람 검수) | 승인 preview 첫 열에서 Holly·Fir·Clove·Frost·Plum·Pip의 실제 seated 포즈를 투명 256×384로 복원하고 눈 좌표와 SHA-256 회귀 테스트를 수정 | 8명×5포즈 40개 해시 고유, 단위 테스트 404개·Playwright 6개 통과
   - surprise: 첫 통합의 seated 6개가 waiting 파일과 바이트 단위로 같았다. 승인 contact sheet와 Cute 데스크톱·좁은 화면을 함께 확인해 수정했다.
+- 2026-12-03 | 8인 엘프 리뷰 후속 수정(바이브 코딩, 코드 리뷰) | 심사용 스냅샷의 수정일을 scannedAt과 맞춰 날짜 우회를 제거하고 8명×5포즈 40개를 파일명별 SHA-256으로 고정 | 집중 테스트 25개·verify·Playwright 6개 통과, Cute 0%·유령 5개·최종 100% 확인

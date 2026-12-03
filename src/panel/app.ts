@@ -26,7 +26,6 @@ import {
   assignRecordedRuns,
   createPipelineReplay,
   createRotPlayback,
-  cuteDemoStartDate,
   parsePipelineEvents,
   previewPipelineRuns,
   requiredRotOffsetDays,
@@ -151,14 +150,11 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     const displayedResult = sample.id === DEFAULT_DEMO_SAMPLE
       ? presentDemoPipelineAgents(result)
       : result;
-    const today = sample.id === DEFAULT_DEMO_SAMPLE
-      ? cuteDemoStartDate(displayedResult, sample.snapshot.scannedAt)
-      : sample.snapshot.scannedAt;
     state = reducePanelState(state, {
       type: 'setScan',
       snapshot: sample.snapshot,
       result: displayedResult,
-      today,
+      today: sample.snapshot.scannedAt,
     });
     hydrateDemoPipeline(sample.id);
     prepareRotPlayback(seconds);

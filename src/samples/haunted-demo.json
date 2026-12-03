@@ -38,16 +38,16 @@
     "package.json": "{ \"name\": \"gift-tracker\", \"private\": true, \"scripts\": { \"test\": \"vitest run\" },\n  \"devDependencies\": { \"vitest\": \"^2.1.0\", \"typescript\": \"^5.7.0\", \"vite\": \"^6.0.0\" } }\n"
   },
   "lastModified": {
-    ".kiro/agents/api-dev.json": "2026-10-20",
-    ".kiro/agents/planner.json": "2026-10-20",
+    ".kiro/agents/api-dev.json": "2026-12-02",
+    ".kiro/agents/planner.json": "2026-12-02",
     ".kiro/agents/tester.json": "2026-12-02",
-    ".kiro/hooks/lint-on-save.json": "2026-10-15",
-    ".kiro/hooks/security-review.kiro.hook": "2026-10-18",
-    ".kiro/specs/login/requirements.md": "2026-10-30",
-    ".kiro/specs/login/tasks.md": "2026-10-30",
-    ".kiro/steering/api-style.md": "2026-10-25",
-    ".kiro/steering/code-style.md": "2026-10-31",
-    ".kiro/steering/design.md": "2026-12-20",
-    ".kiro/steering/testing.md": "2026-10-28"
+    ".kiro/hooks/lint-on-save.json": "2026-12-02",
+    ".kiro/hooks/security-review.kiro.hook": "2026-12-02",
+    ".kiro/specs/login/requirements.md": "2026-12-02",
+    ".kiro/specs/login/tasks.md": "2026-12-02",
+    ".kiro/steering/api-style.md": "2026-12-02",
+    ".kiro/steering/code-style.md": "2026-12-02",
+    ".kiro/steering/design.md": "2026-12-02",
+    ".kiro/steering/testing.md": "2026-12-02"
   }
 }

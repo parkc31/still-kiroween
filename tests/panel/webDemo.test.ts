@@ -1,4 +1,5 @@
 import { hauntingAt, scan } from '../../src/panel/engine';
+import { addDays } from '../../src/panel/derive';
 import { fakeSnapshot } from '../../src/panel/fakes';
 import demoRunsJsonl from '../../src/samples/runs/demo.jsonl?raw';
 import {
@@ -6,7 +7,6 @@ import {
   assignRecordedRuns,
   createPipelineReplay,
   createRotPlayback,
-  cuteDemoStartDate,
   parsePipelineEvents,
   previewPipelineRuns,
   requiredRotOffsetDays,
@@ -58,17 +58,22 @@ describe('web demo helpers', () => {
     expect(findDemoSample('still-kiroween')?.snapshot.isDemo).toBe(false);
   });
 
-  it('starts the haunted judge sample at Cute with zero spread and all five findings', () => {
+  it('uses an internally consistent Cute day-zero snapshot for all five findings', () => {
     const sample = findDemoSample('haunted-demo');
+    const { scannedAt, lastModified } = sample!.snapshot;
     const result = scan(sample!.snapshot);
-    const startDate = cuteDemoStartDate(result, sample!.snapshot.scannedAt);
-    const hauntings = result.ghosts.map((ghost) => hauntingAt(ghost, startDate));
+    const hauntings = result.ghosts.map((ghost) => hauntingAt(ghost, scannedAt));
+    const targetOffset = requiredRotOffsetDays(result, scannedAt, hauntingAt);
+    const finalDate = addDays(scannedAt, targetOffset);
 
+    expect(new Set(Object.values(lastModified))).toEqual(new Set([scannedAt]));
     expect(result.ghosts).toHaveLength(5);
+    expect(result.ghosts.every((ghost) => ghost.since === scannedAt)).toBe(true);
     expect(hauntings.every(({ stage, spread, final }) => (
       stage === 'cute' && spread === 0 && !final
     ))).toBe(true);
-    expect(requiredRotOffsetDays(result, startDate, hauntingAt)).toBeGreaterThan(0);
+    expect(targetOffset).toBeGreaterThan(0);
+    expect(result.ghosts.some((ghost) => hauntingAt(ghost, finalDate).final)).toBe(true);
   });
 
   it('maps recorded runs to English demo agents, tasks, models, and real task totals', () => {
