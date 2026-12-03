@@ -1,90 +1,96 @@
-# Devpost 제출 글 초안 (영어)
+# Devpost 제출 글 (영어, 붙여넣기용)
+> 사용법: "양식 칸"은 Devpost의 각 칸에, "About the project"는 본문 칸에 붙인다. 이 안내 줄(한국어)은 붙이지 않는다.
+> `[[...]]`는 제출 전에 채운다. 숫자 출처와 확인 시각은 `WRITING_STATUS.md`. 표가 Devpost 미리보기에서 깨지면 목록으로 바꾼다.
 
-> 사용법: Devpost 프로젝트 페이지에 절 이름 그대로 붙인다. `[[...]]`는 `npm run report`(docs/PIPELINE_REPORT.md)와 `docs/field-study/RESULTS.md`의 실제 숫자로 바꾼다. 확인 못 한 숫자는 지우고, 절대 추정치로 채우지 않는다.
-> 금지: 공포 연출의 참고 게임 이름, 다른 사람 저장소의 규칙 원문, 실제로 안 된 기능.
-> legacy-hook 문구("needs migrating before Kiro 1.0 runs it again")는 Discord 답(`DISCORD.md`)에 맞춰 최종 확정한다.
+## 양식 칸
+- **Project name:** Still Kiroween
+- **Elevator pitch:** Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.
+- **Built with:** kiro, kiro-cli, typescript, vite, esbuild, canvas, vscode-extension-api, vitest, fast-check, playwright, playwright-mcp, github-pages
+- **Try it out:** https://parkc31.github.io/still-kiroween/ · https://github.com/parkc31/still-kiroween · [[GitHub Release .vsix URL]]
+- **Video:** [[YouTube URL]]
+- **Category:** Costume Contest · Bonus: Best Student Project, Bonus Blog ([[dev.to URL]]), Social Blitz ([[post URL]])
 
 ---
 
-## Project name
-Still Kiroween
-
-## Tagline (한 줄, 200자 이내)
-Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.
+## About the project (본문)
 
 ## Inspiration
-Halloween is over, but the `.kiro` folder I wrote in October is still there — and my agents still obey it.
-While preparing this project I noticed something unsettling: files in `.kiro/` don't tell you when they stop working. A steering file keeps pointing at a path that was deleted. A hook written before Kiro 1.0 sits in `.kiro/hooks/` looking perfectly healthy, but it needs migrating before Kiro 1.0 runs it again. And when Kiro CLI upgrades an old agent profile to V3, it keeps the old `toolsSettings` block in the file — a block Kiro no longer reads. Add a ban there later and the file says "denied" while the command runs anyway.
+Every Kiro session starts by reading `.kiro/`. When a rule in there stops working, nothing tells you. The file stays, looks fine, and keeps steering your agents.
 
-So I sampled public GitHub repos that ship a `.kiro/` folder. Among 150 random repos, **82% of the ones with hooks still had pre-1.0 `.kiro.hook` files**, and **71% of the ones with agent profiles still carried pre-V3 `allowedTools`/`toolsSettings` fields**. [[main study: X% of N repos had at least one ghost — docs/field-study/RESULTS.md]]
+I found two of these in my own setup. My first hooks were in the pre-1.0 `.kiro.hook` format, which Kiro IDE 1.0 asks you to migrate. And when Kiro CLI 3.6.2 upgraded an old agent profile to V3, it kept the old `toolsSettings` block in the file, a block Kiro no longer reads. Any ban added there later is ignored. The file says "denied", and Kiro allows the command.
 
-Rules that look alive but aren't are exactly what a ghost is. So I built a haunted office for them.
+To see whether this was just me, I took a random sample of 150 from the 1,292 public GitHub repos that code search finds with a `.kiro/` folder, and scanned the 146 I could clone. **101 of them (69%) had at least one rule that looks alive but no longer works.** In 52%, a steering file points at a path that no longer exists. In 27%, a pre-1.0 hook is still waiting to be migrated.
+
+Still Kiroween is for anyone who keeps a `.kiro/` folder across Kiro upgrades: teams that started before Kiro 1.0, people who copied a starter config, and anyone who lets agents run unattended on rules nobody rereads.
 
 ## What it does
-Still Kiroween is a **Kiro IDE extension** (plus a web demo of the same panel for anyone without Kiro).
+Still Kiroween is a **Kiro IDE extension**, with a web demo of the same panel for anyone without Kiro. It reads `.kiro/steering`, `.kiro/hooks` and `.kiro/agents` and reports five kinds of dead rule:
 
-- It scans `.kiro/` and finds five kinds of ghosts — rules that look alive but no longer work:
-  - **dead-path**: steering that points at files that no longer exist
-  - **legacy-hook**: pre-1.0 hooks that Kiro 1.0 asks you to migrate
-  - **legacy-agent**: agent profiles whose old `toolsSettings` say a command is denied while the rules Kiro actually reads allow it
-  - **zero-match**: `fileMatch` steering whose pattern matches no file, so it never loads
-  - **broken-hook**: hooks that call a script that isn't there
-- Each ghost appears in a cozy, claymation-style Christmas office. Your `.kiro/agents` are the characters at their desks.
-- A ghost **possesses** the agents that actually load its rule. A zombie agent is one whose written rules are not the rules it runs with.
-- The longer a rule is neglected (from its real git history), the further a 1-bit dithered rot spreads from its prop on the wall. Healthy agents stay protected until the very last stage, when a silhouette steps through the cracks.
-- Every ghost shows the evidence in the editor (diagnostics, hover) and can be **exorcised**. A Quick Fix edits the file, or shows the migration (the v1 hook JSON) when an automatic edit would be unsafe. Christmas comes back, piece by piece.
-- When my agent pipeline is running, the characters get up and work, wearing badges of the model they run on.
+| Ghost | What is dead |
+|---|---|
+| `dead-path` | A steering file points at a relative path that does not exist |
+| `legacy-hook` | An enabled pre-1.0 `.kiro.hook` still needs migrating to the v1 format |
+| `legacy-agent` | An agent profile keeps `toolsSettings` or `allowedTools`, which Kiro no longer reads; a ban that exists only there is not enforced |
+| `zero-match` | A `fileMatch` steering pattern matches no file, so the rule never loads |
+| `broken-hook` | A v1 hook calls a script that is not there |
 
-Nothing leaves your machine: no server, no API keys, no AI calls. It is static analysis of your own files.
+A finding looks like this:
+
+```md
+<!-- .kiro/steering/code-style.md -->
+Shared helpers live in `src/legacy/helpers.ts`.   ← this file was deleted
+```
+
+A linter passes this file, and Kiro loads it on every run. Still Kiroween underlines the line, explains it on hover (`Referenced path src/legacy/helpers.ts does not exist.`), lists the agents that load it, and offers a Quick Fix.
+
+- **In the editor.** Squiggles and hover evidence on the exact line, a status bar item, and a Quick Fix called **Exorcise**. It applies the edit when that is safe (moving a ban into `permissions`, removing a dead pattern). Otherwise it opens the proposed change as a diff, for example the migrated v1 hook JSON.
+- **In the panel, an office.** Your `.kiro/agents` are elf characters at their desks, each wearing a badge with its model. Every dead rule hangs on the wall as a prop: a scroll for steering, an alarm clock for a hook, an ID card for an agent profile.
+- **Possession.** A ghost haunts only the agents that load its rule. This is computed from Kiro's documented loading rules (`resources` globs, default steering inheritance, `fileMatch`).
+- **Rot over time.** After a 7-day grace period, rot spreads from the rule's prop. Its size comes from the file's last git commit and today's date. The cozy clay room drains into a four-tone dither. When the rot reaches a possessed agent, its eyes glow red and its badge breaks up. A faceless silhouette drifts out of the rot toward it. Healthy agents keep their color until the last stage, when the whole room falls and every character glitches. The panel's agent list still marks them "Not directly affected".
+- **Exorcism.** After a fix, the rot around that prop clears and the corner turns back into Christmas.
+- **Your runs.** While `scripts/kiro-loop.sh` runs an agent, its character switches to a working pose and celebrates when a task is done.
+
+**Why horror, for the Costume Contest.** The horror has a job. The room gets darker only when a real rule has been ignored for weeks, so the scare is an alarm. Rot starts at the rule and never at a healthy agent, so the screen never blames the wrong one. What the scene shows is also given as text: an `aria-live` status line, a label on every ghost, the evidence for each one, and keyboard control (↑/↓ moves between ghosts, Enter selects, E exorcises). `prefers-reduced-motion` turns off the glitch, flicker and shake.
+
+Nothing leaves your machine. There is no server, no API key and no AI call. The same snapshot on the same date always gives the same ghosts.
 
 ## How we built it
-I didn't write the application code. I designed the rules, and **Kiro agents built it**.
+**The product.** One pure `scan()` function, written in TypeScript with two runtime dependencies (`yaml`, `picomatch`), runs in the extension, in the web demo and in the field study. The scene is Canvas 2D drawn over AI-generated clay art. The rot is a Bayer 4×4 dither, cached and recomputed 12 times a second, and all animation randomness is seeded. The web demo and the extension's webview load the same Vite bundle.
 
-- **Specs**: 5 specs (scanner, scene engine, panel + web demo, IDE extension, clay art) with EARS requirements, a design doc, and tasks that each end in a verification command.
-- **Steering**: product, tech, structure, design and autonomy rules, so agents decide without asking a human.
-- **Custom agents**: one per spec, each with its own model and `permissions.rules`. Deny rules block `git push`, `rm -rf`, installs and edits to the shared contract; each agent's allowed folders are checked after every run.
-- **Unattended loop** (`scripts/kiro-loop.sh`): one task = one fresh `kiro-cli` session. 5 specs ran in parallel git worktrees.
-- **Trust, but verify**: when an agent checks a task off, the harness re-runs `npm run verify` itself. If it fails, the next session gets the failure output and must fix it first. Writes outside an agent's folders are flagged after every run.
-- **Hooks**: a Kiro 1.0 hook file shared by IDE and CLI re-scans the repo whenever a rule is saved, so the project haunts itself.
-- **Property-based tests** (fast-check) pin the engine's guarantees: deterministic scans, rot that never goes backwards, stages that never exceed their cap.
-- **MCP**: a read-only reviewer agent uses Playwright MCP to screenshot and review the panel.
+**The pipeline.** The hackathon overlapped with my finals (six courses), so I could not write the code myself. I wrote the rules in `.kiro/`, with help from Claude for the setup, and Kiro agents wrote the code while I studied:
+- Five specs, each task ending in a verification command.
+- One custom agent per spec, with its own model (GPT-5.6 Terra, Luna or Sol), its own writable folders and deny rules.
+- An unattended loop that starts a fresh `kiro-cli --v3` session for each task and re-runs `npm run verify` itself instead of trusting the agent.
 
-The numbers, generated from the run logs (`docs/PIPELINE_REPORT.md`):
+Five loops ran in parallel git worktrees. Between study sessions I checked in, made the decisions the agents had stopped for, and went back to studying. **Agents completed 60 of 61 spec tasks in 69 sessions. The harness re-checked 58 "done" claims and found 0 false. Code merge conflicts: 0.** The Kiro write-up below goes through each Kiro feature.
 
-| | |
-|---|---|
-| Spec tasks completed by agents | [[x / y]] |
-| Human interventions | [[n]] |
-| Commands blocked by agent permissions | [[n]] |
-| False "done" claims caught by the harness | [[n]] |
-| Fresh Kiro sessions | [[n]] |
-| Kiro credits used | [[n]] |
+**The art** was generated with OpenAI's GPT image generation during the submission period. I checked every image for size, transparency and consistency. Code draws the rot, the eyes, the silhouette, the labels and all motion on top.
+
+**The demo video** was made in Kiro too. One Kiro IDE session wrote the recording and editing scripts. It drove Kiro IDE through the demo with scripted clicks while ffmpeg recorded the screen, captured the web demo with Playwright, rendered the captions, and cut the final video with ffmpeg.
 
 ## Challenges we ran into
-- **My own config was haunted.** Headless `kiro-cli` runs default to the V2 harness, which would have ignored every V3 permission rule I wrote. My own IDE hooks were in the pre-1.0 format. And on the first real run, Kiro CLI silently rewrote eight old agent profiles to V3 — the agent then committed those changes along with its task, and my harness flagged it as an out-of-scope write. All three became test cases.
-- **Agents say "done" too early.** Self-reported completion wasn't enough, so the harness verifies every checked task. [[example of a caught false completion]]
-- **Making horror readable.** Rot spreads from the rule's prop, not from the agents, so the screen never blames a healthy agent. Only the final stage breaks everything.
-- [[one real blocker from BLOCKED.md and how it was resolved]]
+- **My own config was haunted.** Two of the five checks come from my setup: my pre-1.0 hooks, and eight agent profiles that Kiro CLI upgraded to V3 during a rehearsal while keeping their old blocks. A third trap was in the docs. A headless `kiro-cli` run that doesn't name a harness uses V2, which ignores V3 permission rules. I found this before the first real run and added `--v3` to the loop.
+- **Green tests, dead extension.** All 352 tests passed, but the extension would not activate in Kiro IDE. The cause was a `"type": "module"` package with a CommonJS bundle, and the IDE's `exthost.log` showed it in one read. The same install showed that Quick Fix was still wired to a placeholder.
+- **Design was the hardest part.** Specs kept the code under control, but no test can say whether a room looks cozy. The characters changed three times: people drawn in code, people in generated images, AI model mascots, and finally Christmas elves. A separate reviewer agent rejected the code-drawn version six times. When I opened the live demo myself, the real problem was elsewhere: the gallery it graded was drawn by different code than the demo, and a fixed width left a third of the frame empty. Design used about [[2,000]] of my 4,000 hackathon credits in roughly one day, the biggest bottleneck of the project.
+- **False ghosts in my own repo.** An early self-scan reported 34 dead-path lines, all false (backticked `console.log` and similar). I fixed the detector and added tests before running the field study.
+
+The blog post covers the rest of the failures and what caused them.
 
 ## Accomplishments that we're proud of
-- A tool built almost entirely by agents, with the numbers to show how much a human had to step in.
-- It found real ghosts in its own repository (self-scan).
-- [[field study headline]]
+- A field study on public data: 69% of 146 repos had a dead rule. The study is reproducible with `scripts/field-study.sh`, and only aggregates are published.
+- A working extension built almost entirely by agents, with logs that show exactly where a human stepped in.
+- Guard rails that caught real problems: a broken build before the next task, and 5 stalls stopped automatically. They also made mistakes, which I report too: 1 false integrity alarm, and 6 scope flags, of which 5 were tool output and 1 was a regenerated sample file.
+- It scans itself. The web demo's **This repository (dogfood)** tab shows the ghosts in this repo: on Dec 3, 8 starter agent profiles that Kiro will rewrite on their next load, and 1 pre-1.0 hook.
 
 ## What we learned
-- Controlling agents is mostly about making "done" checkable: verification commands per task, owned folders, deny rules, and a harness that doesn't take the agent's word for it.
-- [[Kiro surprised me when… — from docs/kiro-usage `surprise:` lines]]
+- Controlling agents is mostly about making "done" checkable: a command per task, owned folders, deny rules, and a harness that does not take the agent's word.
+- A stop is information. One agent stopped and wrote `BLOCKED.md` instead of weakening a failing browser test. The failure turned out to be a real bug: every real click on a ghost was cleared in the same click.
+- Passing tests do not mean it works where people use it. Install it in the real IDE.
+- Lock the design before the build. Next time I will settle the characters and the look first, and only then hand the work to agents.
+- Kiro's own upgrade path sets the trap. The upgrade is correct when it runs, but the old block it leaves behind invites edits that do nothing.
+
+**Limits.** The sample is random within what GitHub code search returns, and code search does not index every repo. None of the 146 repos had the exact unenforced-ban case yet; 18 still carry the old blocks it starts from. Possession is computed from the documented loading rules, not by watching a live session. The design reviewer never gave a passing score, so the final look is my decision.
 
 ## What's next for Still Kiroween
-- Publish on Open VSX and as a Kiro power, so agents can spot stale rules even without the extension.
-- More ghosts as Kiro evolves (resource limits, unused skills), contributed as small, test-backed rules.
-
-## Built with
-kiro, kiro-cli, typescript, vite, canvas, vscode-extension-api, vitest, fast-check, playwright, github-actions, github-pages
-
-## Links
-- Web demo: [[https://<id>.github.io/still-kiroween/]]
-- Extension (.vsix): [[GitHub Release link]]
-- Repository: [[https://github.com/<id>/still-kiroween]] (MIT, `/.kiro` at the root)
-- Video: [[YouTube]]
-- Blog: [[dev.to link]]
+- Publish on Open VSX, and publish the Kiro power in `power/` so agents can check for dead rules without the extension.
+- Add checks as Kiro changes, each as a small rule backed by tests.

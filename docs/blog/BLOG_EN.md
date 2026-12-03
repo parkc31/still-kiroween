@@ -1,68 +1,85 @@
-# Blog draft (English, for dev.to) — Bonus Blog Prize
-
-> 조건: 제3자 플랫폼(dev.to 권장)에 **12/4 14:00 PT 전** 공개, 본문에 "written as part of the Kiroween 2026 hackathon" 문장, URL을 Devpost에 추가.
-> 이 초안은 뼈대다. `[[...]]`는 실제 기록으로 채우고, **내 말투로 다시 쓰는 문단을 최소 3개** 넣는다(특히 "시험 기간에 에이전트에게 맡긴 기분", "처음 막혔을 때", "Kiro가 놀라게 한 순간"). 한국어판은 velog에 따로.
-> 태그: #kiro #ai #devtools #hackathon
-
 ---
-
-# I didn't write the code. I wrote the rules — and Kiro agents built a tool that hunts dead rules
+title: "Still Kiroween: my hackathon ran into finals week, so Kiro agents worked while I studied"
+published: false
+description: "Six exams and one hackathon. Kiro agents wrote the code while I studied, and I wrote the rules they had to follow. The code stayed under control. The design didn't."
+tags: kiro, devtools, hackathon, ai
+cover_image: [[absolute URL, about 1000x420]]
+---
+<!-- 사용법(붙이지 않는다): published: false 삭제, [[...]] 채우기, VOICE 자리는 선택. 한국어판(BLOG_KO.md)과 같은 구성. 숫자는 WRITING_STATUS.md 표와 같아야 한다. -->
 
 *This post was written as part of the Kiroween 2026 hackathon.*
 
-It was exam season. I had a hackathon to enter, a lab study to prepare, and roughly zero hours to write code. So I tried something I'd been curious about: what if I only wrote the rules, and let AI agents do the building — with enough control that I could leave them alone overnight?
+The hackathon landed right on top of my finals. I had six courses to prepare for: IoT fundamentals, Java, C++, IoT security, deep learning and data structures. I sat one exam while I was building, and studied for the other five at the same time. The worst day was the first one. I started my agents for the first time on the same day I took an exam.
 
-This is what came out of it: **Still Kiroween**, a Kiro IDE extension that finds the rules in your `.kiro/` folder that look alive but no longer work, and shows them as ghosts haunting a cozy Christmas office.
+With no time to code, I had one option. Kiro agents would write the code. I would write the rules they had to follow, and then I would go study.
 
-## The problem: rules don't tell you when they die
-[[내 말로: 이 문제를 처음 알아챈 순간 — 내 저장소의 훅이 예전 형식이었던 것]]
+## Rules that pretend to be alive
 
-Kiro reads steering, hooks and agent profiles from `.kiro/`. But nothing warns you when one of them stops working:
-- a steering file points at `src/legacy/helpers.ts`, which you deleted weeks ago,
-- a hook from before Kiro 1.0 still sits in `.kiro/hooks/`, waiting to be migrated,
-- an agent profile written for CLI 2.x is skipped by CLI V3 — along with its `git push` ban.
+Kiro works from the rules in your project's `.kiro/` folder: "write the code in this folder this way", "never run the publish command", and so on. The trouble is that when one of those rules dies, nobody notices.
 
-I sampled 150 public repos that ship a `.kiro/` folder. 82% of those with hooks still had pre-1.0 hook files, and 71% of those with agent profiles had one that CLI V3 skips. [[main study]]
+- A rule points at a file that was deleted weeks ago, and the rule is still sitting there as if nothing happened.
+- A config file clearly says "never publish", but that line is in an old-format block that Kiro no longer reads. The publish command just runs.
 
-## What I built
-[[GIF: cozy → rot spreading → exorcised]]
+Looking at the files, everything seems alive. In practice, these rules do nothing. That's a ghost. So I built a Kiro IDE extension that finds these rules and shows them as ghosts, and called it Still Kiroween. My agents sit at their desks in a Christmas office. The longer a dead rule is ignored, the further the room rots, starting from the spot on the wall where that rule hangs. Exorcise it with a Quick Fix, and Christmas comes back to that corner.
 
-- Five ghost types, each backed by evidence you can see in the editor.
-- Ghosts possess the agents that actually load their rule; a zombie agent is one Kiro never runs.
-- Neglect (from real git dates) makes a 1-bit dithered rot spread from the rule's prop. Healthy agents stay safe until the last stage.
-- Quick Fix to exorcise. No server, no API keys, no AI calls.
+It's Christmas, but the Kiroween nightmare isn't over yet... 👻
 
-## How I made agents controllable
-### 1. Specs where "done" is a command
-[[예: 작업 하나와 그 검증 명령을 그대로 인용]]
+![A cozy Christmas office with clay elves at their desks](https://raw.githubusercontent.com/parkc31/still-kiroween/main/docs/readme/stage-1-cute.png)
+![The same room after five dead rules were ignored for weeks: a four-tone dither covers it, and the possessed agents' eyes glow red](https://raw.githubusercontent.com/parkc31/still-kiroween/main/docs/readme/stage-3-final.png)
+*Same files, different date.*
 
-### 2. Steering that answers questions before they're asked
-[[autonomy.md에서 가장 효과 있던 규칙 하나와 이유]]
+I wondered if it was just me, so I scanned 146 public repos that have a `.kiro/` folder. **101 of them (69%) had at least one ghost.** The most common kind was a rule pointing at a file or folder that no longer exists (52%).
 
-### 3. One agent per spec, each with a fence
-[[permissions.rules 일부 인용 + 막힌 명령 수]]
-A lesson I almost missed: headless `kiro-cli` runs default to the V2 harness, which ignores V3 permission rules. Without `--v3`, my fences would have been decoration.
+## I wrote rules instead of code
 
-### 4. A harness that doesn't take "done" for an answer
-The loop re-runs `npm run verify` whenever an agent checks a task off. [[n]] times it wasn't actually done. [[가장 기억에 남는 사례]]
+For the agents to keep working during the hours I spent studying, they had to make decisions without asking me. So these were the rules:
 
-### 5. Parallel, but boring
-Five git worktrees, five loops, one shared contract only I could edit. [[머지 때 있었던 일]]
+- Every task ends with a check command. Even if the agent says it's done, it isn't done until that command passes.
+- When something is unclear, pick the simplest option that's easiest to undo. If the same fix fails three times, write it down in `BLOCKED.md` and stop. Loosening a test to make it pass is not allowed.
+- Each agent gets its own folders it may touch, and its own list of banned commands.
+- When an agent says "done", the loop doesn't take its word for it. It runs the checks again itself.
 
-## The numbers
-[[PIPELINE_REPORT 요약 표]]
+## Study, check, decide, study again
 
-## When it broke
-[[BLOCKED.md 사례 1~2개와 내가 한 일 — 솔직하게]]
+The rhythm settled in quickly. I studied, checked on the agents now and then, made only the decisions that were mine to make, and went back to my notes.
 
-## When Kiro surprised me
-[[surprise: 줄 2~3개]]
+When I came back from a class or a short break, I sometimes found an agent stopped, with a note in `BLOCKED.md`. Once, a performance test failed three times in a row. The agent didn't lower the bar. It stopped and asked me. It turned out the code was fine: my laptop was busy downloading 146 repos at the time. I kept the bar where it was, ran the test again when the laptop was idle, and it passed.
 
-## What I'd tell myself a week ago
-[[내 말로 3~5줄]]
+<!-- VOICE (optional): one or two sentences about coming back from an exam or a class and finding an agent waiting. -->
 
-## Links
-- Web demo: [[ ]]
-- Repo (MIT): [[ ]]
-- Extension: [[ ]]
-- Video: [[ ]]
+The agents stopped exactly where a person had to decide. So most of my time went into decisions, and very little into code.
+
+The same went for the demo video. A Kiro IDE session wrote the recording scripts, clicked through Kiro IDE while ffmpeg recorded the screen, added the captions and cut the final video.
+
+## The tech was easy. The design was hard.
+
+I expected running five agents at once to be the hard part. It mostly just worked. The agents finished 60 of 61 tasks. The loop re-checked their "done" claims 58 times and found 0 false ones. The agents' code never once conflicted.
+
+Design is where I got stuck. A test can't tell you whether a room feels cozy or a ghost looks scary. I had to judge it with my own eyes, and describing a fix in words rarely got me to the screen I wanted in one go. I looked, said what was off, waited, and looked again, over and over.
+
+Switching the characters completely, partway through, made it a big bottleneck. They went from people drawn in code, to people in generated images, to AI model mascots, and finally to the Christmas elves you see now. The characters alone changed three times. <!-- VOICE: why the mascots became elves, one sentence. -->
+
+The automated review didn't help much either. The agent grading the design failed it six times in a row. When I finally opened the real demo, the problem was somewhere else entirely: the screen the grading agent looked at and the real demo were drawn by different code. Five seconds on the real screen told me more than six rounds of automated review.
+
+Some of the mistakes were mine. I told an agent to "turn red pixels into the horror red". It did exactly that, and the orange wooden floor turned completely red. An instruction with a hard number in it gives a precisely wrong result when the number is wrong.
+
+In the end, design alone used about [[2,000]] credits in roughly one day. I had 4,000 in total, so that's half. It was the biggest bottleneck of the whole project.
+
+## What I'd do differently
+
+**Lock the design first.** The rules kept the code under control, but the design direction kept moving, and that's where most of the time and credits went. I'd also open the real screen earlier and more often. What the tests and the grading agent missed showed up on the real screen.
+
+> Specs could control the code. They couldn't control whether it looked good. That took my own eyes.
+
+## Limits
+
+The 146 repos were picked at random from GitHub code search results, so they don't stand for every repo out there. Which rule affects which agent is worked out from Kiro's documented loading rules, not by watching real sessions. The art was generated with OpenAI's GPT image generation during the hackathon, and code draws the rot, the eyes and all the motion on top of it. I set up the agent environment (rules, specs, permissions, loop scripts) with help from Claude, outside Kiro. Kiro agents did the implementation.
+
+## Try it
+
+- Web demo, no login: https://parkc31.github.io/still-kiroween/ (pick **Haunted demo**, press **Let it rot**, click a prop on the wall)
+- Kiro IDE extension: [[GitHub Release .vsix URL]]
+- Source (MIT, with `.kiro/` at the root): https://github.com/parkc31/still-kiroween
+- Video: [[YouTube URL]]
+
+If your `.kiro/` folder hasn't been touched in a few weeks, give it a scan. I'm curious what turns up.

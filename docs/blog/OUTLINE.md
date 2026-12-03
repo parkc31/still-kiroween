@@ -1,4 +1,4 @@
-> 본문 초안: `docs/blog/DRAFT_EN.md` (영어, dev.to). 이 파일은 구성 메모.
+> 본문 초안: `docs/blog/BLOG_EN.md` (영어, dev.to). 이 파일은 구성 메모.
 
 # 블로그 글 개요 (Bonus Blog Prize 제출용)
 
