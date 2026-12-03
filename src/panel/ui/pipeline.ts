@@ -11,14 +11,38 @@ const RUN_STATES: readonly RunStatus['state'][] = [
   'stopped',
 ];
 
-export function renderPipeline(agents: readonly DerivedAgent[]): string {
+interface PipelineOptions {
+  collapseIdle?: boolean;
+}
+
+export function renderPipeline(agents: readonly DerivedAgent[], options: PipelineOptions = {}): string {
   const rows = agents.map(renderAgentRow).join('');
   const content = rows || '<li class="empty-row">No agents found.</li>';
+  const collapsed = options.collapseIdle === true && areAllAgentsIdle(agents)
+    ? renderIdleSummary(agents.length, content)
+    : `<ul class="pipeline__list">${content}</ul>`;
 
   return `<section class="panel-section pipeline" aria-labelledby="pipeline-heading">
     <h2 id="pipeline-heading">PIPELINE</h2>
-    <ul class="pipeline__list">${content}</ul>
+    ${collapsed}
   </section>`;
+}
+
+function renderIdleSummary(agentCount: number, rows: string): string {
+  const noun = agentCount === 1 ? 'agent' : 'agents';
+  return `<details class="pipeline__idle">
+    <summary class="pipeline__idle-summary">No agents running <span>Show ${agentCount} idle ${noun}</span></summary>
+    <ul class="pipeline__list">${rows}</ul>
+  </details>`;
+}
+
+function areAllAgentsIdle(agents: readonly DerivedAgent[]): boolean {
+  return agents.length > 0 && agents.every(({ run }) => {
+    if (run === null) return true;
+    return normalizeRunState(run.state) === 'idle'
+      && toNonNegativeInteger(run.tasksDone) === 0
+      && toNonNegativeInteger(run.tasksTotal) === 0;
+  });
 }
 
 function renderAgentRow({ agent, run, notDirectlyAffected }: DerivedAgent): string {

@@ -4,11 +4,14 @@ export interface ContrastPair {
   readonly background: string;
 }
 
-/** Dark chrome token pairs used when the panel reaches the scary threshold. */
-export const darkChromeContrastPairs: readonly ContrastPair[] = [
-  { name: 'card title', foreground: '#fff2da', background: '#211714' },
-  { name: 'model and inactive copy', foreground: '#e8d8c2', background: '#211714' },
-  { name: 'section heading', foreground: '#fff2da', background: '#17100e' },
+/** Core panel token pairs that carry body copy at every haunting level. */
+export const panelTokenContrastPairs: readonly ContrastPair[] = [
+  { name: 'text on page background', foreground: '#f1e6d6', background: '#120a10' },
+  { name: 'muted text on page background', foreground: '#b8a89a', background: '#120a10' },
+  { name: 'text on surface', foreground: '#f1e6d6', background: '#2a1a28' },
+  { name: 'muted text on surface', foreground: '#b8a89a', background: '#2a1a28' },
+  { name: 'text on evergreen status', foreground: '#f1e6d6', background: '#1f7046' },
+  { name: 'text on scary status', foreground: '#f1e6d6', background: '#b0101a' },
 ];
 
 export function contrastRatio(foreground: string, background: string): number {

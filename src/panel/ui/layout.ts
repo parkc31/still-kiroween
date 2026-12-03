@@ -27,7 +27,7 @@ function renderSidebarLayout(derived: PanelDerived, isDemo: boolean): string {
       isFinalStage: derived.isFinalStage,
     })}
     ${renderSceneFrame()}
-    ${renderPipeline(derived.agents)}
+    ${renderPipeline(derived.agents, { collapseIdle: !isDemo })}
     ${renderGhosts(derived.ghosts, derived.selectedGhost?.ghost.id ?? null, derived.isClear)}
   </main>`;
 }

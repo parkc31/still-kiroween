@@ -98,6 +98,48 @@ describe('panel UI render functions', () => {
     expect(html).toContain('<progress value="1" max="4"');
   });
 
+  it('folds a real workspace with only idle zero-progress agents into one expandable summary', () => {
+    const idleAgents: readonly DerivedAgent[] = [
+      { ...agents[0]!, run: null, notDirectlyAffected: false },
+      {
+        ...agents[0]!,
+        agent: { ...agents[0]!.agent, id: 'reviewer', displayName: 'Reviewer' },
+        run: {
+          ...agents[0]!.run!,
+          state: 'idle',
+          tasksDone: 0,
+          tasksTotal: 0,
+          task: null,
+        },
+        notDirectlyAffected: false,
+      },
+    ];
+
+    const html = renderPipeline(idleAgents, { collapseIdle: true });
+
+    expect(html).toContain('<details class="pipeline__idle">');
+    expect(html).toContain('No agents running');
+    expect(html).toContain('Show 2 idle agents');
+    expect(html).toContain('API Dev');
+    expect(html).toContain('Reviewer');
+  });
+
+  it('keeps demo and active pipelines expanded', () => {
+    const idleAgents: readonly DerivedAgent[] = [{ ...agents[0]!, run: null, notDirectlyAffected: false }];
+    const workspace = renderPanelLayout({
+      derived: { ...derived, agents: idleAgents },
+      isDemo: false,
+    });
+    const demo = renderPanelLayout({
+      derived: { ...derived, agents: idleAgents },
+      isDemo: true,
+    });
+
+    expect(workspace).toContain('No agents running');
+    expect(demo).not.toContain('No agents running');
+    expect(renderPipeline(agents, { collapseIdle: true })).not.toContain('No agents running');
+  });
+
   it('renders selectable ghost rows with stage labels, possessions, and a clear state', () => {
     const rows = renderGhosts(ghosts, 'dead-path-1', false);
     const clear = renderGhosts([], null, true);
