@@ -11,6 +11,7 @@ import {
   requiredRotOffsetDays,
 } from '../../src/panel/webDemo';
 import { demoSamples, findDemoSample } from '../../src/samples';
+import { presentDemoPipelineAgents } from '../../src/samples/demoPipeline';
 
 interface ScheduledTask {
   readonly callback: () => void;
@@ -56,17 +57,40 @@ describe('web demo helpers', () => {
     expect(findDemoSample('still-kiroween')?.snapshot.isDemo).toBe(false);
   });
 
-  it('hydrates visible demo agents from the bundled recording before playback begins', () => {
+  it('maps recorded runs to English demo agents, tasks, models, and real task totals', () => {
     const sample = findDemoSample('haunted-demo');
-    const agents = scan(sample!.snapshot).agents;
-    const preview = previewPipelineRuns(parsePipelineEvents(demoRunsJsonl), agents.length);
-    const runs = assignRecordedRuns(agents, preview);
+    const scanResult = presentDemoPipelineAgents(scan(sample!.snapshot));
+    const events = parsePipelineEvents(demoRunsJsonl);
+    const preview = previewPipelineRuns(events, events.length);
+    const runs = assignRecordedRuns(scanResult.agents, preview);
 
+    expect(scanResult.agents.map((agent) => agent.displayName)).toEqual(['API Dev', 'Planner', 'Tester']);
+    expect(runs).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        agent: 'api-dev',
+        model: 'GPT-5.6 Terra',
+        task: 'Parse rule files',
+        tasksDone: 1,
+        tasksTotal: 8,
+      }),
+      expect.objectContaining({
+        agent: 'planner',
+        model: 'GPT-5.6 Terra',
+        task: 'Set engine boundary',
+        tasksDone: 0,
+        tasksTotal: 8,
+      }),
+      expect.objectContaining({
+        agent: 'tester',
+        model: 'GPT-5.6 Luna',
+        task: 'Create workspace snapshot',
+        tasksDone: 0,
+        tasksTotal: 9,
+      }),
+    ]));
     expect(runs).toHaveLength(3);
-    expect(runs.every((run) => run.state === 'working' || run.state === 'waiting')).toBe(true);
-    expect(runs.every((run) => run.task !== null && run.task !== '')).toBe(true);
-    expect(runs.every((run) => run.tasksTotal > 0)).toBe(true);
-    expect(runs.map((run) => run.agent)).toEqual(['api-dev', 'planner', 'tester']);
+    expect(runs.some((run) => /[ㄱ-ㅎ가-힣]/.test(run.task ?? ''))).toBe(false);
+    expect(runs.some((run) => `${run.tasksDone}/${run.tasksTotal}` === '0/1')).toBe(false);
   });
 
   it('finds the first day when a ghost reaches the final stage', () => {

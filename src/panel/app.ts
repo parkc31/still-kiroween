@@ -6,6 +6,7 @@ import type {
   SceneState,
 } from '../contracts';
 import { demoSamples, findDemoSample } from '../samples';
+import { presentDemoPipelineAgents } from '../samples/demoPipeline';
 import { derivePanel, hauntChromeRatio, hauntRatio, withHauntOverride } from './derive';
 import { createScene, exorcise, hauntingAt, scan } from './engine';
 import { bootPanel } from './boot';
@@ -130,10 +131,14 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     activeExorcism = null;
     errorMessage = null;
     state = reducePanelState(state, { type: 'selectSample', sampleId: sample.id });
+    const result = scan(sample.snapshot);
+    const displayedResult = sample.id === DEFAULT_DEMO_SAMPLE
+      ? presentDemoPipelineAgents(result)
+      : result;
     state = reducePanelState(state, {
       type: 'setScan',
       snapshot: sample.snapshot,
-      result: scan(sample.snapshot),
+      result: displayedResult,
       today: sample.snapshot.scannedAt,
     });
     hydrateDemoPipeline(sample.id);
@@ -143,7 +148,8 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   function hydrateDemoPipeline(sampleId: string): void {
     if (sampleId !== DEFAULT_DEMO_SAMPLE || state.scan === null) return;
 
-    const recordedRuns = previewPipelineRuns(RECORDINGS[DEFAULT_RECORDING] ?? [], state.scan.agents.length);
+    const events = RECORDINGS[DEFAULT_RECORDING] ?? [];
+    const recordedRuns = previewPipelineRuns(events, events.length);
     state = reducePanelState(state, {
       type: 'setRuns',
       runs: assignRecordedRuns(state.scan.agents, recordedRuns),

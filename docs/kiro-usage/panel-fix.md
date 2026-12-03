@@ -1,0 +1,1 @@
+- 2026-12-03 | Kiro spec-driven panel fix | Reconnected the bundled run record to three English demo agents, added scene-only dark chrome and WCAG AA dark-card tokens, and captured four Cute/Final screenshots | 2 focused tests added, 369 tests passed
