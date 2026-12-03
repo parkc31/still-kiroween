@@ -4,6 +4,7 @@ import * as vscode from 'vscode';
 import type { RepoSnapshot } from '../contracts.js';
 import { createExtensionEngine } from './engine.js';
 import { createGitDateResolver } from './gitDates.js';
+import { arrangeWorkspaceLayout } from './layout.js';
 import {
   PANEL_VIEW_ID,
   PanelProvider,
@@ -272,6 +273,24 @@ export function activate(context: vscode.ExtensionContext): void {
     exorcise: async () => false
   });
 
+  let sceneTab: vscode.WebviewPanel | undefined;
+  const openScene = (column: vscode.ViewColumn): void => {
+    if (sceneTab !== undefined) {
+      sceneTab.reveal(column, false);
+      return;
+    }
+    const tab = vscode.window.createWebviewPanel(
+      'stillKiroween.editor',
+      'Still Kiroween',
+      { viewColumn: column, preserveFocus: false },
+      { retainContextWhenHidden: true }
+    );
+    sceneTab = tab;
+    tab.onDidDispose(() => {
+      sceneTab = undefined;
+    });
+    panelProvider.attachWebview(tab.webview, tab.onDidDispose, 'scene');
+  };
   context.subscriptions.push(
     diagnosticCollection,
     statusBar,
@@ -289,15 +308,10 @@ export function activate(context: vscode.ExtensionContext): void {
       createFileDecorationProvider(() => currentState, decorationChanges.event)
     ),
     vscode.window.registerWebviewViewProvider(PANEL_VIEW_ID, panelProvider),
-    vscode.commands.registerCommand('stillKiroween.openInEditor', () => {
-      const tab = vscode.window.createWebviewPanel(
-        'stillKiroween.editor',
-        'Still Kiroween',
-        { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false },
-        { retainContextWhenHidden: true }
-      );
-      panelProvider.attachWebview(tab.webview, tab.onDidDispose, 'scene');
-    }),
+    vscode.commands.registerCommand('stillKiroween.openInEditor', () => openScene(vscode.ViewColumn.Beside)),
+    vscode.commands.registerCommand('stillKiroween.arrangeLayout', () =>
+      arrangeWorkspaceLayout({ openScene })
+    ),
     vscode.commands.registerCommand('stillKiroween.rescan', () => refresh()),
     vscode.commands.registerCommand('stillKiroween.exorcise', () => exorciseCurrent()),
     vscode.commands.registerCommand('stillKiroween.showReport', async () => {

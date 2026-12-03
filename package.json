@@ -88,6 +88,10 @@
         "title": "Still Kiroween: Open in Editor"
       },
       {
+        "command": "stillKiroween.arrangeLayout",
+        "title": "Still Kiroween: Arrange Layout (code | scene / terminal)"
+      },
+      {
         "command": "stillKiroween.rescan",
         "title": "Still Kiroween: Rescan .kiro"
       },
