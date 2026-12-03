@@ -1,5 +1,14 @@
 import { SCENE_HEIGHT, SCENE_WIDTH, type EvidenceCode, type Ghost, type SceneState, type Skin } from '../contracts';
 import type { AgentFrame } from './actorLayer';
+import {
+  DORMANT_STATUS_SIZE,
+  STATUS_BADGE_GAP,
+  STATUS_GAP,
+  STATUS_SIZE,
+  badgeCenterY,
+  statusGroupWidth,
+  type AgentBadge,
+} from './badges';
 import { selectedGhostLines } from './interaction';
 import type { Point, PropPlacement, Rect, SceneLayout } from './layout';
 
@@ -25,10 +34,6 @@ const BUBBLE_MARGIN = 4;
 const BUBBLE_GAP = 16;
 const BUBBLE_TEXT = '#ece4d6';
 const BUBBLE_ACTION = '#f1c56d';
-const STATUS_SIZE = 11;
-const BADGE_HALF_WIDTH = 28;
-const STATUS_BADGE_GAP = 4;
-const STATUS_GAP = 2;
 
 export type AgentStatus = 'working' | 'possessed' | 'unaffected';
 export type PossessionAlert = 'none' | 'dormant' | 'active';
@@ -114,25 +119,37 @@ export function possessionAlert(agentId: string, state: SceneState): PossessionA
   return spreading ? 'active' : 'dormant';
 }
 
-/** Keeps status markers beside the reserved badge slot, even when no badge is drawn. */
-export function agentStatusMarkers(frame: AgentFrame, state: SceneState): readonly AgentStatusMarker[] {
+/**
+ * Attaches status markers to the right of the agent's badge on the badge's vertical center.
+ * Agents without a badge get the same markers centered over their head at that height.
+ */
+export function agentStatusMarkers(
+  frame: AgentFrame,
+  state: SceneState,
+  badge: AgentBadge | null = null,
+): readonly AgentStatusMarker[] {
   const status = agentStatus(frame.look.agentId, state);
   const possession = possessionAlert(frame.look.agentId, state);
-  const firstLeft = frame.head.x + BADGE_HALF_WIDTH + STATUS_BADGE_GAP;
-  const marker = (current: AgentStatus, index: number): AgentStatusMarker => ({
+  const statuses: readonly AgentStatus[] = status === 'possessed' && isWorking(frame.look.agentId, state)
+    ? ['possessed', 'working']
+    : [status];
+  const widths = statuses.map((current) => (
+    current === 'possessed' && possession === 'dormant' ? DORMANT_STATUS_SIZE : STATUS_SIZE
+  ));
+  const firstLeft = badge === null
+    ? frame.head.x - statusGroupWidth(widths) / 2
+    : badge.x + badge.width / 2 + STATUS_BADGE_GAP;
+  const top = badgeCenterY(frame.head) - STATUS_SIZE / 2;
+  return statuses.map((current, index) => ({
     status: current,
     possession: current === 'possessed' ? possession : 'none',
     bounds: {
-      x: firstLeft + index * (STATUS_SIZE + STATUS_GAP),
-      y: frame.head.y - 2 - STATUS_SIZE / 2,
-      width: STATUS_SIZE,
+      x: firstLeft + widths.slice(0, index).reduce((total, width) => total + width + STATUS_GAP, 0),
+      y: top,
+      width: widths[index]!,
       height: STATUS_SIZE,
     },
-  });
-  if (status === 'possessed' && isWorking(frame.look.agentId, state)) {
-    return [marker('possessed', 0), marker('working', 1)];
-  }
-  return [marker(status, 0)];
+  }));
 }
 
 export function selectedGhostBubble(
@@ -195,13 +212,15 @@ export function drawAgentStatuses(
   frames: readonly AgentFrame[],
   state: SceneState,
   skin: Skin,
+  badges: ReadonlyMap<string, AgentBadge>,
 ): void {
   ctx.save();
   ctx.font = '700 7px ui-monospace, SFMono-Regular, Consolas, monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const frame of frames) {
-    for (const marker of agentStatusMarkers(frame, state)) drawStatus(ctx, marker, skin);
+    const badge = badges.get(frame.look.agentId) ?? null;
+    for (const marker of agentStatusMarkers(frame, state, badge)) drawStatus(ctx, marker, skin);
   }
   ctx.restore();
 }

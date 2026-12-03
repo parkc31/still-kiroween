@@ -62,6 +62,7 @@ describe('clay skin assembly', () => {
       'drawSilhouette',
       'horror',
       'id',
+      'measureBadge',
     ]);
   });
 

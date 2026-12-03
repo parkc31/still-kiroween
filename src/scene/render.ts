@@ -1,6 +1,7 @@
 import type { AgentRuntime, Ghost, Haunting, SceneState, Skin } from '../contracts';
 import { drawAgentStatuses, drawGhostLabels, drawSelectedGhostBubble, selectedGhostBubble } from './annotations';
 import { ACTOR_SEED, agentFrames, drawActorRows, type AgentFrame } from './actorLayer';
+import { agentBadges, badgeMeasure } from './badges';
 import { stepActors, type ActorState } from './actors';
 import { type ExorcismFx, isExorcismCellVisible } from './exorcismFx';
 import {
@@ -90,11 +91,12 @@ export function renderFrame(
     skin,
   });
   const sourceEffects = sources.map((source) => ({ source, effect: effects.get(source.ghostId) }));
+  const badges = agentBadges(frames, options.state, badgeMeasure(skin, frameContext));
   ctx.save();
   applyShake(ctx, frameShake(interaction.bursts, options.elapsedMs, options.state.reducedMotion), 480, 300);
   skin.drawBackground(frameContext, 480, 300);
   drawProps(frameContext, layout.props, options.state, effects, skin, interaction.hover);
-  drawActorRows(frameContext, frames, options.state, skin, glitch, options.phase);
+  drawActorRows(frameContext, frames, options.state, skin, glitch, options.phase, badges);
   drawHauntedActorLayer({
     context: frameContext,
     field,
@@ -112,7 +114,7 @@ export function renderFrame(
   drawPossessionThreads(ctx, possessionThreads(layout, frames, options.state, interaction.hover), skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
   drawGhostLabels(ctx, layout, options.state, skin);
-  drawAgentStatuses(ctx, frames, options.state, skin);
+  drawAgentStatuses(ctx, frames, options.state, skin, badges);
   drawBursts(ctx, interaction.bursts, options.elapsedMs, options.state.reducedMotion);
   ctx.restore();
   const interactiveLayout = layoutWithMovingAgents(layout, frames);

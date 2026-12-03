@@ -1,5 +1,6 @@
 import type { AgentLook, AgentPose, Skin, SkinContext } from '../../../contracts';
 import type { AgentGeometrySkin, AgentShadowSkin } from '../../actorLayer';
+import { badgeMeasure, type BadgeMeasureSkin } from '../../badges';
 import type { PossessedEyeAppearance } from '../../possessedEyes';
 import { clay } from '../clay';
 import { drawElf, drawElfShadow, drawHauntedElf, drawPossessedElfEyes, measureElf } from './agent';
@@ -13,7 +14,7 @@ import {
 } from './room';
 import { ASSET_URLS } from './urls';
 
-export interface HauntedAgentSkin extends AgentGeometrySkin, AgentShadowSkin {
+export interface HauntedAgentSkin extends AgentGeometrySkin, AgentShadowSkin, BadgeMeasureSkin {
   drawHauntedAgent(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number): void;
   drawPossessedEyes(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number, appearance: PossessedEyeAppearance): void;
   drawDeskScreen(c: SkinContext, x: number, y: number, glow: number): void;
@@ -67,6 +68,7 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
       if (!drawSilhouetteImage(c, library, x, y, scale)) fallback.drawSilhouette(c, x, y, scale);
     },
     drawBadge: fallback.drawBadge,
+    measureBadge: (c, text) => badgeMeasure(fallback, c)(text),
     drawMiniGhost: (c, x, y) => {
       if (!drawMiniGhostImage(c, library, x, y)) fallback.drawMiniGhost(c, x, y);
     },

@@ -34,7 +34,16 @@ describe('scene model presentation', () => {
 
     expect(labels).not.toHaveLength(0);
     expect(labels.every((label) => !label.includes('GPT'))).toBe(true);
-    expect(labels.every((label) => Array.from(label).length === 3)).toBe(true);
+    expect(labels.every((label) => Array.from(label).length === Array.from('Scene Dev · Sol').length)).toBe(true);
+  });
+
+  it('names the agent first and the short model second on an unglitched badge', () => {
+    const drawBadge = vi.fn();
+    const skin = { ...placeholderSkin, id: 'model-presentation', drawBadge };
+    renderFrame(context(), { state: demoStates[2]!, elapsedMs: 500, phase: 2 }, skin);
+    const labels = drawBadge.mock.calls.map(([, label]) => String(label));
+
+    expect(labels).toEqual(['Scene Dev · Sol']);
   });
 
   it('keeps all eight elf selections stable on the agent index across model changes', () => {

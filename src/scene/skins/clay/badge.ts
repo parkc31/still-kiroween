@@ -5,6 +5,8 @@ import { pill, softShadow } from './shapes';
 const BADGE_HEIGHT = 14;
 const HORIZONTAL_PADDING = 7;
 const MAX_LABEL_LENGTH = 24;
+const MIN_BADGE_WIDTH = 32;
+const BADGE_FONT = '600 8px system-ui, sans-serif';
 const GLITCH_GLYPHS = ['▒', '░', '▓'] as const;
 
 function clampGlitch(value: number): number {
@@ -49,15 +51,28 @@ function drawGlitchEchoes(ctx: CanvasRenderingContext2D, label: string, x: numbe
   ctx.restore();
 }
 
+function badgeWidth(ctx: CanvasRenderingContext2D, label: string): number {
+  return Math.max(MIN_BADGE_WIDTH, ctx.measureText(label).width + HORIZONTAL_PADDING * 2);
+}
+
+/** The width `drawBadge` uses for this text. Glitch glyphs never change it. */
+export function measureBadge(c: SkinContext, text: string): number {
+  c.ctx.save();
+  c.ctx.font = BADGE_FONT;
+  const width = badgeWidth(c.ctx, badgeLabel(text));
+  c.ctx.restore();
+  return width;
+}
+
 export function drawBadge(c: SkinContext, text: string, x: number, y: number, glitch: number): void {
   if (![x, y].every(Number.isFinite)) return;
   const amount = clampGlitch(glitch);
   const label = glitchLabel(text, amount);
   c.ctx.save();
-  c.ctx.font = '600 8px system-ui, sans-serif';
+  c.ctx.font = BADGE_FONT;
   c.ctx.textAlign = 'center';
   c.ctx.textBaseline = 'middle';
-  const width = Math.max(32, c.ctx.measureText(label).width + HORIZONTAL_PADDING * 2);
+  const width = badgeWidth(c.ctx, badgeLabel(text));
   softShadow(c.ctx, x, y + BADGE_HEIGHT + 1, width * 0.82, 4, 0.24);
   pill(c.ctx, x - width / 2, y, width, BADGE_HEIGHT, BADGE_HEIGHT / 2, CLAY_PALETTE.badge);
   drawGlitchEchoes(c.ctx, label, x, y + BADGE_HEIGHT / 2, amount);

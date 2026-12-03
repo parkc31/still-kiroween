@@ -1,6 +1,6 @@
 import type { AgentLook, AgentPose, SceneState, Skin, SkinContext } from '../contracts';
 import { seatedActor, type ActorState } from './actors';
-import { displayModel } from './displayModel';
+import { badgeGlitchAmount, type AgentBadge } from './badges';
 import { CELL_NONE, type FieldResult } from './field';
 import { glitchAt, glitchBadgeText } from './glitch';
 import type { Poke } from './interaction';
@@ -249,22 +249,24 @@ function drawDesk(context: SkinContext, skin: Skin, frame: AgentFrame): void {
   context.ctx.restore();
 }
 
-function possessionGlitch(phase: number): number {
-  return Math.floor(Math.max(0, phase)) % 6 === 0 ? 0.35 : 0;
+interface ActorDraw {
+  readonly state: SceneState;
+  readonly glitch: Glitch;
+  readonly phase: number;
+  readonly badges: ReadonlyMap<string, AgentBadge>;
 }
 
-function drawActor(context: SkinContext, skin: Skin, frame: AgentFrame, state: SceneState, glitch: Glitch, phase: number): void {
+function drawActor(context: SkinContext, skin: Skin, frame: AgentFrame, draw: ActorDraw): void {
   const { actor, look, placement } = frame;
+  const { glitch } = draw;
   withAgentFrame(context.ctx, frame, () => drawGlitched(context.ctx, glitch, () => {
     skin.drawAgent(context, look, 0, 0, actor.pose, actor.frame);
   }));
   if (actor.pose === 'blocked') skin.drawMiniGhost(context, frame.x + 20 * placement.scale, frame.y - 54 * placement.scale);
-  const run = state.runtimes.find((runtime) => runtime.agentId === look.agentId)?.run ?? null;
-  if (run === null) return;
-  const possessed = state.ghosts.some((ghost) => ghost.possesses.includes(look.agentId));
-  const badgeGlitch = possessed ? possessionGlitch(phase) : 0;
-  const label = displayModel(run.model);
-  skin.drawBadge(context, glitchBadgeText(label, glitch, look.index + 1), frame.head.x, frame.head.y - 8, Math.max(glitch.active ? 1 : 0, badgeGlitch));
+  const badge = draw.badges.get(look.agentId);
+  if (badge === undefined) return;
+  const amount = Math.max(glitch.active ? 1 : 0, badgeGlitchAmount(look.agentId, draw.state, draw.phase));
+  skin.drawBadge(context, glitchBadgeText(badge.text, glitch, look.index + 1), badge.x, badge.y, amount);
 }
 
 /** Draws each row back to front: floor shadows, desks, then characters. */
@@ -275,11 +277,13 @@ export function drawActorRows(
   skin: Skin,
   glitch: Glitch,
   phase: number,
+  badges: ReadonlyMap<string, AgentBadge>,
 ): void {
+  const draw = { state, glitch, phase, badges };
   for (const row of ROW_ORDER) {
     const inRow = frames.filter((frame) => frame.placement.row === row);
     inRow.forEach((frame) => drawAgentShadow(context, skin, frame));
     inRow.forEach((frame) => drawDesk(context, skin, frame));
-    inRow.forEach((frame) => drawActor(context, skin, frame, state, glitch, phase));
+    inRow.forEach((frame) => drawActor(context, skin, frame, draw));
   }
 }

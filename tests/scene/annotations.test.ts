@@ -128,8 +128,10 @@ describe('scene annotations', () => {
     expect(possessionAlert('worker', dormant)).toBe('dormant');
     expect(possessionAlert('worker', active)).toBe('active');
     expect(dormantMarker.possession).toBe('dormant');
-    expect(dormantMarker.bounds.x).toBeGreaterThan(possessedFrame.head.x + 28);
-    expect(healthyMarker.bounds.x).toBe(dormantMarker.bounds.x);
+    expect(dormantMarker.bounds.x + dormantMarker.bounds.width / 2).toBeCloseTo(possessedFrame.head.x, 10);
+    expect(healthyMarker.bounds.x + healthyMarker.bounds.width / 2)
+      .toBeCloseTo(dormantMarker.bounds.x + dormantMarker.bounds.width / 2, 10);
+    expect(healthyMarker.bounds.y).toBe(dormantMarker.bounds.y);
   });
 
   it('keeps selected evidence inside the scene and makes the whole bubble clickable', () => {
