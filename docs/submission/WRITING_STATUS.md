@@ -38,7 +38,7 @@
 ## 채워야 할 자리
 - `[[2,000]]` 디자인 크레딧 (Devpost, Kiro 글, 블로그 2편): `kiro.dev/account/usage`에서 날짜별로 확인
 - `[[kiro.dev/account/usage]]` 계정 전체 크레딧 (Kiro 글 숫자표). 확인 못 하면 그 칸을 지운다
-- GitHub Release `.vsix` URL, dev.to URL, Social 글 URL (YouTube는 12/3 밤 반영: https://youtu.be/3JWoqTbQq6o)
+- GitHub Release `.vsix` URL, dev.to URL, Social 글 URL (YouTube는 12/3 밤 반영: https://youtu.be/4WKPetjhF8s)
 - dev.to `cover_image` 절대 URL (약 1000×420)
 - VOICE 2곳: 12/3 밤 본인 문장으로 채움(멈춘 에이전트를 본 순간, 마스코트를 엘프로 바꾼 이유)
 
@@ -81,3 +81,11 @@
   1. `recordings/`는 `.git/info/exclude`로 제외돼 있어 저장소에 없다. 글이 "스크립트"를 언급하므로, 심사위원이 볼 수 있게 `recordings/tools/`만 커밋하는 것을 권한다(mp4는 제외).
   2. 위 최종본(23:40)에는 오디오 트랙이 없다. 그 뒤에 `edit/carol.py`(Silent Night, 1818년 작곡, 퍼블릭 도메인 멜로디를 코드로 합성)가 생겼다. 음악이 들어간 최종본을 올린다면 YouTube 설명란에 "public-domain melody (Silent Night, 1818), synthesized in code"를 적는다. 글에는 음악을 쓰지 않았다.
   3. YouTube 설명란에 "This video was produced by a Kiro IDE session (recording, captions and editing)"을 적는다. README Disclosure의 "AI-generated media is labeled in the video description"과 맞추기 위해서다.
+
+## 12/4 새벽 반영
+- 영상: 영어 https://youtu.be/4WKPetjhF8s (Devpost, BLOG_EN, BLOG_KO), 한국어 https://youtu.be/0Zzu_he2oh8 (BLOG_KO). 한국어 링크는 외부 조회가 403이라 공개 여부를 확인하지 못했다.
+- `.vsix` 링크: https://github.com/parkc31/still-kiroween/releases/latest (릴리스를 만들어야 열린다. 12/4 기준 릴리스 0개).
+- 크레딧: 본인 추정 "디자인에 하루 약 2,000"을 그대로 쓴다. 로컬 Kiro 세션 기록(191개)으로는 전체 3,467, 12/3 하루 2,482이고 대부분 장면·디자인 세션이다. Kiro 활용 글 숫자표에 이 값을 넣었다.
+- 숫자 갱신: 테스트 433(81 파일), 훅 1,457(write 1,167 · Stop 279 · self-scan 11).
+- 이미지: `docs/readme/stage-1-cute.png`·`stage-2-rotting.png`·`stage-3-final.png`·`stage-4-exorcised.png`를 현재 엘프 화면으로 교체(영상 클립 `recordings/out/gif/`에서 추출), `demo.gif`(12초, 어두워짐 → 퇴마), `cover-1000x420.png`(dev.to 커버) 추가. 블로그 이미지·커버는 raw.githubusercontent URL이라 push 후에 열린다.
+- 남은 URL: dev.to(또는 영어 블로그 게시 위치), Social Blitz 글.

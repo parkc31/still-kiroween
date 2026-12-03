@@ -6,8 +6,8 @@
 - **Project name:** Still Kiroween
 - **Elevator pitch:** Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.
 - **Built with:** kiro, kiro-cli, typescript, vite, esbuild, canvas, vscode-extension-api, vitest, fast-check, playwright, playwright-mcp, github-pages
-- **Try it out:** https://parkc31.github.io/still-kiroween/ · https://github.com/parkc31/still-kiroween · [[GitHub Release .vsix URL]]
-- **Video:** https://youtu.be/3JWoqTbQq6o
+- **Try it out:** https://parkc31.github.io/still-kiroween/ · https://github.com/parkc31/still-kiroween · https://github.com/parkc31/still-kiroween/releases/latest
+- **Video:** https://youtu.be/4WKPetjhF8s
 - **Category:** Costume Contest · Bonus: Best Student Project, Bonus Blog ([[dev.to URL]]), Social Blitz ([[post URL]])
 
 ---
@@ -71,7 +71,7 @@ Five loops ran in parallel git worktrees. Between study sessions I checked in, m
 ## Challenges we ran into
 - **My own config was haunted.** Two of the five checks come from my setup: my pre-1.0 hooks, and eight agent profiles that Kiro CLI upgraded to V3 during a rehearsal while keeping their old blocks. A third trap was in the docs. A headless `kiro-cli` run that doesn't name a harness uses V2, which ignores V3 permission rules. I found this before the first real run and added `--v3` to the loop.
 - **Green tests, dead extension.** All 352 tests passed, but the extension would not activate in Kiro IDE. The cause was a `"type": "module"` package with a CommonJS bundle, and the IDE's `exthost.log` showed it in one read. The same install showed that Quick Fix was still wired to a placeholder.
-- **Design was the hardest part.** Specs kept the code under control, but no test can say whether a room looks cozy. The characters changed three times: people drawn in code, people in generated images, AI model mascots, and finally Christmas elves. A separate reviewer agent rejected the code-drawn version six times. When I opened the live demo myself, the real problem was elsewhere: the gallery it graded was drawn by different code than the demo, and a fixed width left a third of the frame empty. Design used about [[2,000]] of my 4,000 hackathon credits in roughly one day, the biggest bottleneck of the project.
+- **Design was the hardest part.** Specs kept the code under control, but no test can say whether a room looks cozy. The characters changed three times: people drawn in code, people in generated images, AI model mascots, and finally Christmas elves. A separate reviewer agent rejected the code-drawn version six times. When I opened the live demo myself, the real problem was elsewhere: the gallery it graded was drawn by different code than the demo, and a fixed width left a third of the frame empty. Design used about 2,000 of my 4,000 hackathon credits in roughly one day, the biggest bottleneck of the project.
 - **False ghosts in my own repo.** An early self-scan reported 34 dead-path lines, all false (backticked `console.log` and similar). I fixed the detector and added tests before running the field study.
 
 The blog post covers the rest of the failures and what caused them.

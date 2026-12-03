@@ -59,7 +59,7 @@ Kiro는 프로젝트의 `.kiro/` 폴더에 적힌 규칙을 읽고 일한다. "�
 
 내 실수도 있었다. "빨간색 픽셀은 공포용 빨강으로 바꿔라"라고 지시했더니 에이전트는 정말 그대로 했고, 주황빛 나무 바닥이 통째로 새빨개졌다. 숫자까지 박아 넣은 지시는 숫자가 틀리면 틀린 결과를 정확하게 만든다.
 
-그렇게 디자인에만 거의 하루 만에 약 [[2,000]] 크레딧을 썼다. 받은 크레딧이 4,000이었으니 절반이다. 프로젝트 전체에서 가장 큰 병목이 여기였다.
+그렇게 디자인에만 거의 하루 만에 약 2,000 크레딧을 썼다. 받은 크레딧이 4,000이었으니 절반이다. 프로젝트 전체에서 가장 큰 병목이 여기였다.
 
 ## 다음에 한다면
 
@@ -73,8 +73,8 @@ Kiro는 프로젝트의 `.kiro/` 폴더에 적힌 규칙을 읽고 일한다. "�
 
 ## 링크
 - 웹 데모(로그인 없음): https://parkc31.github.io/still-kiroween/ (**Haunted demo** 선택, **Let it rot**, 벽의 소품 클릭)
-- Kiro IDE 확장: [[GitHub Release .vsix URL]]
+- Kiro IDE 확장: https://github.com/parkc31/still-kiroween/releases/latest
 - 소스(MIT, 루트에 `.kiro/`): https://github.com/parkc31/still-kiroween
-- 영상: https://youtu.be/3JWoqTbQq6o
+- 영상(한국어): https://youtu.be/0Zzu_he2oh8 · 영어판: https://youtu.be/4WKPetjhF8s
 
 `.kiro/` 폴더가 몇 주 넘게 그대로라면 한 번 돌려 보길 권한다. 뭐가 나올지 나도 궁금하다.

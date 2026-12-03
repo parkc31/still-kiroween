@@ -24,12 +24,12 @@ I had finals during the hackathon, so I ran Kiro as a team I managed between stu
   - `PostToolUse` on `write` logs every file write.
 - **How it helped.** The `Stop` and write logs feed `npm run report` and the scope check, which compares each agent's writes with its folders. All three hooks are command actions, so they cost no credits.
 - **What they taught me.** My first two hooks were in the pre-1.0 `.kiro.hook` format, which Kiro IDE 1.0 asks you to migrate. I moved them to the v1 file. That became the `legacy-hook` check.
-- **Number.** 1,423 firings logged by the evening of Dec 3: 1,157 write audits, 255 session ends, 11 self-scans.
+- **Number.** 1,457 firings logged by Dec 4: 1,167 write audits, 279 session ends, 11 self-scans.
 
 ## Spec-driven development
 - **How I structured the specs.** Five specs, written with Claude's help in Kiro's requirements, design and tasks format. Requirements use EARS. Every task names the requirements it covers and ends with a verification command, for example `npx vitest run tests/scanner/properties.test.ts`. Each spec owns its own folders, and the specs share one typed contract (`src/contracts.ts`) that only I may edit.
 - **How it improved the process.** "Done" meant that a command passed, not that the agent said so. The loop could check that by itself, so it could run while I studied.
-- **Compared with vibe coding.** I used both, on purpose. Specs ran the unattended build: 60 of 61 tasks. Guided prompts ran the visual work in the last two days, because "does this look right" cannot be written as a verification command. The guided work was faster to start and needed me watching. Specs took longer to write and ran overnight. Design was the part where guided work took longest: the characters changed three times, and that work used about [[2,000]] credits in roughly one day.
+- **Compared with vibe coding.** I used both, on purpose. Specs ran the unattended build: 60 of 61 tasks. Guided prompts ran the visual work in the last two days, because "does this look right" cannot be written as a verification command. The guided work was faster to start and needed me watching. Specs took longer to write and ran overnight. Design was the part where guided work took longest: the characters changed three times, and that work used about 2,000 credits in roughly one day.
 - **A lesson about specs.** One task was checked off because its data file existed and its parser had a test, but nothing imported the file. A verification command that checks part of a feature gets you that part.
 
 ## Steering docs
@@ -55,7 +55,7 @@ I had finals during the hackathon, so I ran Kiro as a team I managed between stu
 
   Other properties cover the scene layout (1 to 10 agents and 0 to 8 ghosts always fit and never overlap), the rot field, the panel state reducer and the extension's diagnostics. Six test files use fast-check, each property with the default 100 runs.
 - **Did it catch what unit tests missed?** Not that my logs show. No property failure is recorded during the build. They mattered as guarantees I could rely on: the determinism property is why the extension, the web demo and the 146-repo field study all produce the same ghosts from the same snapshot.
-- **Number.** 419 tests in total (unit and property-based), 79 test files.
+- **Number.** 433 tests in total (unit and property-based), 81 test files.
 
 ## Kiro powers
 - **What I built.** A Kiro power in `power/` that packages the five checks with repair guides and the ten old-to-v1 hook trigger mappings, so any Kiro agent can check for dead rules without the extension.
@@ -96,10 +96,10 @@ I had finals during the hackathon, so I ran Kiro as a team I managed between stu
 | Integrity alarms | 1 (false alarm) |
 | Scope flags | 6 (5 tool output, 1 regenerated sample) |
 | Design reviewer rounds | 6, 0 passed |
-| Hook firings | 1,423 (by the evening of Dec 3) |
-| Tests (unit and property-based) | 419 |
+| Hook firings | 1,457 (by Dec 4) |
+| Tests (unit and property-based) | 433 |
 | Agent commits / other commits | 61 / 50 |
 | Recorded run span | 111.8 h |
-| Kiro credits | About [[2,000]] on design in roughly one day. 824 measured in one CLI session's local logs. Account total: [[kiro.dev/account/usage]] |
+| Kiro credits | 3,467 in local Kiro session logs (Nov 27 – Dec 4, 191 IDE and CLI sessions), 2,482 of them on Dec 3, most of it scene and design work. A lower bound; I did not read the account page. |
 
 Sources: `docs/PIPELINE_REPORT.md`, `.still-kiroween/events.jsonl`, `.still-kiroween/hooks.jsonl`, `docs/kiro-usage/*.md`, `BLOCKED.md`.

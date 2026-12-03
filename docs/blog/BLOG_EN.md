@@ -3,7 +3,7 @@ title: "Still Kiroween: my hackathon ran into finals week, so Kiro agents worked
 published: false
 description: "Six exams and one hackathon. Kiro agents wrote the code while I studied, and I wrote the rules they had to follow. The code stayed under control. The design didn't."
 tags: kiro, devtools, hackathon, ai
-cover_image: [[absolute URL, about 1000x420]]
+cover_image: https://raw.githubusercontent.com/parkc31/still-kiroween/main/docs/readme/cover-1000x420.png
 ---
 <!-- 사용법(붙이지 않는다): published: false 삭제, [[...]] 채우기. 한국어판(BLOG_KO.md)과 같은 구성. 숫자는 WRITING_STATUS.md 표와 같아야 한다. -->
 
@@ -65,7 +65,7 @@ The automated review didn't help much either. The agent grading the design faile
 
 Some of the mistakes were mine. I told an agent to "turn red pixels into the horror red". It did exactly that, and the orange wooden floor turned completely red. An instruction with a hard number in it gives a precisely wrong result when the number is wrong.
 
-In the end, design alone used about [[2,000]] credits in roughly one day. I had 4,000 in total, so that's half. It was the biggest bottleneck of the whole project.
+In the end, design alone used about 2,000 credits in roughly one day. I had 4,000 in total, so that's half. It was the biggest bottleneck of the whole project.
 
 ## What I'd do differently
 
@@ -80,8 +80,8 @@ The 146 repos were picked at random from GitHub code search results, so they don
 ## Try it
 
 - Web demo, no login: https://parkc31.github.io/still-kiroween/ (pick **Haunted demo**, press **Let it rot**, click a prop on the wall)
-- Kiro IDE extension: [[GitHub Release .vsix URL]]
+- Kiro IDE extension: https://github.com/parkc31/still-kiroween/releases/latest
 - Source (MIT, with `.kiro/` at the root): https://github.com/parkc31/still-kiroween
-- Video: https://youtu.be/3JWoqTbQq6o
+- Video: https://youtu.be/4WKPetjhF8s
 
 If your `.kiro/` folder hasn't been touched in a few weeks, give it a scan. I'm curious what turns up.
