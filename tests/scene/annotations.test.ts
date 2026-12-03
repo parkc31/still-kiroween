@@ -2,12 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import type { EvidenceCode, Ghost, SceneState } from '../../src/contracts';
 import {
   agentStatus,
+  agentStatusMarkers,
   drawGhostLabels,
   drawSelectedGhostBubble,
   ghostLabelLayouts,
   ghostLabelText,
+  possessionAlert,
   selectedGhostBubble,
 } from '../../src/scene/annotations';
+import type { AgentFrame } from '../../src/scene/actorLayer';
 import { hitTarget, selectedGhostLines } from '../../src/scene/interaction';
 import { computeLayout, type Rect } from '../../src/scene/layout';
 import { placeholderSkin } from '../../src/scene/skins/placeholder';
@@ -66,6 +69,24 @@ function context(): CanvasRenderingContext2D {
   } as unknown as CanvasRenderingContext2D;
 }
 
+function agentFrame(agentId: string): AgentFrame {
+  const agent = { id: agentId, displayName: agentId, resources: [], isDefault: false };
+  const placement = computeLayout([agent], []).agents[0]!;
+  return {
+    placement,
+    actor: { agentId, pose: 'seated', position: { x: 0, y: 0 }, frame: 0, elapsedMs: 0, runState: null },
+    look: { agentId, displayName: agentId, model: null, index: 0 },
+    x: placement.seat.x,
+    y: placement.seat.y,
+    sx: 1,
+    sy: 1,
+    head: { x: 100, y: 80 },
+    bodyArea: placement.protectedArea,
+    clickArea: placement.clickArea,
+    haunted: 0,
+  };
+}
+
 describe('scene annotations', () => {
   it('maps all five evidence codes to persistent short labels without overlaps', () => {
     const current = state();
@@ -86,6 +107,24 @@ describe('scene annotations', () => {
     expect(agentStatus('worker', current)).toBe('possessed');
     expect(agentStatus('idle', current)).toBe('working');
     expect(agentStatus('healthy', current)).toBe('unaffected');
+  });
+
+  it('reserves the same non-overlapping status slot and softens dormant possession', () => {
+    const active = state();
+    const dormant = {
+      ...active,
+      hauntings: active.hauntings.map((haunting) => ({ ...haunting, spread: 0 })),
+    };
+    const possessedFrame = agentFrame('worker');
+    const healthyFrame = agentFrame('healthy');
+    const dormantMarker = agentStatusMarkers(possessedFrame, dormant)[0]!;
+    const healthyMarker = agentStatusMarkers(healthyFrame, dormant)[0]!;
+
+    expect(possessionAlert('worker', dormant)).toBe('dormant');
+    expect(possessionAlert('worker', active)).toBe('active');
+    expect(dormantMarker.possession).toBe('dormant');
+    expect(dormantMarker.bounds.x).toBeGreaterThan(possessedFrame.head.x + 28);
+    expect(healthyMarker.bounds.x).toBe(dormantMarker.bounds.x);
   });
 
   it('keeps selected evidence inside the scene and makes the whole bubble clickable', () => {

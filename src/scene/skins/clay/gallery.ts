@@ -1,4 +1,5 @@
 import type { AgentLook, AgentPose, PropKind, SkinContext, Stage } from '../../../contracts';
+import { displayModel } from '../../displayModel';
 import { clay } from './index';
 
 const LOGICAL_ROOM = { width: 480, height: 300 } as const;
@@ -104,7 +105,7 @@ function renderAgentGallery(reducedMotion: boolean): void {
   for (const look of AGENTS) {
     const divider = document.createElement('div');
     divider.className = 'model-divider';
-    divider.textContent = `${look.displayName} · ${look.model}`;
+    divider.textContent = `${look.displayName} · ${displayModel(look.model)}`;
     target.append(divider);
     for (const pose of AGENT_POSES) {
       const { canvas, ctx } = createSharpTile(108, 120, `${look.displayName} agent in ${pose} pose`);
@@ -131,7 +132,7 @@ function renderPropGallery(reducedMotion: boolean): void {
 function renderDetailGallery(reducedMotion: boolean): void {
   const target = elementById('detail-gallery');
   const details = [
-    { title: 'Model badge', note: 'glitch 0.7', draw: (c: SkinContext) => clay.drawBadge(c, 'GPT-5.6 Sol', 120, 68, 0.7) },
+    { title: 'Model badge', note: 'glitch 0.7', draw: (c: SkinContext) => clay.drawBadge(c, displayModel('GPT-5.6 Sol'), 120, 68, 0.7) },
     { title: 'Mini ghost', note: 'blocked', draw: (c: SkinContext) => clay.drawMiniGhost(c, 120, 88) },
     { title: 'Rot silhouette', note: 'red eyes', draw: (c: SkinContext) => clay.drawSilhouette(c, 120, 120, 1.35) },
   ] as const;
@@ -172,7 +173,7 @@ function drawOffice(ctx: CanvasRenderingContext2D, reducedMotion: boolean, final
       clay.drawAgent(scaledContext, look, 0, 0, pose, 0.4);
     }, reducedMotion);
     drawScaled(ctx, x, 142, ROOM_BADGE_SCALE, (scaledContext) => {
-      clay.drawBadge(scaledContext, look.model, 0, 0, final ? 0.9 : 0);
+      clay.drawBadge(scaledContext, displayModel(look.model), 0, 0, final ? 0.9 : 0);
     }, reducedMotion);
   });
   clay.drawMiniGhost(c, 438, 220);

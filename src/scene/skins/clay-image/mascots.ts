@@ -5,6 +5,13 @@ export type MascotFamily = 'quill' | 'pebble' | 'spark';
 export type PebbleVariant = 'sun' | 'leaf' | 'moon';
 
 const FALLBACK_ORDER: readonly MascotFamily[] = ['pebble', 'quill', 'spark'];
+const AGENT_ACCENTS = ['#f08a80', '#8f73c7', '#59c7a5', '#e39a3b', '#6f9ed6', '#d66f9b'] as const;
+
+/** Gives every agent a stable scarf color, including agents sharing one model. */
+export function agentAccent(index: number): string {
+  const safeIndex = Number.isFinite(index) ? Math.abs(Math.trunc(index)) : 0;
+  return AGENT_ACCENTS[safeIndex % AGENT_ACCENTS.length] ?? AGENT_ACCENTS[0];
+}
 
 /** Picks the mascot from the running model name; idle agents rotate by index. */
 export function mascotFamily(look: AgentLook): MascotFamily {

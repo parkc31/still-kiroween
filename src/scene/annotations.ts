@@ -26,8 +26,18 @@ const BUBBLE_GAP = 16;
 const BUBBLE_TEXT = '#ece4d6';
 const BUBBLE_ACTION = '#f1c56d';
 const STATUS_SIZE = 11;
+const BADGE_HALF_WIDTH = 28;
+const STATUS_BADGE_GAP = 4;
+const STATUS_GAP = 2;
 
 export type AgentStatus = 'working' | 'possessed' | 'unaffected';
+export type PossessionAlert = 'none' | 'dormant' | 'active';
+
+export interface AgentStatusMarker {
+  readonly status: AgentStatus;
+  readonly possession: PossessionAlert;
+  readonly bounds: Rect;
+}
 
 export interface GhostLabelLayout {
   readonly ghostId: string;
@@ -89,6 +99,36 @@ export function agentStatus(agentId: string, state: SceneState): AgentStatus {
   if (state.ghosts.some((ghost) => ghost.possesses.includes(agentId))) return 'possessed';
   const run = state.runtimes.find((runtime) => runtime.agentId === agentId)?.run;
   return run?.state === 'working' ? 'working' : 'unaffected';
+}
+
+export function possessionAlert(agentId: string, state: SceneState): PossessionAlert {
+  const ghostIds = state.ghosts
+    .filter((ghost) => ghost.possesses.includes(agentId))
+    .map((ghost) => ghost.id);
+  if (ghostIds.length === 0) return 'none';
+  const spreading = state.hauntings.some((haunting) => ghostIds.includes(haunting.ghostId) && haunting.spread > 0);
+  return spreading ? 'active' : 'dormant';
+}
+
+/** Keeps status markers beside the reserved badge slot, even when no badge is drawn. */
+export function agentStatusMarkers(frame: AgentFrame, state: SceneState): readonly AgentStatusMarker[] {
+  const status = agentStatus(frame.look.agentId, state);
+  const possession = possessionAlert(frame.look.agentId, state);
+  const firstLeft = frame.head.x + BADGE_HALF_WIDTH + STATUS_BADGE_GAP;
+  const marker = (current: AgentStatus, index: number): AgentStatusMarker => ({
+    status: current,
+    possession: current === 'possessed' ? possession : 'none',
+    bounds: {
+      x: firstLeft + index * (STATUS_SIZE + STATUS_GAP),
+      y: frame.head.y - 2 - STATUS_SIZE / 2,
+      width: STATUS_SIZE,
+      height: STATUS_SIZE,
+    },
+  });
+  if (status === 'possessed' && isWorking(frame.look.agentId, state)) {
+    return [marker('possessed', 0), marker('working', 1)];
+  }
+  return [marker(status, 0)];
 }
 
 export function selectedGhostBubble(
@@ -154,13 +194,7 @@ export function drawAgentStatuses(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const frame of frames) {
-    const status = agentStatus(frame.look.agentId, state);
-    const x = frame.head.x + 13 * frame.placement.scale;
-    const y = frame.head.y - 2;
-    drawStatus(ctx, x, y, status, skin);
-    if (status === 'possessed' && isWorking(frame.look.agentId, state)) {
-      drawStatus(ctx, x + STATUS_SIZE + 2, y, 'working', skin);
-    }
+    for (const marker of agentStatusMarkers(frame, state)) drawStatus(ctx, marker, skin);
   }
   ctx.restore();
 }
@@ -169,15 +203,21 @@ function isWorking(agentId: string, state: SceneState): boolean {
   return state.runtimes.find((runtime) => runtime.agentId === agentId)?.run?.state === 'working';
 }
 
-function drawStatus(ctx: CanvasRenderingContext2D, x: number, y: number, status: AgentStatus, skin: Skin): void {
-  const left = Math.round(x - STATUS_SIZE / 2);
-  const top = Math.round(y - STATUS_SIZE / 2);
+function drawStatus(ctx: CanvasRenderingContext2D, marker: AgentStatusMarker, skin: Skin): void {
+  const { bounds, possession, status } = marker;
+  const centerX = bounds.x + bounds.width / 2;
+  const centerY = bounds.y + bounds.height / 2;
+  if (status === 'possessed' && possession === 'dormant') {
+    ctx.fillStyle = skin.horror.levels[2];
+    ctx.fillText('•', centerX, centerY + 0.5);
+    return;
+  }
   ctx.fillStyle = statusColor(status, skin);
-  ctx.fillRect(left, top, STATUS_SIZE, STATUS_SIZE);
+  ctx.fillRect(Math.round(bounds.x), Math.round(bounds.y), bounds.width, bounds.height);
   ctx.fillStyle = skin.horror.levels[0];
-  ctx.fillRect(left + 1, top + 1, STATUS_SIZE - 2, STATUS_SIZE - 2);
+  ctx.fillRect(Math.round(bounds.x) + 1, Math.round(bounds.y) + 1, bounds.width - 2, bounds.height - 2);
   ctx.fillStyle = statusColor(status, skin);
-  ctx.fillText(statusGlyph(status), left + STATUS_SIZE / 2, top + STATUS_SIZE / 2 + 0.5);
+  ctx.fillText(statusGlyph(status), centerX, centerY + 0.5);
 }
 
 function statusColor(status: AgentStatus, skin: Skin): string {

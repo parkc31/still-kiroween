@@ -1,5 +1,6 @@
 import type { AgentLook, SceneState, Skin, SkinContext } from '../contracts';
 import { seatedActor, type ActorState } from './actors';
+import { displayModel } from './displayModel';
 import { CELL_NONE, type FieldResult } from './field';
 import { glitchAt, glitchBadgeText } from './glitch';
 import type { Poke } from './interaction';
@@ -180,7 +181,8 @@ function drawActor(context: SkinContext, skin: Skin, frame: AgentFrame, state: S
   if (run === null) return;
   const possessed = state.ghosts.some((ghost) => ghost.possesses.includes(look.agentId));
   const badgeGlitch = possessed ? possessionGlitch(phase) : 0;
-  skin.drawBadge(context, glitchBadgeText(run.model, glitch, look.index + 1), frame.head.x, frame.head.y - 8, Math.max(glitch.active ? 1 : 0, badgeGlitch));
+  const label = displayModel(run.model);
+  skin.drawBadge(context, glitchBadgeText(label, glitch, look.index + 1), frame.head.x, frame.head.y - 8, Math.max(glitch.active ? 1 : 0, badgeGlitch));
 }
 
 /** Draws each row back to front: desks first, then the characters standing beside them. */

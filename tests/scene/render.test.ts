@@ -111,6 +111,21 @@ describe('renderFrame', () => {
     renderFrame(haunted.context, { state: demoStates[2]!, elapsedMs: 500, phase: 2 }, placeholderSkin);
     const glyphs = [...healthy.calls.fillText.mock.calls, ...haunted.calls.fillText.mock.calls].map(([text]) => text);
     expect(glyphs).toEqual(expect.arrayContaining(['W', '!', '✓']));
+    expect(glyphs.every((text) => !String(text).includes('GPT'))).toBe(true);
+  });
+
+  it('draws a quiet possession dot instead of a red alert before rot spreads', () => {
+    const { context, calls } = createContext();
+    const base = demoStates[2]!;
+    const cute = {
+      ...base,
+      hauntings: base.hauntings.map((haunting) => ({ ...haunting, stage: 'cute' as const, spread: 0 })),
+    };
+    renderFrame(context, { state: cute, elapsedMs: 500, phase: 2 }, placeholderSkin);
+    const glyphs = calls.fillText.mock.calls.map(([text]) => text);
+
+    expect(glyphs).toContain('•');
+    expect(glyphs).not.toContain('!');
   });
 
   it('draws a thin curved possession thread from a scary prop to its agent head', () => {
