@@ -1,13 +1,20 @@
+import type { PanelMode } from './hostBridge';
+
 export type PanelView = 'sidebar' | 'scene';
 export type SceneGhostAction = 'select' | 'exorcise';
 
 const SCENE_WIDTH = 480;
 const SCENE_HEIGHT = 300;
 
-/** Chooses the compact scene view from an explicit URL parameter or host markup. */
-export function resolvePanelView(urlView: PanelView | undefined, declaredView: string | undefined): PanelView {
-  if (urlView === 'scene' || declaredView === 'scene') return 'scene';
-  return 'sidebar';
+/** Uses a requested view first, then reserves the web demo's default for the stage. */
+export function resolvePanelView(
+  urlView: PanelView | undefined,
+  declaredView: string | undefined,
+  mode: PanelMode,
+): PanelView {
+  if (urlView !== undefined) return urlView;
+  if (mode === 'web') return 'scene';
+  return declaredView === 'scene' ? 'scene' : 'sidebar';
 }
 
 /** A selected ghost is exorcised only when the scene receives the same ghost again. */
