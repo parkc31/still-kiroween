@@ -149,6 +149,48 @@ progress {
   background: linear-gradient(145deg, var(--clay-wall-light), var(--clay-floor-dark));
 }
 
+[data-panel-view='scene'] .still-kiroween-panel--scene-only {
+  display: grid;
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+}
+
+[data-panel-view='scene'] .scene-frame--scene-only {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  place-items: center;
+  background: var(--clay-floor-dark);
+}
+
+[data-panel-view='scene'] .scene-frame--scene-only canvas {
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  image-rendering: pixelated;
+}
+
+.scene-frame__summary {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: var(--clay-cream);
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  background: rgb(10 7 6 / 76%);
+}
+
 @media (min-width: 1024px) {
   [data-panel-mode='web'] .scene-frame canvas {
     width: 960px;

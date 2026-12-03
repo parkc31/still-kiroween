@@ -64,6 +64,29 @@ describe('panel UI render functions', () => {
     expect(html).toContain('GHOSTS');
   });
 
+  it('renders a scene-only layout with a visible summary and hidden evidence', () => {
+    const sceneGhost: DerivedGhost = {
+      ...ghosts[0]!,
+      ghost: {
+        ...ghosts[0]!.ghost,
+        evidence: [{ code: 'dead-path', message: 'Missing rule target.', excerpt: 'docs/missing.md' }],
+      },
+    };
+    const html = renderPanelLayout({
+      derived: { ...derived, ghosts: [sceneGhost], selectedGhost: sceneGhost },
+      isDemo: true,
+      view: 'scene',
+    });
+
+    expect(html).toContain('55% haunted · 1 ghost');
+    expect(html).toContain('<canvas id="still-kiroween-scene"');
+    expect(html).toContain('class="visually-hidden" aria-label="Haunted office details"');
+    expect(html).toContain('dead-path: Missing rule target. Evidence: docs/missing.md');
+    expect(html).not.toContain('STILL KIROWEEN');
+    expect(html).not.toContain('PIPELINE');
+    expect(html).not.toContain('GHOSTS');
+  });
+
   it('renders pipeline model, progress, state, and final-stage unaffected text', () => {
     const html = renderPipeline(agents);
 

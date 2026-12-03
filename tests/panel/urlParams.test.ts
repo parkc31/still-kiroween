@@ -2,13 +2,14 @@ import { parseDemoUrlParams } from '../../src/panel/urlParams';
 
 describe('demo URL parameters', () => {
   it('parses supported recording parameters', () => {
-    expect(parseDemoUrlParams('?sample=haunted-demo&rot=1&seconds=20&replay=demo&select=fake-dead-path&haunt=0.4')).toEqual({
+    expect(parseDemoUrlParams('?sample=haunted-demo&rot=1&seconds=20&replay=demo&select=fake-dead-path&haunt=0.4&view=scene')).toEqual({
       sample: 'haunted-demo',
       rot: true,
       seconds: 20,
       replay: 'demo',
       select: 'fake-dead-path',
       haunt: 0.4,
+      view: 'scene',
     });
   });
 
