@@ -33,3 +33,5 @@
   - surprise: 단위 테스트로는 잡히지 않은 두 가지가 실제 IDE에서만 드러났다. 확장 활성화 실패, 그리고 확장 호스트의 퇴마 연결이 임시 값(`null`/`false`)으로 남아 Quick Fix가 아예 안 뜨던 것.
 - 2026-12-03 | 8인 엘프 캐스트·Cute 데모 기본값(바이브 코딩, 사람 지시) | Holly→Fir→Clove→Frost→Plum→Pip→Bell→Snow 순서로 8명×5포즈 40개를 공유 웹/VSIX 장면에 연결하고, 심사용 웹 데모는 5개 근거를 유지한 채 0% Cute에서 시작하도록 변경 | 단위 테스트 403개·Playwright 6개 통과, 데스크톱/좁은 화면 Cute·100% haunted 4상태 캡처
   - surprise: 승인 폴더에는 manifest와 달리 seated 8개가 없고 나머지 포즈 32개만 있었다. 기존에 옮겨진 seated 6개는 유지하고 Bell·Snow seated 2개는 승인 preview에서 투명 256×384로 복원해 16px 기준선과 눈 좌표를 다시 검증했다.
+- 2026-12-03 | 8인 엘프 seated 에셋 재검수(바이브 코딩, 사람 검수) | 승인 preview 첫 열에서 Holly·Fir·Clove·Frost·Plum·Pip의 실제 seated 포즈를 투명 256×384로 복원하고 눈 좌표와 SHA-256 회귀 테스트를 수정 | 8명×5포즈 40개 해시 고유, 단위 테스트 404개·Playwright 6개 통과
+  - surprise: 첫 통합의 seated 6개가 waiting 파일과 바이트 단위로 같았다. 승인 contact sheet와 Cute 데스크톱·좁은 화면을 함께 확인해 수정했다.

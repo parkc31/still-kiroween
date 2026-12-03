@@ -9,42 +9,42 @@ type EyePair = readonly [SourcePoint, SourcePoint];
 /** Eye centers measured in the 256×384 elf pose assets. */
 const ELF_EYES: Readonly<Record<ElfId, Readonly<Record<AgentPose, EyePair>>>> = {
   holly: {
-    seated: [{ x: 108, y: 207 }, { x: 145, y: 205 }],
+    seated: [{ x: 108, y: 221 }, { x: 149, y: 221 }],
     working: [{ x: 110, y: 218 }, { x: 147, y: 217 }],
     celebrate: [{ x: 112, y: 201 }, { x: 148, y: 200 }],
     blocked: [{ x: 101, y: 246 }, { x: 138, y: 244 }],
     waiting: [{ x: 108, y: 207 }, { x: 145, y: 205 }],
   },
   fir: {
-    seated: [{ x: 110, y: 216 }, { x: 150, y: 212 }],
+    seated: [{ x: 109, y: 217 }, { x: 153, y: 215 }],
     working: [{ x: 114, y: 206 }, { x: 154, y: 204 }],
     celebrate: [{ x: 112, y: 195 }, { x: 151, y: 193 }],
     blocked: [{ x: 105, y: 237 }, { x: 145, y: 234 }],
     waiting: [{ x: 110, y: 216 }, { x: 150, y: 212 }],
   },
   clove: {
-    seated: [{ x: 112, y: 219 }, { x: 148, y: 218 }],
+    seated: [{ x: 108, y: 211 }, { x: 149, y: 211 }],
     working: [{ x: 116, y: 214 }, { x: 153, y: 213 }],
     celebrate: [{ x: 112, y: 215 }, { x: 149, y: 215 }],
     blocked: [{ x: 110, y: 244 }, { x: 148, y: 244 }],
     waiting: [{ x: 112, y: 219 }, { x: 148, y: 218 }],
   },
   frost: {
-    seated: [{ x: 108, y: 202 }, { x: 146, y: 200 }],
+    seated: [{ x: 107, y: 210 }, { x: 148, y: 210 }],
     working: [{ x: 111, y: 207 }, { x: 148, y: 204 }],
     celebrate: [{ x: 110, y: 206 }, { x: 147, y: 205 }],
     blocked: [{ x: 111, y: 235 }, { x: 148, y: 231 }],
     waiting: [{ x: 108, y: 202 }, { x: 146, y: 200 }],
   },
   plum: {
-    seated: [{ x: 108, y: 206 }, { x: 145, y: 208 }],
+    seated: [{ x: 97, y: 194 }, { x: 139, y: 193 }],
     working: [{ x: 102, y: 199 }, { x: 140, y: 197 }],
     celebrate: [{ x: 105, y: 198 }, { x: 143, y: 197 }],
     blocked: [{ x: 103, y: 225 }, { x: 141, y: 220 }],
     waiting: [{ x: 108, y: 206 }, { x: 145, y: 208 }],
   },
   pip: {
-    seated: [{ x: 111, y: 214 }, { x: 149, y: 212 }],
+    seated: [{ x: 108, y: 221 }, { x: 149, y: 220 }],
     working: [{ x: 114, y: 216 }, { x: 151, y: 213 }],
     celebrate: [{ x: 111, y: 219 }, { x: 148, y: 218 }],
     blocked: [{ x: 111, y: 225 }, { x: 149, y: 225 }],

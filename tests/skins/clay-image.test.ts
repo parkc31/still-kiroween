@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AgentLook, SkinContext } from '../../src/contracts';
 import { clay } from '../../src/scene/skins/clay';
@@ -34,6 +36,11 @@ const imageName = (call: CanvasCall | undefined): unknown => (
   (call?.args[0] as { name?: unknown } | undefined)?.name
 );
 
+function elfAssetHash(name: string): string {
+  const url = new URL(`../../src/scene/skins/clay-image/assets/elves/${name}.png`, import.meta.url);
+  return createHash('sha256').update(readFileSync(url)).digest('hex');
+}
+
 describe('clay image skin elf cast', () => {
   it('declares eight unique elf identities in approved manifest order', () => {
     expect(ELF_IDS).toEqual([
@@ -67,6 +74,24 @@ describe('clay image skin elf cast', () => {
     expect(ELF_ASSET_NAMES.every((name) => ASSET_URLS[name].includes(`/elf-`))).toBe(true);
     expect(Object.keys(ASSET_URLS).sort()).toEqual([...ASSET_NAMES].sort());
     expect(ASSET_NAMES).toHaveLength(47);
+  });
+
+  it('ships distinct seated and waiting art and five unique poses per elf', () => {
+    const hashesByElf = ELF_IDS.map((id) => {
+      const hashes = ELF_POSES.map((pose) => elfAssetHash(elfAsset(id, pose)));
+      return { id, hashes };
+    });
+    const duplicatePoseIds = hashesByElf
+      .filter(({ hashes }) => new Set(hashes).size !== ELF_POSES.length)
+      .map(({ id }) => id);
+    const seatedWaitingCollisions = hashesByElf
+      .filter(({ hashes }) => hashes[0] === hashes[4])
+      .map(({ id }) => id);
+    const allHashes = hashesByElf.flatMap(({ hashes }) => hashes);
+
+    expect(duplicatePoseIds).toEqual([]);
+    expect(seatedWaitingCollisions).toEqual([]);
+    expect(new Set(allHashes).size).toBe(ELF_ASSET_NAMES.length);
   });
 });
 
