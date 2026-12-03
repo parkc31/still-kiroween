@@ -1,3 +1,5 @@
+import type { PanelView } from './sceneMode';
+
 export interface DemoUrlParams {
   sample?: string;
   rot?: boolean;
@@ -5,6 +7,7 @@ export interface DemoUrlParams {
   replay?: string;
   select?: string;
   haunt?: number;
+  view?: PanelView;
 }
 
 const SAFE_IDENTIFIER = /^[a-z0-9][a-z0-9-]*$/i;
@@ -21,6 +24,7 @@ export function parseDemoUrlParams(search: string): DemoUrlParams {
     ...readIdentifier(params, 'replay', 'replay'),
     ...readIdentifier(params, 'select', 'select'),
     ...readHaunt(params),
+    ...readView(params),
   };
 }
 
@@ -51,6 +55,10 @@ function readHaunt(params: URLSearchParams): Partial<DemoUrlParams> {
   const value = readSingle(params, 'haunt');
   if (value === null || !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value)) return {};
   return { haunt: Number(value) };
+}
+
+function readView(params: URLSearchParams): Partial<DemoUrlParams> {
+  return readSingle(params, 'view') === 'scene' ? { view: 'scene' } : {};
 }
 
 function readSingle(params: URLSearchParams, key: string): string | null {

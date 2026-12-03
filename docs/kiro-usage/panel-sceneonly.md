@@ -1,0 +1,1 @@
+- 2026-12-03 | Kiro spec-driven panel implementation | Added scene-only URL/host view, repeat-click exorcism routing, accessible ghost evidence, and two captured demo states; 19 focused tests and 357 total tests passed.
