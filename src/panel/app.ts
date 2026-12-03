@@ -1,22 +1,26 @@
-import type {
-  Exorcism,
-  HostToPanel,
-  PipelineEvent,
-  SceneHandle,
-  SceneState,
-} from '../contracts';
+import type { Exorcism, HostToPanel, PipelineEvent } from '../contracts';
 import { demoSamples, findDemoSample } from '../samples';
 import { presentDemoPipelineAgents } from '../samples/demoPipeline';
-import { derivePanel, hauntChromeRatio, hauntRatio, withHauntOverride } from './derive';
-import { createScene, exorcise, hauntingAt, scan } from './engine';
+import { derivePanel, withHauntOverride } from './derive';
+import { exorcise, hauntingAt, scan } from './engine';
 import { bootPanel } from './boot';
-import { nextGhostId } from './keyboard';
+import {
+  activeGhostId,
+  applyChrome,
+  copyText,
+  declaredPanelView,
+  exposeMountedPanel,
+  focusGhost,
+  getReducedMotionQuery,
+  removeMountedPanel,
+} from './domUtils';
+import { handlePanelClick } from './panelClick';
+import { handlePanelKeyboard } from './panelKeyboard';
 import { createInitialPanelState, reducePanelState, type PanelState } from './state';
-import { renderExorcismDetail } from './ui/detail';
-import { renderDemoControls } from './ui/demoControls';
-import { renderPanelLayout } from './ui/layout';
+import { createScenePresenter } from './scenePresenter';
+import { toSceneState } from './sceneState';
 import { parseDemoUrlParams } from './urlParams';
-import { resolvePanelView, sceneCanvasSize, sceneGhostAction } from './sceneMode';
+import { resolvePanelView, sceneGhostAction } from './sceneMode';
 import demoRunsJsonl from '../samples/runs/demo.jsonl?raw';
 import {
   assignRecordedRuns,
@@ -48,27 +52,36 @@ const RECORDINGS: Readonly<Record<string, readonly PipelineEvent[]>> = {
 /** Mounts the shared panel app and exposes a small inspection handle for recordings. */
 export function mountPanel(root: HTMLElement): MountedPanel {
   let state = createInitialPanelState();
-  let scene: SceneHandle | null = null;
   let rotPlayback: RotPlayback | null = null;
   let replay: PipelineReplay | null = null;
   let replayRenderHandle: number | null = null;
   let activeExorcism: Exorcism | null = null;
   let errorMessage: string | null = null;
   let hauntOverride: number | null = null;
+  let stageHintVisible = true;
+  let exorcisedRuleFile: string | null = null;
   let sceneGhostClickInProgress = false;
   let destroyed = false;
 
   const urlParams = parseDemoUrlParams(window.location.search);
-  const panelView = resolvePanelView(urlParams.view, declaredPanelView());
+  const panelBoot = bootPanel({ onHostMessage: receiveHostMessage });
+  const panelView = resolvePanelView(urlParams.view, declaredPanelView(), panelBoot.mode);
+  const presenter = createScenePresenter({
+    root,
+    onGhostClick: handleSceneGhostClick,
+    onAgentClick: (agentId) => {
+      highlightAgent(root, derivePanel(state, hauntingAt).ghosts.map(({ ghost }) => ghost), agentId);
+    },
+  });
   const mediaQuery = getReducedMotionQuery();
   const onMotionChange = () => render();
-  const onWindowResize = () => applySceneSizing();
+  const onWindowResize = () => presenter.resize(panelView);
   mediaQuery?.addEventListener('change', onMotionChange);
   if (panelView === 'scene') window.addEventListener('resize', onWindowResize);
 
-  const panelBoot = bootPanel({ onHostMessage: receiveHostMessage });
   root.dataset.panelMode = panelBoot.mode;
   root.dataset.panelView = panelView;
+  if (isWebStage()) document.body.dataset.stageView = 'true';
   if (panelBoot.mode === 'web') initializeWebDemo(urlParams);
   render();
 
@@ -90,6 +103,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
         rotPlayback?.destroy();
         rotPlayback = null;
         activeExorcism = null;
+        exorcisedRuleFile = null;
         state = reducePanelState(state, {
           type: 'setScan',
           snapshot: message.snapshot,
@@ -129,6 +143,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     rotPlayback?.destroy();
     replay?.stop();
     activeExorcism = null;
+    exorcisedRuleFile = null;
     errorMessage = null;
     state = reducePanelState(state, { type: 'selectSample', sampleId: sample.id });
     const result = scan(sample.snapshot);
@@ -159,7 +174,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   function prepareRotPlayback(seconds?: number): void {
     if (state.scan === null || state.snapshot === null) return;
 
-    const durationMs = durationFromSeconds(seconds);
+    const durationMs = seconds === undefined ? ROT_DURATION_MS : seconds * 1000;
     const targetOffsetDays = requiredRotOffsetDays(state.scan, state.snapshot.scannedAt, hauntingAt);
     rotPlayback = createRotPlayback({
       targetOffsetDays,
@@ -182,7 +197,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     replay?.stop();
     replay = createPipelineReplay({
       events,
-      durationMs: durationFromSeconds(seconds),
+      durationMs: seconds === undefined ? ROT_DURATION_MS : seconds * 1000,
       onRuns: (runs) => {
         state = reducePanelState(state, {
           type: 'setRuns',
@@ -207,83 +222,28 @@ export function mountPanel(root: HTMLElement): MountedPanel {
 
   function render(): void {
     if (destroyed) return;
-    const liveCanvas = scene === null ? null : root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
-
     const derived = withHauntOverride(derivePanel(state, hauntingAt), hauntOverride);
-    const haunt = hauntRatio(derived.hauntedPercent);
-    document.body.style.setProperty('--haunt', `${haunt}`);
-    document.body.style.setProperty('--haunt-chrome', `${hauntChromeRatio(derived.hauntedPercent)}`);
-    document.body.dataset.hauntedChrome = haunt >= 0.4 ? 'true' : 'false';
-    const detail = panelView === 'scene' ? '' : renderExorcismDetail({
-      selectedGhost: derived.selectedGhost,
-      exorcism: activeExorcism,
-      canUndo: state.exorcismHistory.length > 0,
-    });
-    const demoControls = panelView === 'sidebar' && panelBoot.mode === 'web'
-      ? renderDemoControls({
-        samples: demoSamples,
-        selectedSampleId: state.sampleId,
-        rotState: rotPlayback?.state() ?? 'idle',
-      })
-      : '';
-    const error = panelView === 'scene' || errorMessage === null
-      ? ''
-      : `<p class="panel-error" role="alert">${errorMessage}</p>`;
-
-    root.innerHTML = `${renderPanelLayout({
+    applyChrome(derived.hauntedPercent);
+    presenter.render({
       derived,
+      sceneState: toSceneState(
+        state.scan?.agents ?? [],
+        derived,
+        state.exorcisedGhostIds,
+        mediaQuery?.matches ?? false,
+      ),
       isDemo: state.scan?.isDemo ?? false,
+      mode: panelBoot.mode,
       view: panelView,
-    })}${detail}${demoControls}${error}`;
-
-    if (!reuseScene(liveCanvas, derived)) mountScene(derived);
-    applySceneSizing();
-  }
-
-  /**
-   * Keeps the running scene (and its canvas backing store and animation clock)
-   * across panel re-renders: the fresh placeholder canvas is swapped for the live one.
-   */
-  function reuseScene(liveCanvas: HTMLCanvasElement | null, derived: ReturnType<typeof derivePanel>): boolean {
-    const placeholder = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
-    if (scene === null || liveCanvas === null || placeholder === null) {
-      scene?.destroy();
-      scene = null;
-      return false;
-    }
-    placeholder.replaceWith(liveCanvas);
-    scene.update(createSceneState(derived));
-    return true;
-  }
-
-  function mountScene(derived: ReturnType<typeof derivePanel>): void {
-    const canvas = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
-    if (canvas === null) return;
-
-    try {
-      scene = createScene(canvas);
-      scene.update(createSceneState(derived));
-      scene.onGhostClick(handleSceneGhostClick);
-      scene.onAgentClick((agentId) => {
-        highlightAgent(root, derivePanel(state, hauntingAt).ghosts.map(({ ghost }) => ghost), agentId);
-      });
-    } catch {
-      scene = null;
-      errorMessage = 'The haunted office scene could not be rendered.';
-      root.insertAdjacentHTML('beforeend', '<p class="panel-error" role="alert">The haunted office scene could not be rendered.</p>');
-    }
-  }
-
-  function createSceneState(derived: ReturnType<typeof derivePanel>): SceneState {
-    return {
-      agents: state.scan?.agents ?? [],
-      runtimes: derived.agents.map(({ agent, run }) => ({ agentId: agent.id, run })),
-      ghosts: derived.ghosts.map(({ ghost }) => ghost),
-      hauntings: derived.ghosts.map(({ haunting }) => haunting),
-      exorcised: [...state.exorcisedGhostIds],
-      selectedGhostId: state.selectedGhostId,
-      reducedMotion: mediaQuery?.matches ?? false,
-    };
+      samples: demoSamples,
+      selectedSampleId: state.sampleId,
+      rotState: rotPlayback?.state() ?? 'idle',
+      activeExorcism,
+      canUndo: state.exorcismHistory.length > 0,
+      errorMessage,
+      stageHintVisible,
+      exorcisedRuleFile,
+    });
   }
 
   function handleSceneGhostClick(ghostId: string): void {
@@ -291,6 +251,14 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     queueMicrotask(() => {
       sceneGhostClickInProgress = false;
     });
+    handleGhostClick(ghostId);
+  }
+
+  function handleGhostClick(ghostId: string): void {
+    if (isWebStage()) {
+      stageHintVisible = false;
+      exorcisedRuleFile = null;
+    }
     if (sceneGhostAction(panelView, state.selectedGhostId, ghostId) === 'exorcise') {
       exorciseGhost(ghostId);
       return;
@@ -299,20 +267,14 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   }
 
   function clearSceneSelection(): void {
+    if (isWebStage()) exorcisedRuleFile = null;
     if (state.selectedGhostId === null) return;
     state = reducePanelState(state, { type: 'select', ghostId: null });
     render();
   }
 
-  function applySceneSizing(): void {
-    if (panelView !== 'scene') return;
-    const frame = root.querySelector<HTMLElement>('.scene-frame--scene-only');
-    const canvas = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
-    if (frame === null || canvas === null) return;
-
-    const size = sceneCanvasSize(frame.clientWidth, frame.clientHeight);
-    canvas.style.width = `${size.width}px`;
-    canvas.style.height = `${size.height}px`;
+  function isWebStage(): boolean {
+    return panelBoot.mode === 'web' && panelView === 'scene';
   }
 
   function selectGhost(ghostId: string): void {
@@ -328,6 +290,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
 
     try {
       activeExorcism = exorcise(selected.ghost, state.snapshot);
+      if (isWebStage()) exorcisedRuleFile = selected.ghost.ruleFile;
       const result = panelBoot.bridge?.exorcise(ghostId);
       if (result?.ok === false) errorMessage = result.error;
       state = reducePanelState(state, { type: 'exorcise', ghostId });
@@ -339,44 +302,39 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   }
 
   function onClick(event: MouseEvent): void {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
+    handlePanelClick({
+      event,
+      view: panelView,
+      exorciseGhost,
+      undo: () => {
+        activeExorcism = null;
+        state = reducePanelState(state, { type: 'undo' });
+        render();
+      },
+      copyFix: () => void copyFix(),
+      closeStageNotice: () => {
+        exorcisedRuleFile = null;
+        render();
+      },
+      selectSample: (sampleId) => {
+        exorcisedRuleFile = null;
+        loadSample(sampleId);
+        render();
+      },
+      toggleRot: () => {
+        exorcisedRuleFile = null;
+        toggleRot();
+      },
+      selectGhost: handleGhostClick,
+      clearSceneSelection,
+      consumeSceneGhostClick,
+    });
+  }
 
-    const actionTarget = target.closest<HTMLElement>('[data-action]');
-    const action = actionTarget?.dataset.action;
-    if (action === 'exorcise') {
-      const ghostId = actionTarget?.dataset.ghostId ?? state.selectedGhostId;
-      if (ghostId !== null && ghostId !== undefined) exorciseGhost(ghostId);
-      return;
-    }
-    if (action === 'undo') {
-      activeExorcism = null;
-      state = reducePanelState(state, { type: 'undo' });
-      render();
-      return;
-    }
-    if (action === 'copy-fix') {
-      void copyFix();
-      return;
-    }
-    if (action === 'toggle-rot') {
-      toggleRot();
-      return;
-    }
-
-    const ghostButton = target.closest<HTMLElement>('[data-ghost-id]');
-    if (ghostButton?.dataset.ghostId !== undefined) {
-      selectGhost(ghostButton.dataset.ghostId);
-      return;
-    }
-
-    if (panelView === 'scene' && target.closest('#still-kiroween-scene') !== null) {
-      if (sceneGhostClickInProgress) {
-        sceneGhostClickInProgress = false;
-        return;
-      }
-      clearSceneSelection();
-    }
+  function consumeSceneGhostClick(): boolean {
+    if (!sceneGhostClickInProgress) return false;
+    sceneGhostClickInProgress = false;
+    return true;
   }
 
   function onChange(event: Event): void {
@@ -387,34 +345,17 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   }
 
   function onKeyDown(event: KeyboardEvent): void {
-    if (isEditableTarget(event.target)) return;
-    if (panelView === 'scene' && event.key === 'Escape') {
-      event.preventDefault();
-      clearSceneSelection();
-      return;
-    }
-    const derived = derivePanel(state, hauntingAt);
-    const ghostIds = derived.ghosts.map(({ ghost }) => ghost.id);
-
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const activeId = activeGhostId() ?? state.selectedGhostId;
-      const direction = event.key === 'ArrowDown' ? 'next' : 'previous';
-      focusGhost(nextGhostId(ghostIds, activeId, direction));
-      return;
-    }
-    if (event.key === 'Enter') {
-      const ghostId = activeGhostId() ?? state.selectedGhostId;
-      if (ghostId !== null) {
-        event.preventDefault();
-        selectGhost(ghostId);
-      }
-      return;
-    }
-    if (event.key.toLowerCase() === 'e' && state.selectedGhostId !== null) {
-      event.preventDefault();
-      exorciseGhost(state.selectedGhostId);
-    }
+    handlePanelKeyboard({
+      event,
+      view: panelView,
+      selectedGhostId: state.selectedGhostId,
+      ghostIds: derivePanel(state, hauntingAt).ghosts.map(({ ghost }) => ghost.id),
+      activeGhostId: activeGhostId(),
+      clearSelection: clearSceneSelection,
+      focusGhost: (ghostId) => focusGhost(root, ghostId),
+      selectGhost,
+      exorciseGhost,
+    });
   }
 
   function toggleRot(): void {
@@ -428,41 +369,9 @@ export function mountPanel(root: HTMLElement): MountedPanel {
 
   async function copyFix(): Promise<void> {
     const text = activeExorcism?.diff ?? '';
-    if (text === '') return;
-
-    try {
-      if (navigator.clipboard !== undefined) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-    } catch {
-      // The fallback is necessary in webviews without Clipboard permission.
-    }
-
-    const textarea = root.querySelector<HTMLTextAreaElement>('.exorcism-detail__copy-source');
-    if (textarea === null) {
-      errorMessage = 'Copy is unavailable in this browser.';
-      render();
-      return;
-    }
-    textarea.focus();
-    textarea.select();
-    if (!document.execCommand('copy')) {
-      errorMessage = 'Copy is unavailable in this browser.';
-      render();
-    }
-  }
-
-  function activeGhostId(): string | null {
-    const activeElement = document.activeElement;
-    if (!(activeElement instanceof HTMLElement)) return null;
-    return activeElement.dataset.ghostId ?? null;
-  }
-
-  function focusGhost(ghostId: string | null): void {
-    if (ghostId === null) return;
-    const buttons = [...root.querySelectorAll<HTMLElement>('[data-ghost-id]')];
-    buttons.find((button) => button.dataset.ghostId === ghostId)?.focus();
+    if (text === '' || await copyText(root, text)) return;
+    errorMessage = 'Copy is unavailable in this browser.';
+    render();
   }
 
   function destroy(): void {
@@ -476,42 +385,12 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     rotPlayback?.destroy();
     replay?.stop();
     if (replayRenderHandle !== null) window.clearTimeout(replayRenderHandle);
-    scene?.destroy();
+    presenter.destroy();
     document.body.style.removeProperty('--haunt');
     document.body.style.removeProperty('--haunt-chrome');
     delete document.body.dataset.hauntedChrome;
+    delete document.body.dataset.stageView;
     panelBoot.destroy();
     removeMountedPanel(mounted);
-  }
-}
-
-function durationFromSeconds(seconds: number | undefined): number {
-  return seconds === undefined ? ROT_DURATION_MS : seconds * 1000;
-}
-
-function declaredPanelView(): string | undefined {
-  return document.documentElement.dataset.view ?? document.body.dataset.view;
-}
-
-function getReducedMotionQuery(): MediaQueryList | null {
-  return typeof window === 'undefined' ? null : window.matchMedia('(prefers-reduced-motion: reduce)');
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  return target instanceof HTMLInputElement
-    || target instanceof HTMLTextAreaElement
-    || target instanceof HTMLSelectElement;
-}
-
-function exposeMountedPanel(mounted: MountedPanel): void {
-  Object.defineProperty(window, '__stillKiroween', {
-    configurable: true,
-    value: mounted,
-  });
-}
-
-function removeMountedPanel(mounted: MountedPanel): void {
-  if ((window as Window & { __stillKiroween?: MountedPanel }).__stillKiroween === mounted) {
-    delete (window as Window & { __stillKiroween?: MountedPanel }).__stillKiroween;
   }
 }

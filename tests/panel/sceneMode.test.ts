@@ -1,11 +1,16 @@
 import { resolvePanelView, sceneCanvasSize, sceneGhostAction } from '../../src/panel/sceneMode';
 
 describe('scene-only panel mode', () => {
-  it('uses the scene URL view and accepts host-declared scene markup', () => {
-    expect(resolvePanelView('scene', undefined)).toBe('scene');
-    expect(resolvePanelView(undefined, 'scene')).toBe('scene');
-    expect(resolvePanelView(undefined, undefined)).toBe('sidebar');
-    expect(resolvePanelView(undefined, 'sidebar')).toBe('sidebar');
+  it('uses the stage by default for the web demo while retaining explicit sidebar URLs', () => {
+    expect(resolvePanelView(undefined, undefined, 'web')).toBe('scene');
+    expect(resolvePanelView('sidebar', undefined, 'web')).toBe('sidebar');
+    expect(resolvePanelView('scene', undefined, 'web')).toBe('scene');
+  });
+
+  it('keeps the extension sidebar unless its editor markup requests the scene', () => {
+    expect(resolvePanelView(undefined, undefined, 'host')).toBe('sidebar');
+    expect(resolvePanelView(undefined, 'sidebar', 'host')).toBe('sidebar');
+    expect(resolvePanelView(undefined, 'scene', 'host')).toBe('scene');
   });
 
   it('exorcises when the scene selects the same ghost twice', () => {

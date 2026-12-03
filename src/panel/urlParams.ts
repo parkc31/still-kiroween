@@ -58,7 +58,8 @@ function readHaunt(params: URLSearchParams): Partial<DemoUrlParams> {
 }
 
 function readView(params: URLSearchParams): Partial<DemoUrlParams> {
-  return readSingle(params, 'view') === 'scene' ? { view: 'scene' } : {};
+  const value = readSingle(params, 'view');
+  return value === 'scene' || value === 'sidebar' ? { view: value } : {};
 }
 
 function readSingle(params: URLSearchParams, key: string): string | null {

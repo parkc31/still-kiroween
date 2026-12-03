@@ -62,7 +62,8 @@ function renderSceneDetails(derived: PanelDerived): string {
     const evidence = ghost.evidence.map(({ code, message, excerpt }) => (
       `${escapeHtml(code)}: ${escapeHtml(message)} Evidence: ${escapeHtml(excerpt)}`
     )).join(' ');
-    return `<li>${escapeHtml(ghost.ruleFile)}. ${haunting.stage}. ${evidence}</li>`;
+    const selected = ghost.id === derived.selectedGhost?.ghost.id;
+    return `<li><button type="button" class="stage-a11y__ghost" data-ghost-id="${escapeHtml(ghost.id)}" aria-pressed="${selected}">${escapeHtml(ghost.ruleFile)}. ${haunting.stage}. ${evidence}</button></li>`;
   }).join('');
   return `<ul>${rows}</ul>`;
 }

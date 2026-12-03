@@ -13,6 +13,11 @@ describe('demo URL parameters', () => {
     });
   });
 
+  it('accepts explicit scene and sidebar views for recording and regression links', () => {
+    expect(parseDemoUrlParams('?view=scene')).toEqual({ view: 'scene' });
+    expect(parseDemoUrlParams('?view=sidebar')).toEqual({ view: 'sidebar' });
+  });
+
   it('ignores unsupported, malformed, and repeated values', () => {
     expect(parseDemoUrlParams(
       '?sample=<script>&rot=yes&seconds=-2&replay=demo%2Fescape&select=%3Cimg%3E&sample=christmas-ready',

@@ -56,7 +56,7 @@ function renderFix(exorcism: Exorcism): string {
     <h3>${escapeHtml(exorcism.title)}</h3>
     <pre class="exorcism-detail__diff"><code>${escapeHtml(exorcism.diff)}</code></pre>
     <p>${escapeHtml(exorcism.note)}</p>
-    <textarea class="exorcism-detail__copy-source visually-hidden" aria-label="Fix to copy" readonly>${escapeHtml(exorcism.diff)}</textarea>
+    <textarea class="exorcism-detail__copy-source visually-hidden" data-copy-source aria-label="Fix to copy" readonly>${escapeHtml(exorcism.diff)}</textarea>
     <button type="button" class="exorcism-detail__action" data-action="copy-fix"${copyDisabled}>Copy fix</button>
   </div>`;
 }
