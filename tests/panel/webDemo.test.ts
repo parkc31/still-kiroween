@@ -1,10 +1,13 @@
 import { scan } from '../../src/panel/engine';
 import { fakeSnapshot } from '../../src/panel/fakes';
+import demoRunsJsonl from '../../src/samples/runs/demo.jsonl?raw';
 import {
   ROT_DURATION_MS,
+  assignRecordedRuns,
   createPipelineReplay,
   createRotPlayback,
   parsePipelineEvents,
+  previewPipelineRuns,
   requiredRotOffsetDays,
 } from '../../src/panel/webDemo';
 import { demoSamples, findDemoSample } from '../../src/samples';
@@ -51,6 +54,19 @@ describe('web demo helpers', () => {
     expect(scan(ready!.snapshot).ghosts).toEqual([]);
     expect(ready?.snapshot.files).not.toBe(fakeSnapshot.files);
     expect(findDemoSample('still-kiroween')?.snapshot.isDemo).toBe(false);
+  });
+
+  it('hydrates visible demo agents from the bundled recording before playback begins', () => {
+    const sample = findDemoSample('haunted-demo');
+    const agents = scan(sample!.snapshot).agents;
+    const preview = previewPipelineRuns(parsePipelineEvents(demoRunsJsonl), agents.length);
+    const runs = assignRecordedRuns(agents, preview);
+
+    expect(runs).toHaveLength(3);
+    expect(runs.every((run) => run.state === 'working' || run.state === 'waiting')).toBe(true);
+    expect(runs.every((run) => run.task !== null && run.task !== '')).toBe(true);
+    expect(runs.every((run) => run.tasksTotal > 0)).toBe(true);
+    expect(runs.map((run) => run.agent)).toEqual(['api-dev', 'planner', 'tester']);
   });
 
   it('finds the first day when a ghost reaches the final stage', () => {

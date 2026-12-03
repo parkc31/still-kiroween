@@ -7,14 +7,14 @@
   --clay-ink: #2d1f2c;
   --clay-evergreen: #226640;
   --clay-mint: #45c793;
-  --clay-coral: #d33c33;
+  --clay-coral: #b0101a;
   --horror-deep: #0a0706;
   --horror-muted: #2b1312;
   --horror-olive: #4b4429;
   --horror-bone: #cbb89a;
   --horror-red: #b0101a;
-  --panel-shadow: 0 10px 24px rgb(45 31 44 / 22%);
-  font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --haunt: 0;
+  --haunt-chrome: 0;
   color: var(--clay-cream);
   background: var(--clay-wall-dark);
 }
@@ -24,11 +24,32 @@
 }
 
 body {
+  --chrome-surface: color-mix(in srgb, #fbf1e1 calc((1 - var(--haunt-chrome)) * 100%), #15100e);
+  --chrome-row: color-mix(in srgb, #fffdf5 calc((1 - var(--haunt-chrome)) * 100%), #15100e);
+  --chrome-row-end: color-mix(in srgb, #f5dfc3 calc((1 - var(--haunt-chrome)) * 100%), #15100e);
+  --chrome-copy-base: color-mix(in srgb, var(--clay-ink) calc((1 - var(--haunt-chrome)) * 100%), var(--horror-bone));
+  --chrome-copy: color-mix(in srgb, var(--vscode-editor-foreground, var(--chrome-copy-base)) 22%, var(--chrome-copy-base));
+  --chrome-muted: color-mix(in srgb, #614c57 calc((1 - var(--haunt-chrome)) * 100%), var(--horror-bone));
+  --chrome-heading: color-mix(in srgb, var(--clay-wall-dark) calc((1 - var(--haunt-chrome)) * 100%), var(--horror-bone));
+  --chrome-border: color-mix(in srgb, transparent calc((1 - var(--haunt-chrome)) * 100%), var(--horror-muted));
+  --panel-shadow: 0 10px 24px rgb(45 31 44 / 22%);
+  --chrome-shadow: var(--panel-shadow);
   min-width: 280px;
   margin: 0;
+  color: var(--chrome-copy);
+  font-family: var(--vscode-font-family, system-ui);
   background:
-    radial-gradient(circle at 16% 0%, rgb(255 242 218 / 13%), transparent 35%),
-    linear-gradient(150deg, var(--clay-wall-light), var(--clay-wall-dark));
+    radial-gradient(circle at 16% 0%, rgb(255 242 218 / calc(13% * (1 - var(--haunt-chrome)))), transparent 35%),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--clay-wall-light) calc((1 - var(--haunt-chrome)) * 100%), #15100e),
+      color-mix(in srgb, var(--clay-wall-dark) calc((1 - var(--haunt-chrome)) * 100%), #0a0706)
+    );
+  transition: background 1.2s ease, color 1.2s ease;
+}
+
+body[data-haunted-chrome="true"] {
+  --chrome-shadow: 2px 2px 0 var(--horror-deep);
 }
 
 button,
@@ -43,6 +64,15 @@ progress {
   padding: 16px;
 }
 
+.panel-header,
+.panel-section {
+  border: 1px solid var(--chrome-border);
+  color: var(--chrome-copy);
+  background: var(--chrome-surface);
+  box-shadow: var(--chrome-shadow);
+  transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+}
+
 .panel-header {
   position: relative;
   display: flex;
@@ -51,13 +81,18 @@ progress {
   gap: 8px;
   padding: 14px 16px;
   border-radius: 20px;
-  color: var(--clay-ink);
-  background: radial-gradient(circle at 20% 15%, #fffdf5, var(--clay-cream) 68%);
-  box-shadow: var(--panel-shadow);
+}
+
+.panel-header__status,
+.panel-section h2,
+.exorcism-detail h3 {
+  font-family: "Arial Narrow", "Roboto Condensed", ui-monospace, monospace;
+  font-stretch: condensed;
 }
 
 .panel-header__status {
   margin: 0;
+  color: var(--chrome-heading);
   font-size: 0.8rem;
   font-weight: 900;
   letter-spacing: 0.11em;
@@ -93,10 +128,11 @@ progress {
 .scene-frame {
   margin: 14px 0;
   overflow: hidden;
-  border: 4px solid rgb(255 242 218 / 70%);
+  border: 4px solid color-mix(in srgb, rgb(255 242 218 / 70%) calc((1 - var(--haunt-chrome)) * 100%), var(--horror-muted));
   border-radius: 24px;
   background: var(--clay-floor-dark);
-  box-shadow: var(--panel-shadow);
+  box-shadow: var(--chrome-shadow);
+  transition: border-color 1.2s ease, box-shadow 1.2s ease;
 }
 
 [data-panel-mode='web'] .still-kiroween-panel {
@@ -123,14 +159,11 @@ progress {
   margin-top: 14px;
   padding: 16px;
   border-radius: 20px;
-  color: var(--clay-ink);
-  background: rgb(255 242 218 / 94%);
-  box-shadow: var(--panel-shadow);
 }
 
 .panel-section h2 {
   margin: 0 0 12px;
-  color: var(--clay-wall-dark);
+  color: var(--chrome-heading);
   font-size: 0.74rem;
   font-weight: 900;
   letter-spacing: 0.13em;
@@ -149,9 +182,12 @@ progress {
   display: grid;
   gap: 7px;
   padding: 11px 12px;
+  border: 1px solid var(--chrome-border);
   border-radius: 15px;
-  background: linear-gradient(145deg, #fffdf5, #f5dfc3);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 3px 8px rgb(45 31 44 / 12%);
+  color: var(--chrome-copy);
+  background: linear-gradient(145deg, var(--chrome-row), var(--chrome-row-end));
+  box-shadow: var(--chrome-shadow);
+  transition: background 1.2s ease, color 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
 }
 
 .agent-row__identity,
@@ -175,7 +211,7 @@ progress {
 .agent-row__model,
 .agent-row__task,
 .agent-row__progress span {
-  color: #614c57;
+  color: var(--chrome-muted);
   font-size: 0.76rem;
 }
 
@@ -185,11 +221,11 @@ progress {
   overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: #dcc5a9;
+  background: color-mix(in srgb, #dcc5a9 calc((1 - var(--haunt-chrome)) * 100%), var(--horror-muted));
 }
 
 .agent-row__progress progress::-webkit-progress-bar {
-  background: #dcc5a9;
+  background: color-mix(in srgb, #dcc5a9 calc((1 - var(--haunt-chrome)) * 100%), var(--horror-muted));
 }
 
 .agent-row__progress progress::-webkit-progress-value {
@@ -239,18 +275,19 @@ progress {
   width: 100%;
   justify-content: space-between;
   padding: 11px 12px;
-  border: 2px solid transparent;
+  border: 1px solid var(--chrome-border);
   border-radius: 15px;
-  color: inherit;
+  color: var(--chrome-copy);
   text-align: left;
   cursor: pointer;
-  background: linear-gradient(145deg, #fffdf5, #f5dfc3);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 3px 8px rgb(45 31 44 / 12%);
+  background: linear-gradient(145deg, var(--chrome-row), var(--chrome-row-end));
+  box-shadow: var(--chrome-shadow);
+  transition: background 1.2s ease, color 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
 }
 
 .ghost-row__button[aria-pressed="true"] {
-  border-color: var(--clay-wall-dark);
-  background: #f8d9c9;
+  border-color: var(--horror-red);
+  background: color-mix(in srgb, #f8d9c9 calc((1 - var(--haunt-chrome)) * 100%), var(--horror-muted));
 }
 
 .ghost-row__rule {
@@ -279,14 +316,14 @@ progress {
   margin: 0;
   padding: 12px;
   border-radius: 14px;
-  color: #294636;
+  color: color-mix(in srgb, #294636 calc((1 - var(--haunt-chrome)) * 100%), var(--horror-bone));
   font-weight: 800;
-  background: #d8f0dc;
+  background: color-mix(in srgb, #d8f0dc calc((1 - var(--haunt-chrome)) * 100%), var(--horror-muted));
 }
 
 .still-kiroween-panel[data-final-stage="true"] .scene-frame {
   border-color: var(--horror-red);
-  box-shadow: 0 10px 28px rgb(176 16 26 / 38%);
+  box-shadow: var(--chrome-shadow);
 }
 
 button:focus-visible {
@@ -340,7 +377,7 @@ button:focus-visible {
 
 .exorcism-detail h3 {
   margin: 0;
-  color: var(--clay-wall-dark);
+  color: var(--chrome-heading);
   font-size: 0.9rem;
 }
 
@@ -361,8 +398,10 @@ button:focus-visible {
 
 .exorcism-detail__evidence-item {
   padding: 10px;
+  border: 1px solid var(--chrome-border);
   border-radius: 12px;
-  background: #f5dfc3;
+  background: var(--chrome-row-end);
+  transition: background-color 1.2s ease, border-color 1.2s ease;
 }
 
 .exorcism-detail__evidence-item p {
@@ -372,7 +411,7 @@ button:focus-visible {
 }
 
 .exorcism-detail__line {
-  color: #614c57;
+  color: var(--chrome-muted);
   font-weight: 500;
 }
 
@@ -390,7 +429,7 @@ button:focus-visible {
 .demo-controls__rot,
 .demo-controls__select {
   min-height: 38px;
-  border: 0;
+  border: 1px solid var(--chrome-border);
   border-radius: 12px;
   font-weight: 900;
 }
@@ -401,13 +440,14 @@ button:focus-visible {
   padding: 9px 13px;
   color: var(--clay-cream);
   cursor: pointer;
-  background: var(--clay-wall-dark);
-  box-shadow: 0 3px 8px rgb(45 31 44 / 18%);
+  background: color-mix(in srgb, var(--clay-wall-dark) calc((1 - var(--haunt-chrome)) * 100%), var(--horror-red));
+  box-shadow: var(--chrome-shadow);
+  transition: background-color 1.2s ease, box-shadow 1.2s ease;
 }
 
 .exorcism-detail__action:hover,
 .demo-controls__rot:hover {
-  background: var(--clay-evergreen);
+  background: var(--horror-red);
 }
 
 .exorcism-detail__action:disabled,
@@ -430,7 +470,7 @@ button:focus-visible {
 
 .demo-controls__label {
   align-self: center;
-  color: #614c57;
+  color: var(--chrome-muted);
   font-size: 0.76rem;
   font-weight: 800;
 }
@@ -439,9 +479,10 @@ button:focus-visible {
   grid-column: 1;
   width: 100%;
   padding: 7px 10px;
-  color: var(--clay-ink);
-  background: #fffdf5;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%);
+  color: var(--chrome-copy);
+  background: var(--chrome-row);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+  transition: background-color 1.2s ease, color 1.2s ease;
 }
 
 .demo-controls__rot {
@@ -458,23 +499,8 @@ button:focus-visible {
   background: var(--horror-red);
 }
 
-/* Clicking a character in the scene points at what haunts it. */
+/* Clicking a character keeps the associated rule visible without animated red flashes. */
 .is-linked {
-  animation: linked-flash 1.6s ease-out;
-}
-
-@keyframes linked-flash {
-  0%, 30% {
-    box-shadow: 0 0 0 3px var(--horror-red), 0 3px 8px rgb(45 31 44 / 12%);
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent, 0 3px 8px rgb(45 31 44 / 12%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-linked {
-    animation: none;
-    outline: 3px solid var(--horror-red);
-  }
+  outline: 3px solid var(--horror-red);
+  outline-offset: 3px;
 }

@@ -1,0 +1,1 @@
+- 2026-12-03 | Spec-driven panel polish | Bound the panel chrome to the deterministic haunt ratio, hydrated three visible demo agents from the bundled JSONL record, and saved Cute/Final evidence screenshots | 2 new focused tests, 352 tests passed

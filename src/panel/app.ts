@@ -6,7 +6,7 @@ import type {
   SceneState,
 } from '../contracts';
 import { demoSamples, findDemoSample } from '../samples';
-import { derivePanel, withHauntOverride } from './derive';
+import { derivePanel, hauntChromeRatio, hauntRatio, withHauntOverride } from './derive';
 import { createScene, exorcise, hauntingAt, scan } from './engine';
 import { bootPanel } from './boot';
 import { nextGhostId } from './keyboard';
@@ -17,9 +17,11 @@ import { renderPanelLayout } from './ui/layout';
 import { parseDemoUrlParams } from './urlParams';
 import demoRunsJsonl from '../samples/runs/demo.jsonl?raw';
 import {
+  assignRecordedRuns,
   createPipelineReplay,
   createRotPlayback,
   parsePipelineEvents,
+  previewPipelineRuns,
   requiredRotOffsetDays,
   ROT_DURATION_MS,
   type PipelineReplay,
@@ -33,6 +35,8 @@ export interface MountedPanel {
 }
 
 const REPLAY_RENDER_MS = 250;
+const DEFAULT_RECORDING = 'demo';
+const DEFAULT_DEMO_SAMPLE = 'haunted-demo';
 
 /** Recorded pipeline runs bundled with the web demo (`?replay=demo`). */
 const RECORDINGS: Readonly<Record<string, readonly PipelineEvent[]>> = {
@@ -126,7 +130,18 @@ export function mountPanel(root: HTMLElement): MountedPanel {
       result: scan(sample.snapshot),
       today: sample.snapshot.scannedAt,
     });
+    hydrateDemoPipeline(sample.id);
     prepareRotPlayback(seconds);
+  }
+
+  function hydrateDemoPipeline(sampleId: string): void {
+    if (sampleId !== DEFAULT_DEMO_SAMPLE || state.scan === null) return;
+
+    const recordedRuns = previewPipelineRuns(RECORDINGS[DEFAULT_RECORDING] ?? [], state.scan.agents.length);
+    state = reducePanelState(state, {
+      type: 'setRuns',
+      runs: assignRecordedRuns(state.scan.agents, recordedRuns),
+    });
   }
 
   function prepareRotPlayback(seconds?: number): void {
@@ -157,7 +172,12 @@ export function mountPanel(root: HTMLElement): MountedPanel {
       events,
       durationMs: durationFromSeconds(seconds),
       onRuns: (runs) => {
-        state = reducePanelState(state, { type: 'setRuns', runs });
+        state = reducePanelState(state, {
+          type: 'setRuns',
+          runs: panelBoot.mode === 'web' && state.scan !== null
+            ? assignRecordedRuns(state.scan.agents, runs)
+            : runs,
+        });
         scheduleReplayRender();
       },
     });
@@ -178,6 +198,10 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     const liveCanvas = scene === null ? null : root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
 
     const derived = withHauntOverride(derivePanel(state, hauntingAt), hauntOverride);
+    const haunt = hauntRatio(derived.hauntedPercent);
+    document.body.style.setProperty('--haunt', `${haunt}`);
+    document.body.style.setProperty('--haunt-chrome', `${hauntChromeRatio(derived.hauntedPercent)}`);
+    document.body.dataset.hauntedChrome = haunt >= 0.4 ? 'true' : 'false';
     const detail = renderExorcismDetail({
       selectedGhost: derived.selectedGhost,
       exorcism: activeExorcism,
@@ -393,6 +417,9 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     replay?.stop();
     if (replayRenderHandle !== null) window.clearTimeout(replayRenderHandle);
     scene?.destroy();
+    document.body.style.removeProperty('--haunt');
+    document.body.style.removeProperty('--haunt-chrome');
+    delete document.body.dataset.hauntedChrome;
     panelBoot.destroy();
     removeMountedPanel(mounted);
   }

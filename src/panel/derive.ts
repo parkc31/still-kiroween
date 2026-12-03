@@ -29,6 +29,18 @@ const STAGE_RANK: Readonly<Record<Stage, number>> = {
   scary: 2,
 };
 
+/** Converts the header's integer percentage into the CSS `--haunt` range. */
+export function hauntRatio(hauntedPercent: number): number {
+  if (!Number.isFinite(hauntedPercent)) return 0;
+  return Math.min(1, Math.max(0, hauntedPercent / 100));
+}
+
+/** Starts the dark panel chrome only after the scary threshold. */
+export function hauntChromeRatio(hauntedPercent: number): number {
+  const ratio = hauntRatio(hauntedPercent);
+  return ratio <= 0.4 ? 0 : Math.min(1, (ratio - 0.4) / 0.6);
+}
+
 export function derivePanel(state: PanelState, hauntingAt: HauntingAtFn): PanelDerived {
   if (state.scan === null || state.today === null) return emptyDerived();
 
