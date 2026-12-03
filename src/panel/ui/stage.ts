@@ -6,6 +6,7 @@ import { renderStageGuide } from './stageGuide';
 
 const EXTENSION_URL = 'https://github.com/parkc31/still-kiroween#install-the-extension';
 const SELECTION_PROMPT = 'Click a wall prop.';
+const QUICK_FIX_NOTE = 'The Kiro IDE extension applies this as a Quick Fix to the real file.';
 const INTRODUCTION = "Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.";
 
 export interface StageProps {
@@ -57,9 +58,6 @@ function renderSelection(derived: PanelDerived): string {
 function renderControls(props: StageProps): string {
   const rotLabel = props.rotState === 'idle' ? 'Let it rot' : 'Reset rot';
   const rotDisabled = props.selectedSampleId === null ? ' disabled' : '';
-  const hint = props.hintVisible
-    ? '<p class="stage-dock__hint">Choose a wall prop once to inspect it, then again to exorcise it.</p>'
-    : '';
 
   return `<section class="stage-dock" aria-label="Web demo controls">
     <div class="stage-dock__controls">
@@ -69,9 +67,18 @@ function renderControls(props: StageProps): string {
       </select>
       <button type="button" class="stage-dock__rot" data-action="toggle-rot"${rotDisabled}>${rotLabel}</button>
     </div>
-    ${hint}
-    ${renderNotice(props.exorcism, props.exorcisedRuleFile)}
+    ${renderStatusSlot(props)}
   </section>`;
+}
+
+/** The hint and the exorcism notice share one slot, so neither can resize the fixed-height stage. */
+function renderStatusSlot(props: StageProps): string {
+  const notice = renderNotice(props.exorcism, props.exorcisedRuleFile);
+  if (notice !== '') return `<div class="stage-dock__status stage-dock__status--notice">${notice}</div>`;
+  if (!props.hintVisible) return '<div class="stage-dock__status"></div>';
+  return `<div class="stage-dock__status">
+    <p class="stage-dock__hint">Choose a wall prop once to inspect it, then again to exorcise it.</p>
+  </div>`;
 }
 
 function renderSampleOption(sample: DemoSample, selectedSampleId: string | null): string {
@@ -83,11 +90,10 @@ function renderNotice(exorcism: Exorcism | null, ruleFile: string | null): strin
   if (exorcism === null || ruleFile === null) return '';
 
   const copyDisabled = exorcism.diff.length === 0 ? ' disabled' : '';
+  const title = `Exorcised ${escapeHtml(fileName(ruleFile))} in this session.`;
   return `<aside class="stage-notice" aria-live="polite">
-    <div class="stage-notice__message">
-      <p><strong>Exorcised ${escapeHtml(fileName(ruleFile))} in this session.</strong></p>
-      <p>The Kiro IDE extension applies this as a Quick Fix to the real file.</p>
-    </div>
+    <p class="stage-notice__title" title="${title}"><strong>${title}</strong></p>
+    <p class="stage-notice__note" title="${QUICK_FIX_NOTE}">${QUICK_FIX_NOTE}</p>
     <textarea class="visually-hidden" data-copy-source aria-label="Fix to copy" readonly>${escapeHtml(exorcism.diff)}</textarea>
     <button type="button" class="stage-notice__copy-fix" data-action="copy-fix"${copyDisabled}>Copy fix</button>
     <button type="button" class="stage-notice__close" data-action="close-stage-notice">Dismiss</button>

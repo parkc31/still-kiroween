@@ -118,7 +118,10 @@ export function createScenePresenter({ root, onGhostClick, onAgentClick }: Scene
     canvas.style.height = `${size.height}px`;
   }
 
-  /** The web stage shrinks the frame to the fitted canvas, so no letterbox is left inside it. */
+  /**
+   * The web stage shrinks the frame to the fitted canvas, so no letterbox is left inside it.
+   * The fitted width is shared as a CSS variable so the evidence line and controls can align to it.
+   */
   function fitWebStageFrame(frame: HTMLElement, canvas: HTMLCanvasElement): void {
     const host = frame.parentElement ?? frame;
     const size = sceneCanvasSize(host.clientWidth, host.clientHeight);
@@ -126,6 +129,7 @@ export function createScenePresenter({ root, onGhostClick, onAgentClick }: Scene
       element.style.width = `${size.width}px`;
       element.style.height = `${size.height}px`;
     }
+    if (size.width > 0) root.style.setProperty('--stage-frame-width', `${size.width}px`);
   }
 
   function isWebStage(): boolean {

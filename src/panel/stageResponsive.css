@@ -26,11 +26,16 @@
   }
 
   .stage-dock__hint {
-    max-width: 42ch;
+    max-width: 32ch;
     text-align: right;
   }
 
-  .stage-notice {
+  /* Below the fixed-height breakpoint the page scrolls, so the notice takes its own row under the scene. */
+  .stage-dock__status--notice {
+    grid-column: 1 / -1;
+  }
+
+  .stage-topbar__selection {
     grid-column: 1 / -1;
   }
 }
@@ -82,11 +87,11 @@
   body[data-stage-view='true'] .stage-dock {
     align-items: end;
     padding-top: 10px;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
   }
 
   .stage-dock__controls {
-    grid-template-columns: minmax(210px, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .stage-dock__hint {
@@ -94,8 +99,31 @@
     text-align: right;
   }
 
+  /* The scene row is 1fr of a 100dvh grid. The slot takes the controls' height and its content is
+     positioned out of flow, so showing the notice can never shrink or move the scene. */
+  .stage-dock__status {
+    position: relative;
+    display: grid;
+    align-self: stretch;
+    align-content: end;
+    justify-items: end;
+  }
+
   .stage-notice {
-    grid-column: 1 / -1;
+    position: absolute;
+    inset: 0;
+    padding: 0 0 0 12px;
+    border-top: 0;
+    align-content: end;
+    gap: 6px 8px;
+    grid-template-areas:
+      "title title title"
+      "note copy close";
+    grid-template-rows: auto 40px;
+  }
+
+  .stage-notice__title {
+    line-height: 1.25;
   }
 
   body[data-stage-view='true'] .stage-guide {
@@ -136,11 +164,20 @@
 
   .stage-notice {
     align-items: stretch;
+    gap: 2px 8px;
+    grid-template-areas:
+      "title title"
+      "note note"
+      "copy close";
     grid-template-columns: 1fr 1fr;
   }
 
-  .stage-notice__message {
-    grid-column: 1 / -1;
+  .stage-notice__copy-fix {
+    margin-top: 6px;
+  }
+
+  .stage-notice__close {
+    margin-top: 6px;
   }
 }
 

@@ -112,4 +112,19 @@ describe('web demo stage', () => {
     expect(html).toContain('data-copy-source');
     expect(html).toContain('data-action="close-stage-notice"');
   });
+
+  it('renders the notice in the reserved status slot instead of the hint', () => {
+    const html = renderStageWith({ exorcism, exorcisedRuleFile: '.kiro/steering/code-style.md' });
+
+    expect(html).toContain('<div class="stage-dock__status stage-dock__status--notice"><aside class="stage-notice"');
+    expect(html).not.toContain('Choose a wall prop once to inspect it, then again to exorcise it.');
+    expect(html.match(/class="stage-dock__status/g)).toHaveLength(1);
+  });
+
+  it('keeps an empty status slot when neither the hint nor a notice is shown', () => {
+    const html = renderStageWith({ hintVisible: false });
+
+    expect(html).toContain('<div class="stage-dock__status"></div>');
+    expect(html).not.toContain('stage-notice');
+  });
 });

@@ -14,6 +14,7 @@ body[data-stage-view='true'] [data-panel-mode='web'][data-panel-view='scene'] {
   min-height: 100dvh;
   padding: 12px;
   gap: 12px;
+  align-content: start;
   grid-template-areas:
     "intro"
     "scene"
@@ -162,6 +163,15 @@ body[data-stage-view='true'] .scene-frame--scene-only canvas {
   box-shadow: none;
 }
 
+/* A height-limited scene is narrower than its column; the evidence line and controls follow
+   the fitted frame width that scenePresenter publishes, so their edges line up with the scene. */
+body[data-stage-view='true'] .stage-topbar__selection,
+body[data-stage-view='true'] .stage-dock {
+  width: var(--stage-frame-width, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
 body[data-stage-view='true'] .stage-dock {
   display: grid;
   min-width: 0;
@@ -184,6 +194,7 @@ body[data-stage-view='true'] .stage-dock {
   color: var(--sk-text-muted);
   font-size: 0.72rem;
   font-weight: 650;
+  line-height: 1.25;
 }
 
 .stage-dock__select,
@@ -232,29 +243,59 @@ body[data-stage-view='true'] .stage-dock {
   opacity: 0.55;
 }
 
+.stage-dock__status {
+  min-width: 0;
+}
+
 .stage-notice {
   display: grid;
   align-items: center;
   padding: 9px 0 0 12px;
   border-top: 1px solid var(--sk-line);
   border-left: 3px solid var(--sk-red);
-  gap: 8px;
+  gap: 2px 8px;
+  grid-template-areas:
+    "title copy close"
+    "note copy close";
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
-.stage-notice__message {
+.stage-notice__title,
+.stage-notice__note {
   min-width: 0;
-}
-
-.stage-notice__message p {
   margin: 0;
   color: var(--sk-text-muted);
   font-size: 0.72rem;
   line-height: 1.4;
 }
 
-.stage-notice__message strong {
+/* One line for the title; the full text stays in the title attribute and the DOM. */
+.stage-notice__title {
+  overflow: hidden;
+  grid-area: title;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-notice__title strong {
   color: var(--sk-text-strong);
+}
+
+.stage-notice__note {
+  display: -webkit-box;
+  overflow: hidden;
+  grid-area: note;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.stage-notice__copy-fix {
+  grid-area: copy;
+}
+
+.stage-notice__close {
+  grid-area: close;
 }
 
 .stage-notice__close {

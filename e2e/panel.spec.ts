@@ -37,6 +37,14 @@ function rectanglesDoNotOverlap(first: StageRect, second: StageRect): boolean {
     || first.top >= second.bottom;
 }
 
+/** Box in page coordinates, so scrolling a button into view does not read as a layout shift. */
+async function pageBox(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  return locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + window.scrollX, y: rect.top + window.scrollY, width: rect.width, height: rect.height };
+  });
+}
+
 async function activateSceneGhost(button: Locator): Promise<void> {
   await button.evaluate((element: HTMLElement) => element.click());
 }
@@ -297,6 +305,60 @@ for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]] as const) {
     expect(title?.startsWith('Selected evidence: ')).toBe(true);
     expect(await selection.textContent()).toContain(title?.slice('Selected evidence: '.length) ?? '<missing>');
     await expectNoLetterbox(page);
+  });
+}
+
+for (const [width, height] of [[1440, 900], [1024, 768], [1024, 640], [390, 844]] as const) {
+  test(`keeps the canvas box identical through select and exorcise at ${width}x${height}`, async ({ page }) => {
+    await openDemo(page, width, height);
+    const canvas = page.locator('#still-kiroween-scene');
+    const before = await pageBox(canvas);
+
+    const ghost = page.locator('.stage-a11y__ghost').first();
+    await activateSceneGhost(ghost);
+    await expectSelectedEvidence(page);
+    const selected = await pageBox(canvas);
+
+    await activateSceneGhost(ghost);
+    await expect(page.locator('.stage-notice')).toContainText('in this session');
+    await expect(page.locator('.stage-notice')).toContainText('The Kiro IDE extension applies this as a Quick Fix to the real file.');
+    await expect(page.getByRole('button', { name: 'Copy fix' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
+    const exorcised = await pageBox(canvas);
+
+    expect(before.width).toBeGreaterThan(0);
+    expect(selected).toEqual(before);
+    expect(exorcised).toEqual(before);
+    if (width >= 1180) await expectOneScreen(page);
+
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.locator('.stage-notice')).toHaveCount(0);
+    expect(await pageBox(canvas)).toEqual(before);
+  });
+}
+
+for (const [width, height] of [[1440, 900], [1024, 768]] as const) {
+  test(`aligns the evidence line and controls to a height-limited scene at ${width}x${height}`, async ({ page }) => {
+    await openDemo(page, width, height);
+    const edges = await page.evaluate(() => {
+      const edgesOf = (selector: string): { left: number; right: number } => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect();
+        if (rect === undefined) throw new Error(`Missing ${selector}`);
+        return { left: rect.left, right: rect.right };
+      };
+      return {
+        canvas: edgesOf('#still-kiroween-scene'),
+        column: edgesOf('.still-kiroween-panel--scene-only'),
+        selection: edgesOf('.stage-topbar__selection'),
+        dock: edgesOf('.stage-dock'),
+      };
+    });
+
+    expect(edges.canvas.right - edges.canvas.left).toBeLessThan(edges.column.right - edges.column.left);
+    for (const part of [edges.selection, edges.dock]) {
+      expect(Math.abs(part.left - edges.canvas.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(part.right - edges.canvas.right)).toBeLessThanOrEqual(1);
+    }
   });
 }
 
