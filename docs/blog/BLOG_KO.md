@@ -15,6 +15,8 @@ Still Kiroween은 이런 죽은 규칙을 찾아서 크리스마스 사무실의
 ![같은 방, 죽은 규칙 다섯 개를 몇 주 방치한 뒤. 4톤 디더가 방을 덮고 빙의된 에이전트의 눈이 붉게 빛난다](https://raw.githubusercontent.com/parkc31/still-kiroween/main/docs/readme/stage-3-final.png)
 *같은 파일, 다른 날짜.*
 
+!youtube[0Zzu_he2oh8]
+
 나만 겪는 문제인지 궁금해서 `.kiro/` 폴더가 있는 공개 저장소 146개를 검사해 봤더니 **101개(69%)에서 죽은 규칙이 하나 이상 나왔다.** 제일 흔한 건 지워진 파일을 가리키는 규칙(52%)이었다.
 
 이 글은 기능 설명보다 이걸 어떻게 만들었는지에 대한 이야기다.
