@@ -4,6 +4,7 @@ import type { HostToPanel } from '../../src/contracts.js';
 import {
   PanelProvider,
   buildPanelHtml,
+  withDeclaredView,
   dispatchPanelMessage,
   parsePanelMessage
 } from '../../src/extension/panelProvider.js';
@@ -220,5 +221,14 @@ describe('PanelProvider', () => {
     await provider.sendExorcised('ghost-2');
     expect(sidebar.posted).toHaveLength(2);
     expect(tab.posted).toHaveLength(1);
+  });
+});
+describe('withDeclaredView', () => {
+  it('adds data-view only for the scene view and never twice', () => {
+    const html = '<!doctype html><html lang="en"><head></head></html>';
+    expect(withDeclaredView(html, 'sidebar')).toBe(html);
+    const scene = withDeclaredView(html, 'scene');
+    expect(scene).toContain('<html lang="en" data-view="scene">');
+    expect(withDeclaredView(scene, 'scene')).toBe(scene);
   });
 });

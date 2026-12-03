@@ -146,6 +146,15 @@ export async function dispatchPanelMessage(
   return applied !== false;
 }
 
+/** Marks the document so the panel app starts in scene-only mode. */
+export function withDeclaredView(html: string, view: 'sidebar' | 'scene'): string {
+  if (view !== 'scene') return html;
+  return html.replace(/<html\b([^>]*)>/i, (_match, attributes: string) =>
+    /\bdata-view\s*=/i.test(attributes)
+      ? _match
+      : `<html${attributes} data-view="scene">`
+  );
+}
 function defaultIndexHtml(context: vscode.ExtensionContext): string {
   return readFileSync(context.asAbsolutePath('dist/index.html'), 'utf8');
 }
@@ -190,7 +199,8 @@ export class PanelProvider implements vscode.WebviewViewProvider {
   /** Wires a webview (sidebar view or editor tab) to this provider. */
   public attachWebview(
     webview: vscode.Webview,
-    onDispose: vscode.Event<void>
+    onDispose: vscode.Event<void>,
+    view: 'sidebar' | 'scene' = 'sidebar'
   ): void {
     const { context, vscodeApi } = this.options;
     const distUri = vscodeApi.joinPath(context.extensionUri, 'dist');
@@ -199,7 +209,7 @@ export class PanelProvider implements vscode.WebviewViewProvider {
       enableScripts: true,
       localResourceRoots: [distUri]
     };
-    webview.html = this.renderHtml(webview);
+    webview.html = withDeclaredView(this.renderHtml(webview), view);
     webview.onDidReceiveMessage((message: unknown) => {
       void this.handleMessage(message);
     });

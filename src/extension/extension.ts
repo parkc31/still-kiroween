@@ -296,7 +296,7 @@ export function activate(context: vscode.ExtensionContext): void {
         { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false },
         { retainContextWhenHidden: true }
       );
-      panelProvider.attachWebview(tab.webview, tab.onDidDispose);
+      panelProvider.attachWebview(tab.webview, tab.onDidDispose, 'scene');
     }),
     vscode.commands.registerCommand('stillKiroween.rescan', () => refresh()),
     vscode.commands.registerCommand('stillKiroween.exorcise', () => exorciseCurrent()),
