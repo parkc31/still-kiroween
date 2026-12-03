@@ -7,13 +7,13 @@
 - [ ] 영상: 3분 미만, YouTube 공개, 실제 기기(Kiro IDE)에서 동작, 허락 없는 음악·상표 없음
 - [ ] 텍스트 설명: `DEVPOST.md`
 - [ ] Kiro 활용 글: `KIRO_WRITEUP.md`
-- [ ] 기존 작업 공개: README `Disclosure` 절 (ECC 스타터, Claude와 준비한 환경)
+- [ ] 기존 작업 공개: README `Disclosure` 절 (ECC 스타터 설정)
 - [ ] 영어 (자막·문서 모두)
 - [ ] 부문: Costume Contest
 
 ## 보너스
 - [ ] 학생상: LinkedIn `linkedin.com/in/chan-park-937b113b2`, 학교 이메일(@mju.ac.kr), 학년, 학위(Bachelor's), 학교(Myongji University). 재학증명서 PDF 준비
-- [ ] 블로그: dev.to 공개, "written as part of the Kiroween 2026 hackathon" 문장, URL 추가 (`docs/blog/DRAFT_EN.md`)
+- [ ] 블로그: dev.to 공개, "written as part of the Kiroween 2026 hackathon" 문장, URL 추가 (`docs/blog/BLOG_EN.md`)
 - [ ] Social Blitz: `#KiroweenHackathon26`로 시작하는 직접 쓴 글, 링크 추가 (`SOCIAL.md`)
 - [ ] Best Demo: 별도 신청 없음 (발표 점수로 자동)
 

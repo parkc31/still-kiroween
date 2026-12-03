@@ -80,7 +80,7 @@ The blog post covers the rest of the failures and what caused them.
 - A field study on public data: 69% of 146 repos had a dead rule. The study is reproducible with `scripts/field-study.sh`, and only aggregates are published.
 - A working extension built almost entirely by agents, with logs that show exactly where a human stepped in.
 - Guard rails that caught real problems: a broken build before the next task, and 5 stalls stopped automatically. They also made mistakes, which I report too: 1 false integrity alarm, and 6 scope flags, of which 5 were tool output and 1 was a regenerated sample file.
-- It scans itself. The web demo's **This repository (dogfood)** tab shows the ghosts in this repo: on Dec 3, 8 starter agent profiles that Kiro will rewrite on their next load, and 1 pre-1.0 hook.
+- It scans itself. On Dec 3 its self-scan found 9 ghosts in this repo: 8 starter agent profiles with old `allowedTools` blocks, and 1 pre-1.0 hook. The 8 profiles were exorcised; the web demo's **This repository (dogfood)** tab shows the hook that is left.
 
 ## What we learned
 - Controlling agents is mostly about making "done" checkable: a command per task, owned folders, deny rules, and a harness that does not take the agent's word.

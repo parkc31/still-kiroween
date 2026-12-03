@@ -1,0 +1,1427 @@
+{
+  "scannedAt": "2026-12-03",
+  "n": 146,
+  "haunted": 101,
+  "byCode": {
+    "dead-path": 76,
+    "legacy-hook": 39,
+    "broken-hook": 2,
+    "legacy-agent": 18,
+    "zero-match": 9
+  },
+  "rows": [
+    {
+      "repo": "ASUCICREPO/cdk_rag_sample",
+      "ghosts": 3,
+      "codes": {
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "Allrounder687/music-player-app",
+      "ghosts": 1,
+      "codes": {
+        "legacy-hook": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "AmadeusITGroup/ai-primitives-hub",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "ArcaneAIAutomation/Agents.MD",
+      "ghosts": 7,
+      "codes": {
+        "dead-path": 31
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 7
+    },
+    {
+      "repo": "AryanSaxenaa/LLM-Inference-Provider-Referee",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 6
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "Ashi-10101/stitched-patient",
+      "ghosts": 5,
+      "codes": {
+        "broken-hook": 4,
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Bestehorn/LLMManager",
+      "ghosts": 10,
+      "codes": {
+        "legacy-hook": 6,
+        "dead-path": 9
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 10
+    },
+    {
+      "repo": "BrandonDuran927/kiro-agent-orchestration",
+      "ghosts": 8,
+      "codes": {
+        "legacy-agent": 8
+      },
+      "possessed": 8,
+      "agents": 8,
+      "finalStage": 8
+    },
+    {
+      "repo": "CS-Kmkm/kmkm-page",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Chillbruhhh/Agentic-Memory-Protocol",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 4
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "ClickHouse/clickhouse-kiro-power",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "DHRUVvkdv/sarva",
+      "ghosts": 3,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 20
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "Danacod991/Agentcore5",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 14
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "EcoPasteHub/EcoPaste",
+      "ghosts": 5,
+      "codes": {
+        "legacy-agent": 4,
+        "legacy-hook": 1
+      },
+      "possessed": 4,
+      "agents": 4,
+      "finalStage": 5
+    },
+    {
+      "repo": "Eminence-bit/Nexus",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "FeexSystems/VYRA-LABS",
+      "ghosts": 5,
+      "codes": {
+        "legacy-hook": 3,
+        "dead-path": 10
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 5
+    },
+    {
+      "repo": "Fixo-NZ/laravel_admin_api",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Fuuaad05/page-100",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "GabrieleTronchin/OrderMicroserviceMessagingLab",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "GetPullRequest/Sia",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 2
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "Gregory-Ledray/transcribecare",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "Gustavolskw/FinancialAppNew",
+      "ghosts": 17,
+      "codes": {
+        "legacy-agent": 13,
+        "dead-path": 10
+      },
+      "possessed": 13,
+      "agents": 20,
+      "finalStage": 17
+    },
+    {
+      "repo": "HNULS-LabHub/HNULS-KnowledgeDatabase",
+      "ghosts": 3,
+      "codes": {
+        "dead-path": 29
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "HaoNgo232/agent-bridge-kit",
+      "ghosts": 22,
+      "codes": {
+        "legacy-agent": 21,
+        "dead-path": 2
+      },
+      "possessed": 21,
+      "agents": 21,
+      "finalStage": 22
+    },
+    {
+      "repo": "Harpita-P/Kiro-InteractionKit",
+      "ghosts": 6,
+      "codes": {
+        "legacy-hook": 3,
+        "dead-path": 13
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 6
+    },
+    {
+      "repo": "HerringtonDarkholme/megarepo",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 5
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "HianSoares/KiroBridgerMCP",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 4,
+      "finalStage": 0
+    },
+    {
+      "repo": "HsiehShuJeng/scott-edge-extensions",
+      "ghosts": 1,
+      "codes": {
+        "legacy-hook": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "Husssein007/TMcreation",
+      "ghosts": 1,
+      "codes": {
+        "legacy-hook": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "JMRMEDEV/featureflagify",
+      "ghosts": 5,
+      "codes": {
+        "legacy-agent": 5
+      },
+      "possessed": 5,
+      "agents": 5,
+      "finalStage": 0
+    },
+    {
+      "repo": "Jaswetz/job-tracker",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 14
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "JefroB/SubAgentCoder",
+      "ghosts": 8,
+      "codes": {
+        "legacy-hook": 5,
+        "dead-path": 5,
+        "zero-match": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 7
+    },
+    {
+      "repo": "Jiyungi/playtest-studio",
+      "ghosts": 4,
+      "codes": {
+        "legacy-hook": 4
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 4
+    },
+    {
+      "repo": "JonaRivera-RB/-Super-Fitness-Coach-App",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "KBhatti71/WADEPS-RTTM",
+      "ghosts": 1,
+      "codes": {
+        "legacy-hook": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "KirByteBi/Glob-Defenders",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "LZong-tw/sudoku",
+      "ghosts": 7,
+      "codes": {
+        "legacy-hook": 7
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 7
+    },
+    {
+      "repo": "Liu-Shuaiwen/monorepo",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "ManishModak/necro-pet",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "Mikebrooke65/WCR-Football-App",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Minglink/Automaticfree",
+      "ghosts": 4,
+      "codes": {
+        "dead-path": 8
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 4
+    },
+    {
+      "repo": "Muhammadkafaby/scrapingData-X",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Muzaffar-Softwares/sevengates-2025-08",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Nnaory/lore",
+      "ghosts": 10,
+      "codes": {
+        "dead-path": 91
+      },
+      "possessed": 4,
+      "agents": 4,
+      "finalStage": 0
+    },
+    {
+      "repo": "Noksa/gokeenapi",
+      "ghosts": 4,
+      "codes": {
+        "dead-path": 8
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "NsideTech/monpetitbiz",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "OvidiuGangalic/Graveyard",
+      "ghosts": 5,
+      "codes": {
+        "dead-path": 38,
+        "zero-match": 1
+      },
+      "possessed": 5,
+      "agents": 5,
+      "finalStage": 0
+    },
+    {
+      "repo": "PRIEST099/unseen",
+      "ghosts": 5,
+      "codes": {
+        "dead-path": 11,
+        "zero-match": 1
+      },
+      "possessed": 4,
+      "agents": 4,
+      "finalStage": 0
+    },
+    {
+      "repo": "Pedriux0/flappy-kiro",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "RanArino/demo",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Rock-Your-Day/WebDav",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 7
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "SHYAMSUNDAR2396/RankAI",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "SMA-UII-Yogyakarta/SMA-UII-Yogyakarta.github.io",
+      "ghosts": 23,
+      "codes": {
+        "legacy-hook": 12,
+        "dead-path": 53
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 23
+    },
+    {
+      "repo": "Stark-X/tunnel",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 2
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "SudoWalkingTree/Web-Based-ToDo-List",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "Tharun1823/Airbnb_clone_wanderlust",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "UsernameTron/claude-code-arsenal",
+      "ghosts": 27,
+      "codes": {
+        "legacy-agent": 16,
+        "legacy-hook": 9,
+        "zero-match": 2
+      },
+      "possessed": 16,
+      "agents": 16,
+      "finalStage": 25
+    },
+    {
+      "repo": "agentic-reserve/agentic-reserve-system",
+      "ghosts": 1,
+      "codes": {
+        "legacy-hook": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "akram0zaki/repcue",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 6
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "albertinopadin/ToyFlightSimulator",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 5
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "alessaest/kiro-workshop",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "anggagewor/personal",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 2
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "annu12340/Kiro-hackathon",
+      "ghosts": 9,
+      "codes": {
+        "legacy-hook": 8,
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 9
+    },
+    {
+      "repo": "appclawhq/AppClaw",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 25
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "awesomized/crc-fast-rust",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "aws-samples/sample-Kiro-Security-Hub-Remediation-skill",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "azurekiln2333/azurekiln-ai-station-hub",
+      "ghosts": 5,
+      "codes": {
+        "legacy-agent": 4,
+        "legacy-hook": 1
+      },
+      "possessed": 4,
+      "agents": 4,
+      "finalStage": 0
+    },
+    {
+      "repo": "barumi-acs/PlanIt-FE",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "bippa0/Multi-Agent-AI-Swarm",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "btajp/isms-guide",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "buildswithadnan/Habbit-Tracker",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "burgebj/claude_everything",
+      "ghosts": 27,
+      "codes": {
+        "legacy-agent": 16,
+        "legacy-hook": 9,
+        "zero-match": 2
+      },
+      "possessed": 16,
+      "agents": 16,
+      "finalStage": 25
+    },
+    {
+      "repo": "bypptech/xCockpit",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 2
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "bytesbyankit/btst-stock-screener",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "cancleeric/trustforge",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "cetko4/sdp-powered-by-ai-agents-aleksandar-cetkovic",
+      "ghosts": 1,
+      "codes": {
+        "legacy-agent": 1
+      },
+      "possessed": 1,
+      "agents": 5,
+      "finalStage": 1
+    },
+    {
+      "repo": "cgfsth/HelmQuest-Final",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "changshapeterliu-coder/radar-report-platform",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "charles7x0/tsc-print-service",
+      "ghosts": 7,
+      "codes": {
+        "legacy-hook": 4,
+        "dead-path": 15
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 7
+    },
+    {
+      "repo": "cheongcode/GrimoireStack",
+      "ghosts": 3,
+      "codes": {
+        "legacy-hook": 2,
+        "zero-match": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "compiler-aditya/bound",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "consuelohq/openengineer",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "coralst/learn-kiro",
+      "ghosts": 8,
+      "codes": {
+        "legacy-hook": 7,
+        "dead-path": 1
+      },
+      "possessed": 6,
+      "agents": 6,
+      "finalStage": 8
+    },
+    {
+      "repo": "coreyalejandro/clarity-ai",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 2
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "d-smith/piggy-bank-app",
+      "ghosts": 5,
+      "codes": {
+        "legacy-agent": 5
+      },
+      "possessed": 5,
+      "agents": 5,
+      "finalStage": 5
+    },
+    {
+      "repo": "damonsummers/MCP-Server-Threat-Modelling",
+      "ghosts": 1,
+      "codes": {
+        "legacy-agent": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "danjger/ReviewLens-AI",
+      "ghosts": 4,
+      "codes": {
+        "broken-hook": 5,
+        "dead-path": 8
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "devgunnu/kirohack",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "ekicyou/ekicyou.github.io",
+      "ghosts": 3,
+      "codes": {
+        "dead-path": 31
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "elenavanengelenmaslova/mocknest-serverless",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 6
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "ernestoho/Spot-the-Fake-Finance",
+      "ghosts": 5,
+      "codes": {
+        "legacy-hook": 4,
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 5
+    },
+    {
+      "repo": "evermbr/notes-api",
+      "ghosts": 5,
+      "codes": {
+        "legacy-agent": 4,
+        "dead-path": 1
+      },
+      "possessed": 11,
+      "agents": 11,
+      "finalStage": 1
+    },
+    {
+      "repo": "example42/pabawi",
+      "ghosts": 16,
+      "codes": {
+        "legacy-agent": 1,
+        "legacy-hook": 10,
+        "dead-path": 12
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 16
+    },
+    {
+      "repo": "facka/tomation",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "glucn/bucky",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 8
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "growilabs/growi",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 13
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "gustavomoises/dayforce",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "gwozai/kiro-test",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "jahu00/SmallHax.SharkGame",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "kreuzhofer/second-brain",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "kuettai/unlock-cloud",
+      "ghosts": 10,
+      "codes": {
+        "legacy-agent": 10
+      },
+      "possessed": 10,
+      "agents": 10,
+      "finalStage": 10
+    },
+    {
+      "repo": "longer008/watch-sentinel",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "ma-garin/my_forward",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "manatago/gion",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 6
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "masanori-satake/C2M-Export",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 8
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "mjones3/kiro-ui-poc",
+      "ghosts": 1,
+      "codes": {
+        "zero-match": 1
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "mojomast/devussy-testing",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "mretallack/SlimBook",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "msrparadesi/r2r-khaki-legal-defense",
+      "ghosts": 3,
+      "codes": {
+        "legacy-hook": 2,
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "neikiri/python-handbook",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "onap/cps",
+      "ghosts": 1,
+      "codes": {
+        "legacy-agent": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "prattikkk/alpha",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 4
+      },
+      "possessed": 2,
+      "agents": 2,
+      "finalStage": 1
+    },
+    {
+      "repo": "rafaelminatto1/fisioflow",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "ravindu-sliit/accessitrade",
+      "ghosts": 12,
+      "codes": {
+        "legacy-agent": 12
+      },
+      "possessed": 12,
+      "agents": 17,
+      "finalStage": 0
+    },
+    {
+      "repo": "razhzq/canopy-agent",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "reymarkjpanes/LeadCRM",
+      "ghosts": 7,
+      "codes": {
+        "legacy-hook": 2,
+        "dead-path": 34
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 7
+    },
+    {
+      "repo": "ricardocr18/cursoAWS_Henrylle",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "riccorohl/trading-journal",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 16
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "rish2jain/RedditKiro",
+      "ghosts": 17,
+      "codes": {
+        "legacy-hook": 17
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 17
+    },
+    {
+      "repo": "rmems/silicon-bridge",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "roberthsu2003/google_app_script",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "romanchaa997/cartshield-preflight-mvp",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "ruan-cat/notes",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 2
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "rwang5688/inventrix-code",
+      "ghosts": 15,
+      "codes": {
+        "dead-path": 109
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 15
+    },
+    {
+      "repo": "ryancormack/kiro-kantoku",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 2
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "salmgazer/atf-acmp",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "satoshi256kbyte/goal-mandala",
+      "ghosts": 17,
+      "codes": {
+        "legacy-agent": 1,
+        "legacy-hook": 3,
+        "dead-path": 38,
+        "zero-match": 7
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 14
+    },
+    {
+      "repo": "sebastiankasprzak/pocketsmith-ynab-webapp",
+      "ghosts": 3,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 7
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "shettydev/mukti",
+      "ghosts": 3,
+      "codes": {
+        "dead-path": 17
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 3
+    },
+    {
+      "repo": "smart-campus-ai/smart-campus-ai",
+      "ghosts": 2,
+      "codes": {
+        "dead-path": 2
+      },
+      "possessed": 7,
+      "agents": 11,
+      "finalStage": 0
+    },
+    {
+      "repo": "smoketurner/devbox",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 3
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "speedscale/microsvc",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "sumitdas1984/MonsterQuest",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "taroho/honeywatch",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "thedatawithjose/thedatawithjose.github.io",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "thetireddude/new-news-ai-kirohacks-2026",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "tinesoft/nxrocks",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "trastanechora/x-creator",
+      "ghosts": 2,
+      "codes": {
+        "legacy-hook": 1,
+        "dead-path": 1
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 2
+    },
+    {
+      "repo": "waterlilyllc/zaikoban",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 4
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "wearepencilz/rhubarbe",
+      "ghosts": 7,
+      "codes": {
+        "legacy-hook": 3,
+        "dead-path": 15
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 7
+    },
+    {
+      "repo": "xinzzu/Memoria",
+      "ghosts": 4,
+      "codes": {
+        "legacy-hook": 3,
+        "dead-path": 11
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "xtergo/robotframework-trace-report",
+      "ghosts": 1,
+      "codes": {
+        "dead-path": 2
+      },
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 1
+    },
+    {
+      "repo": "yashrathi-git/portfolioly",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "yosalama/kiro-fic-agents",
+      "ghosts": 13,
+      "codes": {
+        "legacy-agent": 12,
+        "dead-path": 2
+      },
+      "possessed": 12,
+      "agents": 12,
+      "finalStage": 13
+    },
+    {
+      "repo": "yoshidashingo/getting-started-with-kiro",
+      "ghosts": 0,
+      "codes": {},
+      "possessed": 0,
+      "agents": 1,
+      "finalStage": 0
+    },
+    {
+      "repo": "yvthepief/kiro-configs",
+      "ghosts": 25,
+      "codes": {
+        "legacy-hook": 18,
+        "dead-path": 4,
+        "zero-match": 5
+      },
+      "possessed": 1,
+      "agents": 1,
+      "finalStage": 21
+    }
+  ]
+}

@@ -53,7 +53,7 @@
 | 체크포인트 리뷰 | `docs/reviews/` | reviewer 에이전트 |
 | 커밋 이력 | git | 에이전트 (`feat(<spec>): ...`) |
 | 숫자표 | `docs/PIPELINE_REPORT.md` | `npm run report` |
-| 기획·결정 | Notion 허브 (결정 로그, Ideation) | 사람 + Claude |
+| 기획·결정 | Notion 허브 (결정 로그, Ideation) | 사람 |
 
 ## 2026-11-27 (오후) — 실행 전 점검에서 찾은 것
 - 공식 문서를 다시 읽다가 발견: **이름 없는 headless 실행은 V2 하네스** → 우리가 V3 형식으로 쓴 deny 규칙이 통째로 무시될 뻔했다. 실행 전에 잡았다. (블로그 소재: "통제 장치는 실제로 켜졌는지 확인해야 통제다")
