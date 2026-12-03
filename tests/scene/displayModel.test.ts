@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import { demoStates } from '../../src/scene/demo-state';
 import { displayModel } from '../../src/scene/displayModel';
 import { renderFrame } from '../../src/scene/render';
-import { agentAccent, mascotFamily, pebbleVariant } from '../../src/scene/skins/clay-image/mascots';
+import { mascotFamily, pebbleVariant } from '../../src/scene/skins/clay-image/mascots';
 import { placeholderSkin } from '../../src/scene/skins/placeholder';
 
 function context(): CanvasRenderingContext2D {
@@ -37,14 +37,12 @@ describe('scene model presentation', () => {
     expect(labels.every((label) => Array.from(label).length === 3)).toBe(true);
   });
 
-  it('keeps mascot selection on the original model and gives peer agents distinct accents', () => {
+  it('keeps mascot selection on the original model name', () => {
     const looks = [0, 1, 2].map((index) => ({
       agentId: `agent-${index}`, displayName: `Agent ${index}`, model: 'GPT-5.6 Sol', index,
     }));
 
     expect(looks.map(mascotFamily)).toEqual(['pebble', 'pebble', 'pebble']);
     expect(looks.map((look) => pebbleVariant(look.model))).toEqual(['sun', 'sun', 'sun']);
-    expect(new Set(looks.map((look) => agentAccent(look.index))).size).toBe(3);
-    expect(agentAccent(1)).toBe(agentAccent(1));
   });
 });

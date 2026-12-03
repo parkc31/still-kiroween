@@ -23,3 +23,4 @@
 - 2026-12-02 | scene 배치·애니메이션·상호작용(사람 지시, 기능 동결 예외) | 캐릭터를 책상 왼쪽 바닥에 세우는 A안, 4~6명은 뒷줄(0.74배·어둡게)/앞줄 2줄, 숨쉬기·클릭 찌그러짐·오염 떨림·소품 흔들림·트리 전구·창밖 눈·모니터 깜빡임·호버 말풍선·퇴마 반짝이+화면 흔들림, 30fps 제한. layout 테스트의 "책상 전체 등간격"은 "줄마다 등간격"으로 갱신 | 사용자가 인터뷰에서 A·두 줄·추천 전부를 확정. 말풍선은 판정 결과만 보여줘 "화면은 거짓말하지 않는다"를 지킴. 줄 구조가 바뀌어 전체 등간격은 더 이상 요구사항이 아님
 - 2026-12-02 | scene 퇴마 반짝이 위치 | 퇴마된 유령은 패널 상태에서 바로 빠지므로, 직전 상태의 소품 위치를 반짝이 원점으로 기억 | 소품 앵커가 즉시 재배치되어 다른 소품 자리에서 터져 보일 수 있음. 앵커 고정은 범위 밖으로 남김
 - 2026-12-03 | haunted-panel panel-fix | Map demo API Dev, Planner, and Tester to recorded ghost-scanner, haunted-panel, and kiro-extension runs with fixed top-level task totals. | The recording has no direct demo-repository agent ids; this presentation-only mapping preserves recorded models/statuses and leaves extension host data untouched.
+- 2026-12-03 | scene 사람 결정 | scene-badge가 넣은 에이전트별 목도리(단색 사각형) 제거, 관련 테스트 단언 2줄 함께 제거 | 사람이 화면에서 '이상한 띠'로 보고 빼라고 결정. 기능 자체가 없어져 단언도 의미가 없음
