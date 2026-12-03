@@ -1,4 +1,5 @@
 import type { AgentInfo, HauntingAtFn, PipelineEvent, RunStatus, ScanResult } from '../contracts';
+import { presentDemoPipelineRuns } from '../samples/demoPipeline';
 import { addDays } from './derive';
 
 export const ROT_DURATION_MS = 20_000;
@@ -42,21 +43,21 @@ export interface PipelineReplay {
  */
 export function previewPipelineRuns(events: readonly PipelineEvent[], maxRuns: number): readonly RunStatus[] {
   const frames = events.map((_, index) => runsFromEvents(events.slice(0, index + 1)));
-  const preview = frames.find((runs) => liveRuns(runs).length >= maxRuns)
-    ?? frames.find((runs) => liveRuns(runs).length > 0)
-    ?? [];
-  return liveRuns(preview).slice(0, Math.max(0, maxRuns));
+  const activeFrames = frames.map(liveRuns).filter((runs) => runs.length > 0);
+  const preview = activeFrames.find((runs) => runs.length >= maxRuns)
+    ?? mostActiveFrame(activeFrames);
+  return preview.slice(0, Math.max(0, maxRuns));
 }
 
-/** Links recorded activity to the sample repository's visible agents without changing host runs. */
+/**
+ * Connects the bundled recording to the haunted-demo's visible agents.
+ * Host runs bypass this web-demo adapter and keep their original identities.
+ */
 export function assignRecordedRuns(
   agents: readonly AgentInfo[],
   recordedRuns: readonly RunStatus[],
 ): readonly RunStatus[] {
-  return agents.flatMap((agent, index) => {
-    const run = recordedRuns[index];
-    return run === undefined ? [] : [{ ...run, runId: `demo:${agent.id}`, agent: agent.id }];
-  });
+  return presentDemoPipelineRuns(agents, recordedRuns);
 }
 
 const EVENT_TYPES = new Set<PipelineEvent['type']>([
@@ -175,6 +176,12 @@ function liveRuns(runs: readonly RunStatus[]): readonly RunStatus[] {
     && run.task.trim() !== ''
     && (run.state === 'working' || run.state === 'waiting')
   ));
+}
+
+function mostActiveFrame(frames: readonly (readonly RunStatus[])[]): readonly RunStatus[] {
+  return frames.reduce<readonly RunStatus[]>((mostActive, frame) => (
+    frame.length > mostActive.length ? frame : mostActive
+  ), []);
 }
 
 function updateRun(current: RunStatus | undefined, event: PipelineEvent, runId: string): RunStatus {
