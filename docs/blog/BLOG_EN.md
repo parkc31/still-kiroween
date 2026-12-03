@@ -41,15 +41,15 @@ The agents had to make decisions while I was away, so the rules came before any 
 
 On top of that I added an unattended loop script. When an agent says "done", the loop doesn't take its word for it. It runs the check command again itself, and if it fails, the failure goes to the next session.
 
-Before the hackathon credits arrived, I tested that loop against a fake kiro-cli. I wanted to know the guardrails worked before any agent ran inside them. That paid off once. Rereading the docs, I found that a headless run without an agent name uses the older V2 harness. If I had gone ahead, every deny rule I had written in the V3 format would have been ignored. I ran into the exact problem my tool warns about, in my own repo, before writing a line of it.
+Before the hackathon credits arrived, I tested that loop against a fake kiro-cli. I wanted to know the guardrails worked before any agent ran inside them. That paid off once. Rereading the docs, I found that a headless run that doesn't name a harness uses the older V2 harness. If I had gone ahead, every deny rule I had written in the V3 format would have been ignored. I ran into the exact problem my tool warns about, in my own repo, before writing a line of it.
 
 ## Study, check, decide, study again
 
-The credits arrived on the morning of December 2. That morning I started five specs at once, each in its own git worktree. The expensive model (GPT-5.6 Sol) only got screen polish. Terra took the scanner and the scene, and Luna took the extension.
+The credits arrived on the morning of December 2. Around noon I started five specs at once, each in its own git worktree. The expensive model (GPT-5.6 Sol) only got screen polish. Terra took the scanner and the scene, and Luna took the extension.
 
-The day settled into a rhythm. I studied, checked the agents' reports now and then, made only the decisions that were mine to make, and went back to my notes. By about 2:30 that afternoon all 50 required tasks were done, and I hadn't written a line of code myself.
+The day settled into a rhythm. I studied, checked the agents' reports now and then, made only the decisions that were mine to make, and went back to my notes. By about 3:40 that afternoon all 59 required tasks were done, and I hadn't written a line of code myself.
 
-It wasn't smooth the whole way. Twenty-five minutes in, one agent stopped. The log showed it wasn't the code: five sessions on one account were sending requests at the same time and hit the rate limit. That's when I learned that how many agents you can run in parallel depends on your request limit, not on how good the model is. I waited for another agent to finish, restarted it, and it cleared its remaining tasks in under ten minutes.
+It wasn't smooth the whole way. Twenty minutes in, one agent stopped. The log showed it wasn't the code: five sessions on one account were sending requests at the same time and hit the rate limit. That's when I learned that how many agents you can run in parallel depends on your request limit, not on how good the model is. I waited for another agent to finish, restarted it, and it cleared its remaining tasks in under ten minutes.
 
 There were three merge conflicts, all in shared log files that every agent was told to append to. Code conflicts: zero. Giving each agent its own folders did what it was supposed to do.
 
@@ -85,7 +85,7 @@ Lock the design first. The rules kept the code under control, but the design dir
 
 ## Looking back
 
-When it was all done, I was really happy that I had planned and finished the whole thing on my own, from the idea and the code to the demo video and the music. I scripted the recording and editing too, and the music is "Silent Night", a public-domain carol, synthesized and arranged in code. When I started, I didn't think I could get this far in the middle of finals.
+When it was all done, I was really happy that I had planned and finished the whole thing on my own, from the idea and the code to the demo video and the music. With a Kiro IDE session, I scripted the recording and editing too, and the music is "Silent Night", a public-domain carol, synthesized and arranged in code. When I started, I didn't think I could get this far in the middle of finals.
 
 I think I got better at using AI. Before, I mostly asked AI to write code for me. This time I spent my time writing the rules it had to follow, deciding where it should stop, and making sure its results were checked before I trusted them. The agents worked better than I expected, and they stopped right where a person had to decide. My job was to make those decisions well.
 
