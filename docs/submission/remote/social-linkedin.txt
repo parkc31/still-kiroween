@@ -1,0 +1,11 @@
+#KiroweenHackathon26
+
+My Kiroween project landed right on top of finals: six courses to study for, one hackathon, same two weeks.
+
+The Kiro feature I ended up loving wasn't flashy. I wrote a steering rule that said: if you fail three times, write it down in BLOCKED.md and stop. More than once I came back from class and found an agent had done exactly that, instead of quietly loosening a test to make it pass.
+
+That changed what I did all week. I stopped writing code and started making calls. Kiro agents finished 60 of the 61 spec tasks. I studied, checked in, made a decision, and went back to studying.
+
+The one thing I couldn't hand off was design. Whether the room felt cozy or the ghosts felt creepy, no test could tell me. I had to look at it myself, again and again.
+
+Still Kiroween finds the dead rules in your .kiro folder and turns them into ghosts. Try the demo: https://parkc31.github.io/still-kiroween/
