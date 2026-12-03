@@ -87,6 +87,7 @@ export function renderFrame(
     field,
     timeMs: options.elapsedMs,
     pokes: interaction.pokes,
+    skin,
   });
   const sourceEffects = sources.map((source) => ({ source, effect: effects.get(source.ghostId) }));
   ctx.save();

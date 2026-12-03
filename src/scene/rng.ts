@@ -2,6 +2,16 @@
 export type SeededRandom = () => number;
 
 const UINT32_RANGE = 4_294_967_296;
+const FNV_OFFSET_BASIS = 2_166_136_261;
+const FNV_PRIME = 16_777_619;
+
+/** Stable 32-bit hash for deriving scene seeds from repository identifiers. */
+export function hashSeed(text: string): number {
+  return [...text].reduce(
+    (hash, character) => Math.imul(hash ^ character.charCodeAt(0), FNV_PRIME) >>> 0,
+    FNV_OFFSET_BASIS,
+  );
+}
 
 /**
  * Returns a Mulberry32 generator that produces the same sequence for a seed.

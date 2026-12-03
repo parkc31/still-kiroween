@@ -164,8 +164,6 @@ progress {
 }
 
 [data-panel-view='scene'] .scene-frame--scene-only {
-  --stage-topbar-reserve: 94px;
-  --stage-dock-reserve: 118px;
   position: relative;
   display: grid;
   width: 100%;
@@ -174,7 +172,7 @@ progress {
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  grid-template-rows: var(--stage-topbar-reserve) minmax(0, 1fr) var(--stage-dock-reserve);
+  grid-template-rows: minmax(0, 1fr);
   isolation: isolate;
   background: var(--scene-page-background);
 }
@@ -185,7 +183,7 @@ progress {
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-row: 2;
+  grid-row: 1;
   place-items: center;
 }
 
@@ -211,13 +209,15 @@ progress {
 
 [data-panel-view='scene'] .scene-frame--scene-only canvas {
   position: relative;
+  max-width: none;
+  max-height: none;
   margin: 0;
   image-rendering: pixelated;
   box-shadow: 0 0 70px color-mix(in srgb, var(--sk-surface-warm) 46%, var(--sk-transparent));
 }
 
 @media (min-width: 1024px) {
-  [data-panel-mode='web'] .scene-frame canvas {
+  [data-panel-mode='web'][data-panel-view='sidebar'] .scene-frame canvas {
     width: 960px;
   }
 }

@@ -5,6 +5,7 @@ import {
   type Ghost,
   type PropKind,
 } from '../contracts';
+import { hashSeed, mulberry32 } from './rng';
 
 const MAX_VISIBLE_AGENTS = 6;
 /** Up to this many agents share one row; more split into a back and a front row. */
@@ -15,10 +16,14 @@ const AGENT_WIDTH = 46;
 const AGENT_HEIGHT = 70;
 const SEAT_OFFSET_X = -36;
 const DESK_OFFSET_X = 12;
+const DESK_HALF_WIDTH = 48;
+const PAIR_X_JITTER = 4;
+const PAIR_DEPTH_JITTER = 2;
+const PROP_JITTER = 2;
 const ROWS = {
   single: { floorY: 288, scale: 1 },
-  back: { floorY: 230, scale: 0.74 },
-  front: { floorY: 294, scale: 0.9 },
+  back: { floorY: 228, scale: 0.74 },
+  front: { floorY: 295, scale: 0.9 },
 } as const;
 export const PROP_SIZE = 56;
 
@@ -115,23 +120,63 @@ function slotFor(index: number, visibleCount: number): AgentSlot {
     : { row: 'front', index: index - backCount, count: visibleCount - backCount };
 }
 
+export interface LayoutJitter {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Stable logical-pixel offset that keeps an agent and its desk together. */
+export function agentPairJitter(agentId: string): LayoutJitter {
+  return seededJitter(`agent:${agentId}:pair`, PAIR_X_JITTER, PAIR_DEPTH_JITTER);
+}
+
+/** Stable, restrained offset for a wall prop and all evidence tied to it. */
+export function ghostPropJitter(ghostId: string): LayoutJitter {
+  return seededJitter(`ghost:${ghostId}:prop`, PROP_JITTER, PROP_JITTER);
+}
+
+function seededJitter(key: string, maxX: number, maxY: number): LayoutJitter {
+  const random = mulberry32(hashSeed(key));
+  return {
+    x: Math.round((random() * 2 - 1) * maxX),
+    y: Math.round((random() * 2 - 1) * maxY),
+  };
+}
+
 function createAgentPlacement(agent: AgentInfo, slot: AgentSlot): AgentPlacement {
-  const { floorY, scale } = ROWS[slot.row];
-  const centerX = slotCenterX(slot.index, slot.count);
-  const seat = { x: centerX + SEAT_OFFSET_X * scale, y: floorY };
-  const width = AGENT_WIDTH * scale;
-  const height = AGENT_HEIGHT * scale;
+  const row = ROWS[slot.row];
+  const jitter = agentPairJitter(agent.id);
+  const centerX = clampedPairCenter(slot, row.scale, slotCenterX(slot.index, slot.count) + jitter.x);
+  const floorY = row.floorY + jitter.y;
+  const seat = { x: centerX + SEAT_OFFSET_X * row.scale, y: floorY };
+  const width = AGENT_WIDTH * row.scale;
+  const height = AGENT_HEIGHT * row.scale;
   const protectedArea = { x: seat.x - width / 2, y: floorY - height, width, height };
 
   return {
     agentId: agent.id,
-    desk: { x: centerX + DESK_OFFSET_X * scale, y: floorY },
+    desk: { x: centerX + DESK_OFFSET_X * row.scale, y: floorY },
     seat,
-    scale,
+    scale: row.scale,
     row: slot.row,
     protectedArea,
     head: { x: seat.x, y: floorY - height },
     clickArea: { ...protectedArea },
+  };
+}
+
+function clampedPairCenter(slot: AgentSlot, scale: number, desired: number): number {
+  const { left, right } = slotRange(slot);
+  const leftExtent = Math.max(-SEAT_OFFSET_X + AGENT_WIDTH / 2, DESK_HALF_WIDTH - DESK_OFFSET_X) * scale;
+  const rightExtent = Math.max(SEAT_OFFSET_X + AGENT_WIDTH / 2, DESK_OFFSET_X + DESK_HALF_WIDTH) * scale;
+  return Math.min(right - rightExtent, Math.max(left + leftExtent, desired));
+}
+
+function slotRange(slot: AgentSlot): { left: number; right: number } {
+  const slotWidth = (SCENE_WIDTH - AGENT_MARGIN_X * 2) / Math.max(1, slot.count);
+  return {
+    left: AGENT_MARGIN_X + slot.index * slotWidth,
+    right: AGENT_MARGIN_X + (slot.index + 1) * slotWidth,
   };
 }
 
@@ -141,9 +186,10 @@ function slotCenterX(index: number, count: number): number {
   return AGENT_MARGIN_X + (usableWidth * (index + 0.5)) / count;
 }
 
-function createPropPlacement(
-  entry: OrderedGhost, index: number): PropPlacement {
-  const anchor = PROP_ANCHORS[index]!;
+function createPropPlacement(entry: OrderedGhost, index: number): PropPlacement {
+  const base = PROP_ANCHORS[index]!;
+  const jitter = ghostPropJitter(entry.ghost.id);
+  const anchor = { x: base.x + jitter.x, y: base.y + jitter.y };
 
   return {
     ghostId: entry.ghost.id,

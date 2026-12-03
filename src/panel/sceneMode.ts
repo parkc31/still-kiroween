@@ -26,21 +26,11 @@ export function sceneGhostAction(
   return view === 'scene' && selectedGhostId === ghostId ? 'exorcise' : 'select';
 }
 
-const INTEGER_SCALE_TOLERANCE = 1.1;
-
-/** Fits the fixed logical scene into its container, keeping integer pixels only when they use the space well. */
+/** Fits the fixed logical scene into its host with a pure, aspect-preserving contain scale. */
 export function sceneCanvasSize(availableWidth: number, availableHeight: number): { width: number; height: number } {
-  const width = Math.max(0, Math.floor(availableWidth));
-  const height = Math.max(0, Math.floor(availableHeight));
-  const fittedScale = Math.min(width / SCENE_WIDTH, height / SCENE_HEIGHT);
-  const integerScale = Math.floor(fittedScale);
-
-  if (integerScale >= 1 && fittedScale / integerScale <= INTEGER_SCALE_TOLERANCE) {
-    return { width: SCENE_WIDTH * integerScale, height: SCENE_HEIGHT * integerScale };
+  if (![availableWidth, availableHeight].every((value) => Number.isFinite(value) && value > 0)) {
+    return { width: 0, height: 0 };
   }
-
-  return {
-    width: SCENE_WIDTH * fittedScale,
-    height: SCENE_HEIGHT * fittedScale,
-  };
+  const scale = Math.min(availableWidth / SCENE_WIDTH, availableHeight / SCENE_HEIGHT);
+  return { width: SCENE_WIDTH * scale, height: SCENE_HEIGHT * scale };
 }

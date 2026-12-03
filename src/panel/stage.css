@@ -140,8 +140,8 @@ body[data-stage-view='true'] .scene-frame--scene-only::after {
 body[data-stage-view='true'] .scene-frame--scene-only canvas {
   position: relative;
   display: block;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: none;
+  max-height: none;
   margin: 0;
   image-rendering: pixelated;
   background: var(--sk-bg-deep);

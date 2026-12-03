@@ -1,7 +1,8 @@
 import type { AgentLook, AgentPose, Skin, SkinContext } from '../../../contracts';
+import type { AgentGeometrySkin, AgentShadowSkin } from '../../actorLayer';
 import type { PossessedEyeAppearance } from '../../possessedEyes';
 import { clay } from '../clay';
-import { drawElf, drawHauntedElf, drawPossessedElfEyes } from './agent';
+import { drawElf, drawElfShadow, drawHauntedElf, drawPossessedElfEyes, measureElf } from './agent';
 import { createImageLibrary, type ImageLibrary } from './library';
 import { drawDeskImage, drawDeskScreen } from './desk';
 import {
@@ -12,7 +13,7 @@ import {
 } from './room';
 import { ASSET_URLS } from './urls';
 
-export interface HauntedAgentSkin extends Skin {
+export interface HauntedAgentSkin extends AgentGeometrySkin, AgentShadowSkin {
   drawHauntedAgent(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number): void;
   drawPossessedEyes(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number, appearance: PossessedEyeAppearance): void;
   drawDeskScreen(c: SkinContext, x: number, y: number, glow: number): void;
@@ -47,6 +48,12 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
     drawDeskScreen: (c, x, y, glow) => {
       if (library.get('desk') !== null) drawDeskScreen(c, x, y, glow);
     },
+    drawAgentShadow: (c, look, x, y, pose, frame) => {
+      drawElfShadow(c, library, look, x, y, pose, frame);
+    },
+    measureAgent: (look, pose, frame, reducedMotion) => (
+      measureElf(library, look, pose, frame, reducedMotion)
+    ),
     drawAgent: (c, look, x, y, pose, frame) => {
       if (!drawElf(c, library, look, x, y, pose, frame)) fallback.drawAgent(c, look, x, y, pose, frame);
     },

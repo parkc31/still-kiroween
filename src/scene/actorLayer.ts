@@ -1,10 +1,10 @@
-import type { AgentLook, SceneState, Skin, SkinContext } from '../contracts';
+import type { AgentLook, AgentPose, SceneState, Skin, SkinContext } from '../contracts';
 import { seatedActor, type ActorState } from './actors';
 import { displayModel } from './displayModel';
 import { CELL_NONE, type FieldResult } from './field';
 import { glitchAt, glitchBadgeText } from './glitch';
 import type { Poke } from './interaction';
-import type { AgentPlacement, AgentRow, PropPlacement, Rect } from './layout';
+import type { AgentPlacement, AgentRow, Point, PropPlacement, Rect } from './layout';
 import { POKE_DURATION_MS, breathe, combineSquash, pokeSquash, possessionPull, tremble } from './motion';
 
 const BACK_ROW_FILTER = 'brightness(0.86) saturate(0.9)';
@@ -29,6 +29,33 @@ export interface AgentFrame {
   readonly haunted: number;
 }
 
+export interface AgentGeometry {
+  readonly bounds: Rect;
+  readonly head: Point;
+}
+
+/** Optional skin hook for pose-specific visible bounds and head placement. */
+export interface AgentGeometrySkin extends Skin {
+  measureAgent(
+    look: AgentLook,
+    pose: AgentPose,
+    frame: number,
+    reducedMotion: boolean,
+  ): AgentGeometry | null;
+}
+
+/** Optional skin hook that keeps the contact shadow on the desk pair's floor plane. */
+export interface AgentShadowSkin extends Skin {
+  drawAgentShadow(
+    c: SkinContext,
+    look: AgentLook,
+    x: number,
+    y: number,
+    pose: AgentPose,
+    frame: number,
+  ): void;
+}
+
 /** Optional skin hook: lights a desk monitor while its agent works. */
 interface DeskScreenSkin extends Skin {
   drawDeskScreen(c: SkinContext, x: number, y: number, glow: number): void;
@@ -36,6 +63,14 @@ interface DeskScreenSkin extends Skin {
 
 function hasDeskScreen(skin: Skin): skin is DeskScreenSkin {
   return typeof (skin as Partial<DeskScreenSkin>).drawDeskScreen === 'function';
+}
+
+function hasAgentGeometry(skin: Skin | undefined): skin is AgentGeometrySkin {
+  return typeof (skin as Partial<AgentGeometrySkin> | undefined)?.measureAgent === 'function';
+}
+
+function hasAgentShadow(skin: Skin): skin is AgentShadowSkin {
+  return typeof (skin as Partial<AgentShadowSkin>).drawAgentShadow === 'function';
 }
 
 export function coverage(field: FieldResult, area: Rect): number {
@@ -68,10 +103,11 @@ export interface FrameInputs {
   readonly field: FieldResult;
   readonly timeMs: number;
   readonly pokes: readonly Poke[];
+  readonly skin?: Skin;
 }
 
 export function agentFrames(inputs: FrameInputs): readonly AgentFrame[] {
-  const { placements, props = [], state, actors, field, timeMs, pokes } = inputs;
+  const { placements, props = [], state, actors, field, timeMs, pokes, skin } = inputs;
   const agents = new Map(state.agents.map((agent) => [agent.id, agent]));
   const runs = new Map(state.runtimes.map((runtime) => [runtime.agentId, runtime.run]));
   const propsByGhost = new Map(props.map((prop) => [prop.ghostId, prop]));
@@ -79,32 +115,57 @@ export function agentFrames(inputs: FrameInputs): readonly AgentFrame[] {
     const agent = agents.get(placement.agentId);
     if (agent === undefined) return [];
     const actor = actors.find((candidate) => candidate.agentId === agent.id) ?? seatedActor(agent.id);
+    const look = { agentId: agent.id, displayName: agent.displayName, model: runs.get(agent.id)?.model ?? null, index };
     const movement = state.reducedMotion ? { x: 0, y: 0 } : actor.position;
     const pull = pullForAgent(agent.id, placement, propsByGhost, state);
     const baseX = placement.seat.x + movement.x * placement.scale + pull.x;
     const baseY = placement.seat.y + movement.y * placement.scale + pull.y;
-    const bodyArea = moveRect(placement.protectedArea, baseX - placement.seat.x, baseY - placement.seat.y);
-    const haunted = coverage(field, bodyArea);
     const squash = combineSquash(
       breathe(actor.pose, timeMs, index, state.reducedMotion),
       pokeSquash(state.reducedMotion ? 1 : pokeProgress(pokes, agent.id, timeMs)),
     );
+    const sx = placement.scale * squash.sx;
+    const sy = placement.scale * squash.sy;
+    const baseGeometry = geometryAt(skin, look, actor, placement, baseX, baseY, sx, sy, state.reducedMotion);
+    const haunted = coverage(field, baseGeometry.bodyArea);
     const x = baseX + tremble(haunted, timeMs, index, state.reducedMotion) * placement.scale;
-    const offset = { x: x - placement.seat.x, y: baseY - placement.seat.y };
-    return [{
-      placement,
-      actor,
-      look: { agentId: agent.id, displayName: agent.displayName, model: runs.get(agent.id)?.model ?? null, index },
-      x,
-      y: baseY,
-      sx: placement.scale * squash.sx,
-      sy: placement.scale * squash.sy,
-      head: { x: placement.head.x + offset.x, y: placement.head.y + offset.y },
-      bodyArea: moveRect(placement.protectedArea, offset.x, offset.y),
-      clickArea: moveRect(placement.clickArea, offset.x, offset.y),
-      haunted,
-    }];
+    const geometry = geometryAt(skin, look, actor, placement, x, baseY, sx, sy, state.reducedMotion);
+    return [{ placement, actor, look, x, y: baseY, sx, sy, ...geometry, haunted }];
   });
+}
+
+function geometryAt(
+  skin: Skin | undefined,
+  look: AgentLook,
+  actor: ActorState,
+  placement: AgentPlacement,
+  x: number,
+  y: number,
+  sx: number,
+  sy: number,
+  reducedMotion: boolean,
+): Pick<AgentFrame, 'head' | 'bodyArea' | 'clickArea'> {
+  const measured = hasAgentGeometry(skin)
+    ? skin.measureAgent(look, actor.pose, actor.frame, reducedMotion)
+    : null;
+  if (measured !== null) {
+    const bodyArea = transformRect(measured.bounds, x, y, sx, sy);
+    return { bodyArea, clickArea: { ...bodyArea }, head: transformPoint(measured.head, x, y, sx, sy) };
+  }
+  const offset = { x: x - placement.seat.x, y: y - placement.seat.y };
+  return {
+    head: { x: placement.head.x + offset.x, y: placement.head.y + offset.y },
+    bodyArea: moveRect(placement.protectedArea, offset.x, offset.y),
+    clickArea: moveRect(placement.clickArea, offset.x, offset.y),
+  };
+}
+
+function transformRect(rect: Rect, x: number, y: number, sx: number, sy: number): Rect {
+  return { x: x + rect.x * sx, y: y + rect.y * sy, width: rect.width * sx, height: rect.height * sy };
+}
+
+function transformPoint(point: Point, x: number, y: number, sx: number, sy: number): Point {
+  return { x: x + point.x * sx, y: y + point.y * sy };
 }
 
 function pullForAgent(
@@ -155,6 +216,17 @@ function screenGlow(frame: AgentFrame, timeMs: number, reducedMotion: boolean): 
   return Math.min(1, Math.max(0, flicker));
 }
 
+function drawAgentShadow(context: SkinContext, skin: Skin, frame: AgentFrame): void {
+  if (!hasAgentShadow(skin)) return;
+  const { row, scale, seat } = frame.placement;
+  context.ctx.save();
+  if (row === 'back') context.ctx.filter = BACK_ROW_FILTER;
+  context.ctx.translate(frame.x, seat.y);
+  context.ctx.scale(scale, scale);
+  skin.drawAgentShadow(context, frame.look, 0, 0, frame.actor.pose, frame.actor.frame);
+  context.ctx.restore();
+}
+
 function drawDesk(context: SkinContext, skin: Skin, frame: AgentFrame): void {
   const { desk, scale, row } = frame.placement;
   context.ctx.save();
@@ -185,7 +257,7 @@ function drawActor(context: SkinContext, skin: Skin, frame: AgentFrame, state: S
   skin.drawBadge(context, glitchBadgeText(label, glitch, look.index + 1), frame.head.x, frame.head.y - 8, Math.max(glitch.active ? 1 : 0, badgeGlitch));
 }
 
-/** Draws each row back to front: desks first, then the characters standing beside them. */
+/** Draws each row back to front: floor shadows, desks, then characters. */
 export function drawActorRows(
   context: SkinContext,
   frames: readonly AgentFrame[],
@@ -196,6 +268,7 @@ export function drawActorRows(
 ): void {
   for (const row of ROW_ORDER) {
     const inRow = frames.filter((frame) => frame.placement.row === row);
+    inRow.forEach((frame) => drawAgentShadow(context, skin, frame));
     inRow.forEach((frame) => drawDesk(context, skin, frame));
     inRow.forEach((frame) => drawActor(context, skin, frame, state, glitch, phase));
   }

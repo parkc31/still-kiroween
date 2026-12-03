@@ -40,16 +40,22 @@ export interface ScenePresenterOptions {
 /** Owns the Canvas lifecycle while the app re-renders the surrounding panel chrome. */
 export function createScenePresenter({ root, onGhostClick, onAgentClick }: ScenePresenterOptions): ScenePresenter {
   let scene: SceneHandle | null = null;
+  let currentView: PanelView = 'sidebar';
+  let resizeObserver: ResizeObserver | null = null;
 
   return {
     render(input) {
+      currentView = input.view;
       const liveCanvas = scene === null ? null : root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
       root.innerHTML = renderMarkup(input);
       if (!reuseScene(liveCanvas, input.sceneState)) mountScene(input.sceneState);
+      observeCanvasArea();
       resizeScene(input.view);
     },
     resize: resizeScene,
     destroy() {
+      resizeObserver?.disconnect();
+      resizeObserver = null;
       scene?.destroy();
       scene = null;
     },
@@ -81,6 +87,15 @@ export function createScenePresenter({ root, onGhostClick, onAgentClick }: Scene
       scene = null;
       root.insertAdjacentHTML('beforeend', '<p class="panel-error" role="alert">The haunted office scene could not be rendered.</p>');
     }
+  }
+
+  function observeCanvasArea(): void {
+    resizeObserver?.disconnect();
+    if (currentView !== 'scene' || typeof ResizeObserver === 'undefined') return;
+    const area = root.querySelector<HTMLElement>('.scene-frame__canvas-area');
+    if (area === null) return;
+    resizeObserver ??= new ResizeObserver(() => resizeScene(currentView));
+    resizeObserver.observe(area);
   }
 
   function resizeScene(view: PanelView): void {

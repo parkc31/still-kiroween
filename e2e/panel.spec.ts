@@ -3,6 +3,8 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const screenshotDirectory = join('e2e', 'screenshots');
+const sceneEvidenceDirectory = join('.still-kiroween', 'evidence', 'scene-refinement');
+const sceneEvidencePhase = process.env.SCENE_EVIDENCE_PHASE === 'before' ? 'before' : 'after';
 const SCENE_WIDTH = 480;
 const SCENE_HEIGHT = 300;
 const INTRODUCTION = "Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.";
@@ -124,6 +126,43 @@ async function openDemo(page: Page, width: number, height: number): Promise<void
   await page.goto('/?sample=haunted-demo&seconds=0');
   await expect(page.locator('#still-kiroween-scene')).toBeVisible();
 }
+
+async function prepareHostSceneEvidence(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.body.removeAttribute('data-stage-view');
+    document.querySelector('.stage-topbar')?.remove();
+    document.querySelector('.stage-dock')?.remove();
+    document.querySelector('.stage-guide')?.remove();
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForTimeout(50);
+}
+
+async function captureSceneEvidence(page: Page, viewport: string, hostScene = false): Promise<void> {
+  const [width, height] = viewport.split('x').map(Number) as [number, number];
+  await openDemo(page, width, height);
+  if (hostScene) await prepareHostSceneEvidence(page);
+  const canvas = page.locator('#still-kiroween-scene');
+  const bounds = await canvas.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect((bounds?.width ?? 0) / (bounds?.height ?? 1)).toBeCloseTo(SCENE_WIDTH / SCENE_HEIGHT, 3);
+  expect(bounds?.width ?? Infinity).toBeLessThanOrEqual(width);
+  if (hostScene) {
+    expect(bounds?.width).toBeCloseTo(528, 3);
+    expect(bounds?.height).toBeCloseTo(330, 3);
+  }
+  await page.screenshot({
+    path: join(sceneEvidenceDirectory, `${sceneEvidencePhase}-${viewport}.png`),
+  });
+}
+
+test('captures the scene refinement target viewports without distortion', async ({ page }) => {
+  mkdirSync(sceneEvidenceDirectory, { recursive: true });
+  await captureSceneEvidence(page, '650x330', true);
+  await captureSceneEvidence(page, '1024x640');
+  await captureSceneEvidence(page, '1440x900');
+  await captureSceneEvidence(page, '390x844');
+});
 
 test('presents the judge-facing product guide and core workflow at 1440x900', async ({ page }) => {
   mkdirSync(screenshotDirectory, { recursive: true });

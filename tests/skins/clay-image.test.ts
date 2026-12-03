@@ -158,13 +158,13 @@ describe('clay image skin drawing', () => {
     expect(drawn).toEqual(names);
   });
 
-  it('preserves the 256x384 aspect ratio and floor anchor at logical 64x96', () => {
+  it('preserves the 256x384 aspect ratio and aligns the measured support row', () => {
     const skin = createClayImageSkin(libraryWith(['elf-fir-working']), clay);
     const scene = context();
     skin.drawAgent(scene.c, look(null, 1), 100, 200, 'working', 0);
     const [call] = drawImages(scene.calls);
     expect(drawImages(scene.calls)).toHaveLength(1);
-    expect(call?.args.slice(1)).toEqual([68, 108, 64, 96]);
+    expect(call?.args.slice(1)).toEqual([68, 108.25, 64, 96]);
   });
 
   it('uses the same aligned elf pose under global haunted corruption', () => {
@@ -173,7 +173,7 @@ describe('clay image skin drawing', () => {
     skin.drawHauntedAgent(scene.c, look(null, 0), 100, 200, 'seated', 0);
     const [call] = drawImages(scene.calls);
     expect(imageName(call)).toBe('elf-holly-seated');
-    expect(call?.args.slice(1)).toEqual([68, 108, 64, 96]);
+    expect(call?.args.slice(1)).toEqual([68, 108.75, 64, 96]);
     expect(scene.calls.some((entry) => entry.name === 'ellipse')).toBe(false);
   });
 
@@ -192,6 +192,16 @@ describe('clay image skin drawing', () => {
       return drawImages(fake.calls)[0]?.args;
     };
     expect(draw(0.25)).toEqual(draw(0.75));
+  });
+
+  it('draws a restrained contact shadow on the floor independently from sprite lift', () => {
+    const skin = createClayImageSkin(libraryWith(['elf-bell-celebrate']), clay);
+    const scene = context();
+    skin.drawAgentShadow(scene.c, look(null, 6), 100, 200, 'celebrate', 0.25);
+    const ellipse = scene.calls.find((call) => call.name === 'ellipse');
+    expect(ellipse?.args[1]).toBe(200);
+    expect(ellipse?.args[2]).toBeGreaterThanOrEqual(8);
+    expect(ellipse?.args[2]).toBeLessThanOrEqual(14);
   });
 
   it('grays rule props by stage and restores them while exorcising', () => {

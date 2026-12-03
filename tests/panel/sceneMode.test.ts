@@ -19,9 +19,11 @@ describe('scene-only panel mode', () => {
     expect(sceneGhostAction('sidebar', 'dead-path', 'dead-path')).toBe('select');
   });
 
-  it('uses a fitted fractional scale without distorting the logical scene', () => {
+  it('uses a pure contain fit without distorting or snapping the logical scene', () => {
+    expect(sceneCanvasSize(650, 330)).toEqual({ width: 528, height: 330 });
     expect(sceneCanvasSize(1400, 600)).toEqual({ width: 960, height: 600 });
     expect(sceneCanvasSize(1100, 700)).toEqual({ width: 1100, height: 687.5 });
     expect(sceneCanvasSize(300, 200)).toEqual({ width: 300, height: 187.5 });
+    expect(sceneCanvasSize(Number.NaN, 300)).toEqual({ width: 0, height: 0 });
   });
 });

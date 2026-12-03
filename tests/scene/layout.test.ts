@@ -1,7 +1,10 @@
 import fc from 'fast-check';
 import type { AgentInfo, Ghost, GhostKind, Stage } from '../../src/contracts';
+import { ghostLabelLayouts } from '../../src/scene/annotations';
 import {
   computeLayout,
+  agentPairJitter,
+  ghostPropJitter,
   isRectInsideScene,
   type Rect,
 } from '../../src/scene/layout';
@@ -72,13 +75,12 @@ describe('computeLayout', () => {
     );
   });
 
-  it('reports hidden agents beyond six while keeping visible desks evenly spaced in each row', () => {
+  it('reports hidden agents beyond six while preserving stable left-to-right row order', () => {
     const layout = computeLayout(createAgents(8), []);
+    const repeated = computeLayout(createAgents(8), []);
     const rows = ['back', 'front'].map((row) => layout.agents.filter((placement) => placement.row === row));
-    const gapsPerRow = rows.map((placements) => placements
-      .slice(1)
-      .map((placement, index) => placement.desk.x - placements[index]!.desk.x));
 
+    expect(layout).toEqual(repeated);
     expect(layout.hiddenAgents).toBe(2);
     expect(layout.agents.map((placement) => placement.agentId)).toEqual([
       'agent-0',
@@ -89,9 +91,36 @@ describe('computeLayout', () => {
       'agent-5',
     ]);
     expect(rows.map((placements) => placements.length)).toEqual([3, 3]);
-    for (const gaps of gapsPerRow) {
-      expect(gaps.every((gap) => gap > 0 && Math.abs(gap - gaps[0]!) < 0.000_000_000_1)).toBe(true);
+    for (const placements of rows) {
+      expect(placements.slice(1).every((placement, index) => placement.desk.x > placements[index]!.desk.x)).toBe(true);
     }
+  });
+
+  it('keeps seeded pair and prop variation restrained while preserving pair geometry', () => {
+    const agents = createAgents(6);
+    const ghosts = createGhosts(8);
+    const layout = computeLayout(agents, ghosts);
+    const pairJitters = agents.map((agent) => agentPairJitter(agent.id));
+    const propJitters = ghosts.map((ghost) => ghostPropJitter(ghost.id));
+
+    expect(pairJitters.every(({ x, y }) => Math.abs(x) <= 4 && Math.abs(y) <= 2)).toBe(true);
+    expect(propJitters.every(({ x, y }) => Math.abs(x) <= 2 && Math.abs(y) <= 2)).toBe(true);
+    expect(new Set(pairJitters.map(({ x, y }) => `${x}:${y}`)).size).toBeGreaterThan(1);
+    for (const placement of layout.agents) {
+      expect(placement.desk.x - placement.seat.x).toBeCloseTo(48 * placement.scale, 10);
+      expect(placement.desk.y).toBe(placement.seat.y);
+    }
+  });
+
+  it('keeps all varied wall props and evidence labels readable without overlap', () => {
+    const ghosts = createGhosts(8);
+    const layout = computeLayout([], ghosts);
+    const labels = ghostLabelLayouts(layout.props, ghosts);
+    const occupied = [...layout.props.map(({ bounds }) => bounds), ...labels.map(({ bounds }) => bounds)];
+
+    expect(labels).toHaveLength(8);
+    expect(occupied.every(isRectInsideScene)).toBe(true);
+    expect(hasNoOverlaps(occupied)).toBe(true);
   });
 
   it('keeps three or fewer agents in one full-size row with each desk to the right of its character', () => {

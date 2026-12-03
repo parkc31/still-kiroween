@@ -56,14 +56,19 @@ describe('stepActors', () => {
     expect(settled[0]).toMatchObject({ pose: 'seated', elapsedMs: 1_200 });
   });
 
-  it('moves working actors only inside a tight deterministic route at their desk', () => {
+  it('moves working actors only inside a tight deterministic lift around their desk', () => {
     const initial = stepActors([], [runtime('working')], 0, SEED);
-    const advanced = stepActors(initial, [runtime('working')], 225, SEED);
+    const samples = Array.from({ length: 15 }, (_, index) => (
+      stepActors(initial, [runtime('working')], index * 100, SEED)[0]!
+    ));
 
     expect(initial[0]?.position).not.toEqual({ x: 0, y: 0 });
-    expect(advanced[0]?.position).not.toEqual(initial[0]?.position);
-    expect(Math.abs(advanced[0]?.position.x ?? Infinity)).toBeLessThanOrEqual(1.5);
-    expect(Math.abs(advanced[0]?.position.y ?? Infinity)).toBeLessThanOrEqual(0.75);
+    expect(samples[3]?.position).not.toEqual(initial[0]?.position);
+    for (const sample of samples) {
+      expect(Math.abs(sample.position.x)).toBeLessThanOrEqual(2);
+      expect(sample.position.y).toBeGreaterThanOrEqual(-1);
+      expect(sample.position.y).toBeLessThanOrEqual(0);
+    }
   });
 
   it('walks idle actors slowly and returns the same frame for the same inputs', () => {
@@ -73,8 +78,9 @@ describe('stepActors', () => {
 
     expect(first).toEqual(second);
     expect(first[0]?.position).not.toEqual(initial[0]?.position);
-    expect(Math.abs(first[0]?.position.x ?? Infinity)).toBeLessThanOrEqual(24);
+    expect(Math.abs(first[0]?.position.x ?? Infinity)).toBeLessThanOrEqual(2);
     expect(first[0]?.position.y ?? Infinity).toBeLessThanOrEqual(0);
+    expect(first[0]?.position.y ?? -Infinity).toBeGreaterThanOrEqual(-1);
   });
 
   it('returns identical states for identical runtime sequences, deltas, and seed', () => {

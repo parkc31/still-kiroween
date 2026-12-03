@@ -5,10 +5,10 @@ import { mulberry32 } from './rng';
 
 const CELEBRATION_DURATION_MS = 1_200;
 const WORKING_CYCLE_MS = 1_400;
-const WORKING_MIN_X_RADIUS = 0.8;
-const WORKING_X_RADIUS_VARIATION = 0.7;
+const WORKING_MIN_X_RADIUS = 1;
+const WORKING_X_RADIUS_VARIATION = 1;
 const WORKING_MIN_Y_RADIUS = 0.35;
-const WORKING_Y_RADIUS_VARIATION = 0.4;
+const WORKING_Y_RADIUS_VARIATION = 0.65;
 const TAU = Math.PI * 2;
 const FNV_OFFSET_BASIS = 2_166_136_261;
 const FNV_PRIME = 16_777_619;
@@ -108,7 +108,7 @@ function positionFor(
 
   return {
     x: Math.cos(angle) * xRadius,
-    y: Math.sin(angle) * yRadius,
+    y: -Math.abs(Math.sin(angle)) * yRadius,
   };
 }
 

@@ -1,6 +1,6 @@
 import type { AgentPose, Stage } from '../contracts';
 import type { Point } from './layout';
-import { mulberry32 } from './rng';
+import { hashSeed, mulberry32 } from './rng';
 
 /**
  * Pure animation curves for the scene. Every function takes caller-owned time,
@@ -14,10 +14,10 @@ export const SHAKE_DURATION_MS = 320;
 export const BURST_DURATION_MS = 900;
 const BURST_PARTICLES = 16;
 const IDLE_ROUTE_MS = 18_000;
-const IDLE_MIN_X = 14;
-const IDLE_X_VARIATION = 10;
-const IDLE_MIN_Y = 3;
-const IDLE_Y_VARIATION = 5;
+const IDLE_MIN_X = 1;
+const IDLE_X_VARIATION = 1;
+const IDLE_MIN_Y = 0.35;
+const IDLE_Y_VARIATION = 0.65;
 const MAX_POSSESSION_PULL = 6;
 
 export interface Squash {
@@ -159,7 +159,5 @@ export function burstParticles(seed: number, origin: Point, ageMs: number): read
   });
 }
 
-/** Stable 32-bit hash so each ghost gets its own burst pattern. */
-export function hashSeed(text: string): number {
-  return [...text].reduce((hash, character) => Math.imul(hash ^ character.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261);
-}
+/** Stable 32-bit hash used by existing burst callers. */
+export { hashSeed };
