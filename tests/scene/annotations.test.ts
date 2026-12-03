@@ -84,6 +84,7 @@ function agentFrame(agentId: string): AgentFrame {
     bodyArea: placement.protectedArea,
     clickArea: placement.clickArea,
     haunted: 0,
+    eyes: [],
   };
 }
 

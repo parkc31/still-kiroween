@@ -1,14 +1,16 @@
-import type { AgentLook, AgentPose, SceneState, Skin, SkinContext, Stage } from '../contracts';
+import type { AgentLook, AgentPose, SceneState, Skin, SkinContext } from '../contracts';
 import { withAgentFrame, type AgentFrame } from './actorLayer';
+import { CELL_FULL, CELL_NONE, type FieldResult } from './field';
+import type { Point, Rect } from './layout';
 
 export const POSSESSED_EYE_COLOR = '#b0101a';
 export const POSSESSED_EYE_CORE_COLOR = '#ff6b74';
 
-const STAGE_RANK: Readonly<Record<Stage, number>> = {
-  cute: 0,
-  suspicious: 1,
-  scary: 2,
-};
+/** Scene pixels around the eye centers that count as the local eye region. */
+const EYE_REGION_PADDING = 2;
+const MIN_EYE_ALPHA = 0.5;
+const MIN_GLOW_RADIUS = 2.5;
+const MAX_GLOW_RADIUS = 5;
 
 export type PossessedEyeLevel = 'none' | 'suspicious' | 'scary';
 
@@ -31,25 +33,41 @@ export interface PossessedEyesSkin extends Skin {
 }
 
 const HIDDEN_EYES: PossessedEyeAppearance = { level: 'none', alpha: 0, glowRadius: 0 };
-const SUSPICIOUS_EYES: PossessedEyeAppearance = { level: 'suspicious', alpha: 0.28, glowRadius: 2.5 };
-const SCARY_EYES: PossessedEyeAppearance = { level: 'scary', alpha: 1, glowRadius: 5 };
+const SCARY_EYES: PossessedEyeAppearance = { level: 'scary', alpha: 1, glowRadius: MAX_GLOW_RADIUS };
 
-/** Resolves only direct possession. Final-stage room collapse never marks healthy agents. */
+/**
+ * 0 unless every eye center sits in a fully haunted cell, otherwise the share
+ * of fully haunted cells in the padded eye region. Only CELL_FULL counts: the
+ * dither fringe shifts with the animation phase, full cells do not, so the
+ * eyes never flash on and off at the wave front.
+ */
+export function eyeFieldCoverage(field: FieldResult, eyes: readonly Point[]): number {
+  if (eyes.length === 0) return 0;
+  if (!eyes.every((eye) => cellAt(field, eye) === CELL_FULL)) return 0;
+  return fullCoverage(field, eyeRegion(eyes));
+}
+
+/**
+ * Red eyes belong only to directly possessed agents whose eyes the haunting
+ * already covers. Healthy agents never get them, including at the final stage.
+ */
 export function possessedEyeAppearance(
   agentId: string,
   state: SceneState,
-  hauntedCoverage: number,
+  eyeCoverage: number,
 ): PossessedEyeAppearance {
-  const activeGhostIds = state.ghosts
-    .filter((ghost) => !state.exorcised.includes(ghost.id) && ghost.possesses.includes(agentId))
-    .map((ghost) => ghost.id);
-  if (activeGhostIds.length === 0) return HIDDEN_EYES;
-  if (normalizedCoverage(hauntedCoverage) > 0) return SCARY_EYES;
-
-  const stage = highestStage(activeGhostIds, state);
-  if (stage === 'scary') return SCARY_EYES;
-  if (stage === 'suspicious') return SUSPICIOUS_EYES;
-  return HIDDEN_EYES;
+  const possessed = state.ghosts.some((ghost) => (
+    !state.exorcised.includes(ghost.id) && ghost.possesses.includes(agentId)
+  ));
+  if (!possessed) return HIDDEN_EYES;
+  const amount = normalizedCoverage(eyeCoverage);
+  if (amount <= 0) return HIDDEN_EYES;
+  if (amount >= 1) return SCARY_EYES;
+  return {
+    level: 'suspicious',
+    alpha: MIN_EYE_ALPHA + (1 - MIN_EYE_ALPHA) * amount,
+    glowRadius: MIN_GLOW_RADIUS + (MAX_GLOW_RADIUS - MIN_GLOW_RADIUS) * amount,
+  };
 }
 
 /** Eyes stay static. This is deterministic and has a brightness frequency of 0 Hz. */
@@ -66,10 +84,11 @@ export function drawPossessedEyeLayer(
   frames: readonly AgentFrame[],
   state: SceneState,
   skin: Skin,
+  field: FieldResult,
 ): void {
   if (!isPossessedEyesSkin(skin)) return;
   for (const frame of frames) {
-    const appearance = possessedEyeAppearance(frame.look.agentId, state, frame.haunted);
+    const appearance = possessedEyeAppearance(frame.look.agentId, state, eyeFieldCoverage(field, frame.eyes));
     if (appearance.level === 'none') continue;
     withAgentFrame(context.ctx, frame, () => {
       skin.drawPossessedEyes(context, frame.look, 0, 0, frame.actor.pose, frame.actor.frame, appearance);
@@ -77,14 +96,42 @@ export function drawPossessedEyeLayer(
   }
 }
 
-function highestStage(ghostIds: readonly string[], state: SceneState): Stage | null {
-  const ids = new Set(ghostIds);
-  return state.hauntings.reduce<Stage | null>((highest, haunting) => {
-    if (!ids.has(haunting.ghostId)) return highest;
-    return highest === null || STAGE_RANK[haunting.stage] > STAGE_RANK[highest]
-      ? haunting.stage
-      : highest;
-  }, null);
+function cellAt(field: FieldResult, point: Point): number {
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return CELL_NONE;
+  const column = Math.floor(point.x / field.cellSize);
+  const row = Math.floor(point.y / field.cellSize);
+  if (column < 0 || row < 0 || column >= field.columns || row >= field.rows) return CELL_NONE;
+  return field.cells[row * field.columns + column] ?? CELL_NONE;
+}
+
+function eyeRegion(eyes: readonly Point[]): Rect {
+  const xs = eyes.map((eye) => eye.x);
+  const ys = eyes.map((eye) => eye.y);
+  const x = Math.min(...xs) - EYE_REGION_PADDING;
+  const y = Math.min(...ys) - EYE_REGION_PADDING;
+  return {
+    x,
+    y,
+    width: Math.max(...xs) + EYE_REGION_PADDING - x,
+    height: Math.max(...ys) + EYE_REGION_PADDING - y,
+  };
+}
+
+function fullCoverage(field: FieldResult, area: Rect): number {
+  const first = { column: Math.max(0, Math.floor(area.x / field.cellSize)), row: Math.max(0, Math.floor(area.y / field.cellSize)) };
+  const last = {
+    column: Math.min(field.columns - 1, Math.floor((area.x + area.width) / field.cellSize)),
+    row: Math.min(field.rows - 1, Math.floor((area.y + area.height) / field.cellSize)),
+  };
+  let total = 0;
+  let full = 0;
+  for (let row = first.row; row <= last.row; row += 1) {
+    for (let column = first.column; column <= last.column; column += 1) {
+      total += 1;
+      if (field.cells[row * field.columns + column] === CELL_FULL) full += 1;
+    }
+  }
+  return total === 0 ? 0 : full / total;
 }
 
 function normalizedCoverage(value: number): number {

@@ -27,11 +27,15 @@ export interface AgentFrame {
   readonly clickArea: Rect;
   /** 0..1 share of the character box covered by rot. */
   readonly haunted: number;
+  /** Scene-space eye centers before tremble and squash, so field tests stay stable. */
+  readonly eyes: readonly Point[];
 }
 
 export interface AgentGeometry {
   readonly bounds: Rect;
   readonly head: Point;
+  /** Optional eye centers in the same local space as `bounds`. */
+  readonly eyes?: readonly Point[];
 }
 
 /** Optional skin hook for pose-specific visible bounds and head placement. */
@@ -126,28 +130,25 @@ export function agentFrames(inputs: FrameInputs): readonly AgentFrame[] {
     );
     const sx = placement.scale * squash.sx;
     const sy = placement.scale * squash.sy;
-    const baseGeometry = geometryAt(skin, look, actor, placement, baseX, baseY, sx, sy, state.reducedMotion);
-    const haunted = coverage(field, baseGeometry.bodyArea);
+    const measured = hasAgentGeometry(skin)
+      ? skin.measureAgent(look, actor.pose, actor.frame, state.reducedMotion)
+      : null;
+    const haunted = coverage(field, geometryAt(measured, placement, baseX, baseY, sx, sy).bodyArea);
     const x = baseX + tremble(haunted, timeMs, index, state.reducedMotion) * placement.scale;
-    const geometry = geometryAt(skin, look, actor, placement, x, baseY, sx, sy, state.reducedMotion);
-    return [{ placement, actor, look, x, y: baseY, sx, sy, ...geometry, haunted }];
+    const geometry = geometryAt(measured, placement, x, baseY, sx, sy);
+    const eyes = eyePoints(measured, placement, baseX, baseY);
+    return [{ placement, actor, look, x, y: baseY, sx, sy, ...geometry, haunted, eyes }];
   });
 }
 
 function geometryAt(
-  skin: Skin | undefined,
-  look: AgentLook,
-  actor: ActorState,
+  measured: AgentGeometry | null,
   placement: AgentPlacement,
   x: number,
   y: number,
   sx: number,
   sy: number,
-  reducedMotion: boolean,
 ): Pick<AgentFrame, 'head' | 'bodyArea' | 'clickArea'> {
-  const measured = hasAgentGeometry(skin)
-    ? skin.measureAgent(look, actor.pose, actor.frame, reducedMotion)
-    : null;
   if (measured !== null) {
     const bodyArea = transformRect(measured.bounds, x, y, sx, sy);
     return { bodyArea, clickArea: { ...bodyArea }, head: transformPoint(measured.head, x, y, sx, sy) };
@@ -158,6 +159,15 @@ function geometryAt(
     bodyArea: moveRect(placement.protectedArea, offset.x, offset.y),
     clickArea: moveRect(placement.clickArea, offset.x, offset.y),
   };
+}
+
+/** Unsquashed eye centers; skins without eye geometry fall back to the head point. */
+function eyePoints(measured: AgentGeometry | null, placement: AgentPlacement, x: number, y: number): readonly Point[] {
+  if (measured?.eyes !== undefined) {
+    return measured.eyes.map((point) => transformPoint(point, x, y, placement.scale, placement.scale));
+  }
+  if (measured !== null) return [transformPoint(measured.head, x, y, placement.scale, placement.scale)];
+  return [{ x: placement.head.x + x - placement.seat.x, y: placement.head.y + y - placement.seat.y }];
 }
 
 function transformRect(rect: Rect, x: number, y: number, sx: number, sy: number): Rect {

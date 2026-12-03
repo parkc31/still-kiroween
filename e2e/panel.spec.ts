@@ -109,6 +109,44 @@ async function expectProductGuide(page: Page): Promise<void> {
   await expect(page.getByText('Scrolls are steering rules, clocks are hooks, and boards are agent profiles.')).toBeAttached();
 }
 
+async function expectSelectedEvidence(page: Page): Promise<void> {
+  const selection = page.locator('.stage-topbar__selection');
+  await expect(selection).toContainText('Selected evidence:');
+  await expect(selection).not.toHaveAttribute('data-empty', 'true');
+}
+
+/** The frame hugs the fitted canvas, and the scene's own edge columns are not near-black. */
+async function expectNoLetterbox(page: Page): Promise<void> {
+  const result = await page.evaluate(() => {
+    const frame = document.querySelector('.scene-frame--scene-only');
+    const canvas = document.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
+    const context = canvas?.getContext('2d');
+    if (frame === null || canvas === null || context === null || context === undefined) {
+      throw new Error('The web demo scene is missing.');
+    }
+    const edgeLuminance = (x: number): number => {
+      const { data } = context.getImageData(x, 0, 2, canvas.height);
+      let sum = 0;
+      for (let index = 0; index < data.length; index += 4) {
+        sum += 0.2126 * data[index]! + 0.7152 * data[index + 1]! + 0.0722 * data[index + 2]!;
+      }
+      return sum / (data.length / 4);
+    };
+    const frameRect = frame.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    return {
+      dx: Math.max(Math.abs(frameRect.left - canvasRect.left), Math.abs(frameRect.right - canvasRect.right)),
+      dy: Math.max(Math.abs(frameRect.top - canvasRect.top), Math.abs(frameRect.bottom - canvasRect.bottom)),
+      left: edgeLuminance(0),
+      right: edgeLuminance(canvas.width - 2),
+    };
+  });
+  expect(result.dx).toBeLessThanOrEqual(0.5);
+  expect(result.dy).toBeLessThanOrEqual(0.5);
+  expect(result.left).toBeGreaterThan(40);
+  expect(result.right).toBeGreaterThan(40);
+}
+
 async function clickLogicalScenePoint(page: Page, x: number, y: number): Promise<void> {
   const point = await page.locator('#still-kiroween-scene').evaluate((canvas, logicalPoint) => {
     const bounds = canvas.getBoundingClientRect();
@@ -186,7 +224,7 @@ test('presents the judge-facing product guide and core workflow at 1440x900', as
 
   const ghost = page.locator('.stage-a11y__ghost').first();
   await activateSceneGhost(ghost);
-  await expect(page.locator('.stage-topbar__selection')).toContainText('Selected evidence:');
+  await expectSelectedEvidence(page);
   await page.screenshot({ path: screenshotPath('1440x900-selected'), fullPage: true });
 
   await activateSceneGhost(ghost);
@@ -235,8 +273,32 @@ test('maps a scaled canvas click to the logical ghost prop', async ({ page }) =>
 
   await expectStageGeometry(page);
   await clickLogicalScenePoint(page, 40, 42);
-  await expect(page.locator('.stage-topbar__selection')).toContainText('Selected evidence:');
+  await expectSelectedEvidence(page);
 });
+
+for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]] as const) {
+  test(`keeps the scene fixed and unframed when evidence is selected at ${width}x${height}`, async ({ page }) => {
+    await openDemo(page, width, height);
+    const selection = page.locator('.stage-topbar__selection');
+    await expect(selection).toHaveAttribute('data-empty', 'true');
+    const before = await page.locator('#still-kiroween-scene').boundingBox();
+    const slotBefore = await selection.boundingBox();
+    await expectNoLetterbox(page);
+
+    await activateSceneGhost(page.locator('.stage-a11y__ghost').first());
+    await expectSelectedEvidence(page);
+    const after = await page.locator('#still-kiroween-scene').boundingBox();
+    const slotAfter = await selection.boundingBox();
+
+    expect(before).not.toBeNull();
+    expect(after).toEqual(before);
+    expect(slotAfter).toEqual(slotBefore);
+    const title = await selection.getAttribute('title');
+    expect(title?.startsWith('Selected evidence: ')).toBe(true);
+    expect(await selection.textContent()).toContain(title?.slice('Selected evidence: '.length) ?? '<missing>');
+    await expectNoLetterbox(page);
+  });
+}
 
 test('shows focus and suppresses decorative motion when requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

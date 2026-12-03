@@ -82,7 +82,7 @@ export function drawElfShadow(
   return true;
 }
 
-/** Returns loaded sprite geometry for contamination coverage and pointer hit mapping. */
+/** Returns loaded sprite geometry for contamination coverage, eye coverage, and pointer hit mapping. */
 export function measureElf(
   library: ImageLibrary,
   look: AgentLook,
@@ -92,7 +92,11 @@ export function measureElf(
 ): AgentGeometry | null {
   if (library.get(elfAsset(elfId(look), pose)) === null) return null;
   const geometry = elfSpriteGeometry(look, pose, frame, reducedMotion);
-  return { bounds: { ...geometry.bounds }, head: { ...geometry.head } };
+  return {
+    bounds: { ...geometry.bounds },
+    head: { ...geometry.head },
+    eyes: geometry.eyes.map((point) => ({ ...point })),
+  };
 }
 
 /** Draws two static accent points after the dither pass so possession stays legible. */

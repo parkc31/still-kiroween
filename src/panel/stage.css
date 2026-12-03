@@ -83,7 +83,9 @@ body[data-stage-view='true'] .stage-topbar {
   color: var(--sk-gold-soft);
 }
 
+/* One reserved line in both states, so selecting a prop never moves the scene. */
 .stage-topbar__selection {
+  height: 1.4em;
   margin-top: 9px;
   overflow: hidden;
   color: var(--sk-text);
@@ -97,6 +99,15 @@ body[data-stage-view='true'] .stage-topbar {
   color: var(--sk-gold-soft);
 }
 
+.stage-topbar__selection[data-empty='true'] {
+  color: var(--sk-text-muted);
+}
+
+.stage-topbar__selection[data-empty='true'] strong {
+  color: var(--sk-text-muted);
+}
+
+/* The frame is sized to the fitted canvas in JS; leftover space is page background. */
 body[data-stage-view='true'] .still-kiroween-panel--scene-only {
   display: grid;
   width: 100%;
@@ -105,7 +116,9 @@ body[data-stage-view='true'] .still-kiroween-panel--scene-only {
   max-height: 540px;
   padding: 0;
   grid-area: scene;
-  background: var(--sk-bg-deep);
+  place-content: center;
+  place-items: center;
+  background: transparent;
 }
 
 body[data-stage-view='true'] .scene-frame--scene-only {
@@ -115,10 +128,11 @@ body[data-stage-view='true'] .scene-frame--scene-only {
   min-height: 0;
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--sk-line);
+  border: 0;
   border-radius: 2px;
+  outline: 1px solid var(--sk-line);
   grid-template-rows: minmax(0, 1fr);
-  background: var(--sk-bg-deep);
+  background: transparent;
   box-shadow: none;
 }
 

@@ -41,11 +41,13 @@ export interface ScenePresenterOptions {
 export function createScenePresenter({ root, onGhostClick, onAgentClick }: ScenePresenterOptions): ScenePresenter {
   let scene: SceneHandle | null = null;
   let currentView: PanelView = 'sidebar';
+  let currentMode: PanelMode = 'web';
   let resizeObserver: ResizeObserver | null = null;
 
   return {
     render(input) {
       currentView = input.view;
+      currentMode = input.mode;
       const liveCanvas = scene === null ? null : root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
       root.innerHTML = renderMarkup(input);
       if (!reuseScene(liveCanvas, input.sceneState)) mountScene(input.sceneState);
@@ -92,7 +94,7 @@ export function createScenePresenter({ root, onGhostClick, onAgentClick }: Scene
   function observeCanvasArea(): void {
     resizeObserver?.disconnect();
     if (currentView !== 'scene' || typeof ResizeObserver === 'undefined') return;
-    const area = root.querySelector<HTMLElement>('.scene-frame__canvas-area');
+    const area = root.querySelector<HTMLElement>(isWebStage() ? '.still-kiroween-panel--scene-only' : '.scene-frame__canvas-area');
     if (area === null) return;
     resizeObserver ??= new ResizeObserver(() => resizeScene(currentView));
     resizeObserver.observe(area);
@@ -104,10 +106,30 @@ export function createScenePresenter({ root, onGhostClick, onAgentClick }: Scene
     const canvas = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
     if (frame === null || canvas === null) return;
 
+    if (isWebStage()) {
+      fitWebStageFrame(frame, canvas);
+      return;
+    }
+    frame.style.removeProperty('width');
+    frame.style.removeProperty('height');
     const canvasArea = frame.querySelector<HTMLElement>('.scene-frame__canvas-area') ?? frame;
     const size = sceneCanvasSize(canvasArea.clientWidth, canvasArea.clientHeight);
     canvas.style.width = `${size.width}px`;
     canvas.style.height = `${size.height}px`;
+  }
+
+  /** The web stage shrinks the frame to the fitted canvas, so no letterbox is left inside it. */
+  function fitWebStageFrame(frame: HTMLElement, canvas: HTMLCanvasElement): void {
+    const host = frame.parentElement ?? frame;
+    const size = sceneCanvasSize(host.clientWidth, host.clientHeight);
+    for (const element of [frame, canvas]) {
+      element.style.width = `${size.width}px`;
+      element.style.height = `${size.height}px`;
+    }
+  }
+
+  function isWebStage(): boolean {
+    return currentView === 'scene' && currentMode === 'web' && document.body.dataset.stageView === 'true';
   }
 }
 

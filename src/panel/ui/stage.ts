@@ -5,6 +5,7 @@ import { escapeHtml } from './escape';
 import { renderStageGuide } from './stageGuide';
 
 const EXTENSION_URL = 'https://github.com/parkc31/still-kiroween#install-the-extension';
+const SELECTION_PROMPT = 'Click a wall prop.';
 const INTRODUCTION = "Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.";
 
 export interface StageProps {
@@ -27,7 +28,7 @@ function renderIntroduction(derived: PanelDerived, isDemo: boolean): string {
   const ghostCount = derived.ghosts.length;
   const countLabel = `${ghostCount} ${ghostCount === 1 ? 'ghost' : 'ghosts'}`;
   const dataLabel = isDemo ? 'Sample data. ' : '';
-  const selection = derived.selectedGhost === null ? '' : renderSelection(derived);
+  const selection = renderSelection(derived);
 
   return `<header class="stage-topbar">
     <div class="stage-topbar__heading">
@@ -42,11 +43,15 @@ function renderIntroduction(derived: PanelDerived, isDemo: boolean): string {
   </header>`;
 }
 
+/** Always renders the one-line slot; long evidence is truncated visually but kept whole in the title and text. */
 function renderSelection(derived: PanelDerived): string {
   const evidence = derived.selectedGhost?.ghost.evidence[0];
-  if (evidence === undefined) return '';
+  if (evidence === undefined) {
+    return `<p class="stage-topbar__selection" role="status" data-empty="true"><strong>Selected evidence:</strong> none. ${SELECTION_PROMPT}</p>`;
+  }
 
-  return `<p class="stage-topbar__selection" role="status"><strong>Selected evidence:</strong> ${escapeHtml(evidence.message)}</p>`;
+  const message = escapeHtml(evidence.message);
+  return `<p class="stage-topbar__selection" role="status" title="Selected evidence: ${message}"><strong>Selected evidence:</strong> ${message}</p>`;
 }
 
 function renderControls(props: StageProps): string {

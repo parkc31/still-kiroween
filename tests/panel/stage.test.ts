@@ -77,6 +77,29 @@ describe('web demo stage', () => {
 
     expect(html).not.toContain('Choose a wall prop once to inspect it, then again to exorcise it.');
     expect(html).toContain('Selected evidence:</strong> This rule points to a missing file.');
+    expect(html).toContain('title="Selected evidence: This rule points to a missing file."');
+    expect(html).not.toContain('data-empty="true"');
+  });
+
+  it('reserves the one-line selection slot before anything is selected', () => {
+    const html = renderStageWith();
+
+    expect(html).toContain('<p class="stage-topbar__selection" role="status" data-empty="true">');
+    expect(html).toContain('Selected evidence:</strong> none. Click a wall prop.');
+  });
+
+  it('escapes long evidence in both the visible text and the title', () => {
+    const message = `Points to <missing> & "quoted" ${'x'.repeat(240)}`;
+    const ghost = derived.ghosts[0]!;
+    const selectedGhost = {
+      ...ghost,
+      ghost: { ...ghost.ghost, evidence: [{ ...ghost.ghost.evidence[0]!, message }] },
+    };
+    const html = renderStageWith({ derived: { ...derived, selectedGhost } });
+    const escaped = `Points to &lt;missing&gt; &amp; &quot;quoted&quot; ${'x'.repeat(240)}`;
+
+    expect(html).toContain(`title="Selected evidence: ${escaped}"`);
+    expect(html).toContain(`</strong> ${escaped}</p>`);
   });
 
   it('keeps a session-only exorcism notice and its copy fallback visible until dismissed', () => {

@@ -108,7 +108,7 @@ export function renderFrame(
   });
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
   drawHauntingField(ctx, field, skin, sources, effects, options.elapsedMs);
-  drawPossessedEyeLayer(frameContext, frames, options.state, skin);
+  drawPossessedEyeLayer(frameContext, frames, options.state, skin, field);
   drawPossessionThreads(ctx, possessionThreads(layout, frames, options.state, interaction.hover), skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
   drawGhostLabels(ctx, layout, options.state, skin);

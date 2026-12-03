@@ -128,8 +128,9 @@
     font-size: 0.74rem;
   }
 
+  /* Full-width 8:5 scene: the 10px page padding on each side is the only margin. */
   body[data-stage-view='true'] .still-kiroween-panel--scene-only {
-    height: min(57vw, calc(100dvh - 350px));
+    height: min(calc((100vw - 20px) * 0.625), calc(100dvh - 350px));
     min-height: 200px;
   }
 
