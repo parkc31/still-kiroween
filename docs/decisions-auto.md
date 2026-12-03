@@ -24,3 +24,5 @@
 - 2026-12-02 | scene 퇴마 반짝이 위치 | 퇴마된 유령은 패널 상태에서 바로 빠지므로, 직전 상태의 소품 위치를 반짝이 원점으로 기억 | 소품 앵커가 즉시 재배치되어 다른 소품 자리에서 터져 보일 수 있음. 앵커 고정은 범위 밖으로 남김
 - 2026-12-03 | haunted-panel panel-fix | Map demo API Dev, Planner, and Tester to recorded ghost-scanner, haunted-panel, and kiro-extension runs with fixed top-level task totals. | The recording has no direct demo-repository agent ids; this presentation-only mapping preserves recorded models/statuses and leaves extension host data untouched.
 - 2026-12-03 | scene 사람 결정 | scene-badge가 넣은 에이전트별 목도리(단색 사각형) 제거, 관련 테스트 단언 2줄 함께 제거 | 사람이 화면에서 '이상한 띠'로 보고 빼라고 결정. 기능 자체가 없어져 단언도 의미가 없음
+- 2026-12-03 | scene 벽 소품 배치 | 소품 앵커를 8개에서 6개로 줄임(창문 왼쪽 위 4개 + 트리와 창문 사이 2개). 7번째부터는 기존 hiddenGhosts로 집계 | 창문(332..454, 26..136)과 트리(24..127, 88..208)를 피하면서 ±2 지터와 가장 긴 라벨(LEGACY AGENT)까지 겹치지 않게 놓을 수 있는 자리가 벽에 6개뿐임
+- 2026-12-03 | scene 배지 | 배지를 "이름 · 짧은 모델"로 바꾸고, 배지와 상태 아이콘을 머리 중심의 한 묶음으로 놓아 같은 줄 이웃과의 중간점을 넘지 않게 맞춤. 넘치면 이름을 줄이고 모델은 남김. 잠든 빙의 점은 5px 칸 | 같은 모델을 쓰는 엘프가 둘이면 "Terra"만으로 구분이 안 됨. 점이 11px 칸을 쓰면 W 아이콘이 배지에서 멀어 보임
