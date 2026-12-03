@@ -6,12 +6,12 @@ export interface ContrastPair {
 
 /** Core panel token pairs that carry body copy at every haunting level. */
 export const panelTokenContrastPairs: readonly ContrastPair[] = [
-  { name: 'text on page background', foreground: '#f1e6d6', background: '#120a10' },
-  { name: 'muted text on page background', foreground: '#b8a89a', background: '#120a10' },
-  { name: 'text on surface', foreground: '#f1e6d6', background: '#2a1a28' },
-  { name: 'muted text on surface', foreground: '#b8a89a', background: '#2a1a28' },
-  { name: 'text on evergreen status', foreground: '#f1e6d6', background: '#1f7046' },
-  { name: 'text on scary status', foreground: '#f1e6d6', background: '#b0101a' },
+  { name: 'text on page background', foreground: '#f3e7d2', background: '#17151b' },
+  { name: 'muted text on page background', foreground: '#c7b9aa', background: '#17151b' },
+  { name: 'text on surface', foreground: '#f3e7d2', background: '#2d202b' },
+  { name: 'muted text on surface', foreground: '#c7b9aa', background: '#2d202b' },
+  { name: 'text on evergreen status', foreground: '#f3e7d2', background: '#286044' },
+  { name: 'text on scary status', foreground: '#f3e7d2', background: '#b43a32' },
 ];
 
 export function contrastRatio(foreground: string, background: string): number {

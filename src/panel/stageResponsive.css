@@ -1,0 +1,155 @@
+/* Responsive contracts for the judge-facing web stage. */
+@media (min-width: 700px) and (max-width: 1179px) {
+  body[data-stage-view='true'] [data-panel-mode='web'][data-panel-view='scene'] {
+    padding: 16px 20px 24px;
+    gap: 14px;
+  }
+
+  body[data-stage-view='true'] .stage-topbar {
+    display: grid;
+    align-items: end;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.75fr);
+  }
+
+  .stage-topbar__meta {
+    margin-top: 0;
+  }
+
+  body[data-stage-view='true'] .still-kiroween-panel--scene-only {
+    height: min(56vw, calc(100dvh - 300px));
+  }
+
+  body[data-stage-view='true'] .stage-dock {
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .stage-dock__hint {
+    max-width: 42ch;
+    text-align: right;
+  }
+
+  .stage-notice {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1180px) {
+  body[data-stage-view='true'] {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body[data-stage-view='true'] [data-panel-mode='web'][data-panel-view='scene'] {
+    width: min(100%, 1540px);
+    height: 100dvh;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 20px 24px;
+    gap: 14px 22px;
+    grid-template-areas:
+      "intro guide"
+      "scene guide"
+      "controls guide";
+    grid-template-columns: minmax(0, 1fr) 330px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  body[data-stage-view='true'] .stage-topbar {
+    display: grid;
+    align-items: end;
+    padding-bottom: 14px;
+    gap: 14px 26px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(310px, 0.8fr);
+  }
+
+  .stage-topbar__meta {
+    margin-top: 0;
+  }
+
+  .stage-topbar__selection {
+    grid-column: 1 / -1;
+  }
+
+  body[data-stage-view='true'] .still-kiroween-panel--scene-only {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  body[data-stage-view='true'] .stage-dock {
+    align-items: end;
+    padding-top: 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .stage-dock__controls {
+    grid-template-columns: minmax(210px, 1fr) auto;
+  }
+
+  .stage-dock__hint {
+    max-width: 42ch;
+    text-align: right;
+  }
+
+  .stage-notice {
+    grid-column: 1 / -1;
+  }
+
+  body[data-stage-view='true'] .stage-guide {
+    min-height: 0;
+    padding: 8px 0 0 22px;
+    overflow-y: auto;
+    border-left: 1px solid var(--sk-line);
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-stage-view='true'] [data-panel-mode='web'][data-panel-view='scene'] {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .stage-topbar__heading h1 {
+    font-size: 2.15rem;
+  }
+
+  .stage-topbar__introduction {
+    font-size: 0.82rem;
+  }
+
+  .stage-topbar__meta {
+    margin-top: 9px;
+  }
+
+  .stage-topbar__extension {
+    font-size: 0.74rem;
+  }
+
+  body[data-stage-view='true'] .still-kiroween-panel--scene-only {
+    height: min(57vw, calc(100dvh - 350px));
+    min-height: 200px;
+  }
+
+  .stage-notice {
+    align-items: stretch;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stage-notice__message {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-stage-view='true'] *,
+  body[data-stage-view='true'] *::before,
+  body[data-stage-view='true'] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

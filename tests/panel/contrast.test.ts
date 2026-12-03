@@ -17,8 +17,8 @@ describe('panel design tokens', () => {
     const tokenBlock = panelStyles.slice(0, rootEnd);
     const remainingStyles = panelStyles.slice(rootEnd);
 
-    expect(tokenBlock).toContain('--sk-bg: #120a10');
-    expect(tokenBlock).toContain('--sk-red: #b0101a');
+    expect(tokenBlock).toContain('--sk-bg: #17151b');
+    expect(tokenBlock).toContain('--sk-red: #b43a32');
     expect(remainingStyles).not.toMatch(/#[\da-f]{3,8}\b/iu);
     expect(remainingStyles).not.toMatch(/\brgba?\(/iu);
   });

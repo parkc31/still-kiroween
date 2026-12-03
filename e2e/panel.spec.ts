@@ -5,6 +5,8 @@ import { join } from 'node:path';
 const screenshotDirectory = join('e2e', 'screenshots');
 const SCENE_WIDTH = 480;
 const SCENE_HEIGHT = 300;
+const INTRODUCTION = "Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.";
+const GHOST_CODES = ['dead-path', 'legacy-hook', 'legacy-agent', 'zero-match', 'broken-hook'] as const;
 
 interface StageRect {
   left: number;
@@ -23,7 +25,7 @@ interface StageGeometry {
 }
 
 function screenshotPath(name: string): string {
-  return join(screenshotDirectory, `web-stage-fix-${name}.png`);
+  return join(screenshotDirectory, `web-design-${name}.png`);
 }
 
 function rectanglesDoNotOverlap(first: StageRect, second: StageRect): boolean {
@@ -74,8 +76,7 @@ async function stageGeometry(page: Page): Promise<StageGeometry> {
 }
 
 async function expectStageGeometry(page: Page): Promise<void> {
-  const geometry = await stageGeometry(page);
-  const { canvas, topbar, dock, viewport } = geometry;
+  const { canvas, topbar, dock, viewport } = await stageGeometry(page);
 
   expect(canvas.left).toBeGreaterThanOrEqual(0);
   expect(canvas.top).toBeGreaterThanOrEqual(0);
@@ -87,7 +88,23 @@ async function expectStageGeometry(page: Page): Promise<void> {
   expect(canvas.backingAspectRatio).toBeCloseTo(SCENE_WIDTH / SCENE_HEIGHT, 3);
   expect(rectanglesDoNotOverlap(canvas, topbar)).toBe(true);
   expect(rectanglesDoNotOverlap(canvas, dock)).toBe(true);
-  expect(viewport.scrollHeight).toBeLessThanOrEqual(viewport.height);
+  expect(dock.top).toBeGreaterThanOrEqual(0);
+  expect(dock.bottom).toBeLessThanOrEqual(viewport.height);
+}
+
+async function expectProductGuide(page: Page): Promise<void> {
+  await expect(page.locator('.stage-topbar h1')).toHaveText('Still Kiroween');
+  await expect(page.getByText(INTRODUCTION, { exact: true })).toBeVisible();
+  await expect(page.getByText('This is a web demo.', { exact: false })).toBeVisible();
+  await expect(page.getByText('The original product is a Kiro IDE extension.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Install the extension' })).toHaveAttribute(
+    'href',
+    'https://github.com/parkc31/still-kiroween#install-the-extension',
+  );
+  await expect(page.getByRole('heading', { name: 'How to use' })).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'What the ghosts mean' })).toBeAttached();
+  for (const code of GHOST_CODES) await expect(page.getByText(code, { exact: true })).toBeAttached();
+  await expect(page.getByText('Scrolls are steering rules, clocks are hooks, and boards are agent profiles.')).toBeAttached();
 }
 
 async function clickLogicalScenePoint(page: Page, x: number, y: number): Promise<void> {
@@ -102,67 +119,96 @@ async function clickLogicalScenePoint(page: Page, x: number, y: number): Promise
   await page.mouse.click(point.clientX, point.clientY);
 }
 
-test('keeps the web demo on a one-screen stage and supports its core controls', async ({ page }) => {
-  mkdirSync(screenshotDirectory, { recursive: true });
-  await page.setViewportSize({ width: 1440, height: 900 });
+async function openDemo(page: Page, width: number, height: number): Promise<void> {
+  await page.setViewportSize({ width, height });
   await page.goto('/?sample=haunted-demo&seconds=0');
+  await expect(page.locator('#still-kiroween-scene')).toBeVisible();
+}
 
-  await expect(page.locator('.stage-topbar')).toContainText('STILL KIROWEEN');
-  await expect(page.locator('.stage-topbar')).toContainText('WEB DEMO');
-  await expect(page.getByRole('link', { name: 'Get the extension' })).toHaveAttribute(
-    'href',
-    'https://github.com/parkc31/still-kiroween#install-the-extension',
-  );
-  await expect(page.locator('.stage-dock')).toBeVisible();
-  await expect(page.locator('.stage-topbar__summary')).toHaveCount(1);
-  await expect(page.locator('.scene-frame__summary')).toHaveCount(0);
+test('presents the judge-facing product guide and core workflow at 1440x900', async ({ page }) => {
+  mkdirSync(screenshotDirectory, { recursive: true });
+  await openDemo(page, 1440, 900);
+
+  await expectProductGuide(page);
+  await expect(page.locator('.stage-topbar__summary')).toContainText(/% haunted, 5 ghosts/);
+  await expect(page.getByLabel('Sample repository')).toHaveValue('haunted-demo');
   await expectStageGeometry(page);
   await expectOneScreen(page);
-  await page.screenshot({ path: screenshotPath('1440x900-haunt-0') });
+  await page.screenshot({ path: screenshotPath('1440x900'), fullPage: true });
 
   const initialGhostCount = await page.locator('.stage-a11y__ghost').count();
-  expect(initialGhostCount).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Let it rot' }).click();
   await expect(page.locator('.stage-topbar__summary')).toContainText('100% haunted');
-  await expectStageGeometry(page);
-  await expectOneScreen(page);
-  await page.screenshot({ path: screenshotPath('1440x900-haunt-1') });
 
   const ghost = page.locator('.stage-a11y__ghost').first();
   await activateSceneGhost(ghost);
-  await expect(page.locator('.stage-dock__hint')).toHaveCount(0);
-  await expect(page.locator('.stage-topbar__selection')).toContainText("Why it's a ghost:");
+  await expect(page.locator('.stage-topbar__selection')).toContainText('Selected evidence:');
+  await page.screenshot({ path: screenshotPath('1440x900-selected'), fullPage: true });
+
   await activateSceneGhost(ghost);
-  await expect(page.locator('.stage-notice')).toContainText('this session only');
+  await expect(page.locator('.stage-notice')).toContainText('in this session');
   await expect(page.getByRole('button', { name: 'Copy fix' })).toBeVisible();
+  await page.screenshot({ path: screenshotPath('1440x900-exorcised'), fullPage: true });
   await page.getByRole('button', { name: 'Copy fix' }).click();
   await expect(page.locator('.stage-a11y__ghost')).toHaveCount(initialGhostCount - 1);
-  await expectOneScreen(page);
-  await page.screenshot({ path: screenshotPath('1440x900-exorcised') });
 
-  await page.getByRole('button', { name: 'Christmas ready' }).click();
-  await expect(page.locator('.stage-topbar__summary')).toContainText('0% haunted');
+  await page.getByLabel('Sample repository').selectOption('christmas-ready');
+  await expect(page.locator('.stage-topbar__summary')).toContainText('0% haunted, 0 ghosts');
+});
+
+test('keeps scene and controls in the first viewport at 1024x768', async ({ page }) => {
+  mkdirSync(screenshotDirectory, { recursive: true });
+  await openDemo(page, 1024, 768);
+
+  await expectProductGuide(page);
+  await expectStageGeometry(page);
+  await page.screenshot({ path: screenshotPath('1024x768'), fullPage: true });
+});
+
+test('orders scene, controls, then the guide on a 390x844 screen', async ({ page }) => {
+  mkdirSync(screenshotDirectory, { recursive: true });
+  await openDemo(page, 390, 844);
+
+  await expectProductGuide(page);
+  await expectStageGeometry(page);
+  const positions = await page.evaluate(() => ({
+    scene: document.querySelector('.still-kiroween-panel--scene-only')?.getBoundingClientRect().top ?? -1,
+    controls: document.querySelector('.stage-dock')?.getBoundingClientRect().top ?? -1,
+    guide: document.querySelector('.stage-guide')?.getBoundingClientRect().top ?? -1,
+  }));
+  expect(positions.scene).toBeLessThan(positions.controls);
+  expect(positions.controls).toBeLessThan(positions.guide);
+  await page.screenshot({ path: screenshotPath('390x844'), fullPage: true });
 });
 
 test('maps a scaled canvas click to the logical ghost prop', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?sample=haunted-demo&seconds=0');
+  await openDemo(page, 1440, 900);
   await page.waitForTimeout(100);
 
   await expectStageGeometry(page);
   await clickLogicalScenePoint(page, 40, 42);
-  await expect(page.locator('.stage-topbar__selection')).toContainText("Why it's a ghost:");
+  await expect(page.locator('.stage-topbar__selection')).toContainText('Selected evidence:');
 });
 
-test('keeps the stage inside a narrow mobile viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?sample=haunted-demo&haunt=0');
+test('shows focus and suppresses decorative motion when requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openDemo(page, 1024, 768);
 
-  await expect(page.locator('.stage-topbar')).toBeVisible();
-  await expect(page.locator('.stage-dock')).toBeVisible();
-  await expectStageGeometry(page);
-  await expectOneScreen(page);
-  await page.screenshot({ path: screenshotPath('390x844') });
+  const sample = page.getByLabel('Sample repository');
+  await sample.focus();
+  await expect(sample).toBeFocused();
+  const focusStyle = await sample.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+  });
+  expect(focusStyle.outlineStyle).not.toBe('none');
+  expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(3);
+
+  const rotButton = page.getByRole('button', { name: 'Let it rot' });
+  const animationDuration = await rotButton.evaluate((element) => getComputedStyle(element).animationDuration);
+  expect(Number.parseFloat(animationDuration)).toBeLessThanOrEqual(0.00001);
+  await expect(page.getByRole('link', { name: 'Install the extension' })).toHaveAttribute('target', '_blank');
+  await expect(page.getByRole('link', { name: 'Install the extension' })).toHaveAttribute('rel', 'noopener');
 });
 
 test('keeps the full legacy panel available through the sidebar URL', async ({ page }) => {
