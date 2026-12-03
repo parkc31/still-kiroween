@@ -30,48 +30,64 @@ It's Christmas, but the Kiroween nightmare isn't over yet... 👻
 
 I wondered if it was just me, so I scanned 146 public repos that have a `.kiro/` folder. **101 of them (69%) had at least one ghost.** The most common kind was a rule pointing at a file or folder that no longer exists (52%).
 
-## I wrote rules instead of code
+## I wrote the rules first
 
-For the agents to keep working during the hours I spent studying, they had to make decisions without asking me. So these were the rules:
+The agents had to make decisions while I was away, so the rules came before any code. This is what went into Kiro's steering files:
 
-- Every task ends with a check command. Even if the agent says it's done, it isn't done until that command passes.
-- When something is unclear, pick the simplest option that's easiest to undo. If the same fix fails three times, write it down in `BLOCKED.md` and stop. Loosening a test to make it pass is not allowed.
-- Each agent gets its own folders it may touch, and its own list of banned commands.
-- When an agent says "done", the loop doesn't take its word for it. It runs the checks again itself.
+- One task, one fresh session. Every task ends with a check command, and it isn't done until that command passes.
+- When something is unclear, pick the simplest option that's easiest to undo, and write one line in `decisions-auto.md` saying why.
+- If the same fix fails three times, write it down in `BLOCKED.md` and stop. Loosening a test to make it pass is not allowed.
+- Each agent gets its own folders it may write to, and its own list of banned commands.
+
+On top of that I added an unattended loop script. When an agent says "done", the loop doesn't take its word for it. It runs the check command again itself, and if it fails, the failure goes to the next session.
+
+Before the hackathon credits arrived, I tested that loop against a fake kiro-cli. I wanted to know the guardrails worked before any agent ran inside them. That paid off once. Rereading the docs, I found that a headless run without an agent name uses the older V2 harness. If I had gone ahead, every deny rule I had written in the V3 format would have been ignored. I ran into the exact problem my tool warns about, in my own repo, before writing a line of it.
 
 ## Study, check, decide, study again
 
-The rhythm settled in quickly. I studied, checked on the agents now and then, made only the decisions that were mine to make, and went back to my notes.
+The credits arrived on the morning of December 2. That morning I started five specs at once, each in its own git worktree. The expensive model (GPT-5.6 Sol) only got screen polish. Terra took the scanner and the scene, and Luna took the extension.
+
+The day settled into a rhythm. I studied, checked the agents' reports now and then, made only the decisions that were mine to make, and went back to my notes. By about 2:30 that afternoon all 50 required tasks were done, and I hadn't written a line of code myself.
+
+It wasn't smooth the whole way. Twenty-five minutes in, one agent stopped. The log showed it wasn't the code: five sessions on one account were sending requests at the same time and hit the rate limit. That's when I learned that how many agents you can run in parallel depends on your request limit, not on how good the model is. I waited for another agent to finish, restarted it, and it cleared its remaining tasks in under ten minutes.
+
+There were three merge conflicts, all in shared log files that every agent was told to append to. Code conflicts: zero. Giving each agent its own folders did what it was supposed to do.
+
+## Hard part 1: coming back from class to a stopped agent
 
 When I came back from a class or a short break, I sometimes found an agent stopped, with a note in `BLOCKED.md`. I was already worn out from exams, and I had just come back from a class with nothing left. Seeing the work stopped felt hopeless. I wanted to give up.
 
 Once, a performance test failed three times in a row. The agent didn't lower the bar. It stopped and asked me. It turned out the code was fine: my laptop was busy downloading 146 repos at the time. I kept the bar where it was, ran the test again when the laptop was idle, and it passed.
 
-The agents stopped exactly where a person had to decide. So most of my time went into decisions, and very little into code.
+Looking back, the agents mostly stopped exactly where a person had to decide. When the web demo's "click a ghost to select it" test failed three times and the agent stopped, there was a real bug behind it: on a real click, the selection cleared itself immediately, every time. The unit tests never caught it. A stop was often a find, not a failure.
 
-The same went for the demo video. A Kiro IDE session wrote the recording scripts, clicked through Kiro IDE while ffmpeg recorded the screen, added the captions and cut the final video.
+## Hard part 2: the design needed my own eyes
 
-## The tech was easy. The design was hard.
-
-I expected running five agents at once to be the hard part. It mostly just worked. The agents finished 60 of 61 tasks. The loop re-checked their "done" claims 58 times and found 0 false ones. The agents' code never once conflicted.
+The tech was easier than I expected. I thought running five agents at once would be the hard part, and it mostly just worked. The agents finished 60 of 61 tasks. The loop re-checked their "done" claims 58 times and found 0 false ones.
 
 Design is where I got stuck. A test can't tell you whether a room feels cozy or a ghost looks scary. I had to judge it with my own eyes, and describing a fix in words rarely got me to the screen I wanted in one go. I looked, said what was off, waited, and looked again, over and over.
 
-Switching the characters completely, partway through, made it a big bottleneck. They went from people drawn in code, to people in generated images, to AI model mascots, and finally to the Christmas elves you see now. The characters alone changed three times. 
+The automated review didn't help much. I had a separate agent grading the design, and it failed it six times in a row. I only found the cause when I opened the real demo myself: the screen the grading agent looked at and the real demo were drawn by different code. The flat orange block covering the right third of the real screen wasn't an effect at all. The canvas was stuck at 480px wide, and the tests even expected that 480px. Five seconds on the real screen told me more than six rounds of automated review.
 
-Here is why the mascots went. First, mascots for well-known AI models felt like they could get me into trouble, and the design didn't blend in with the rest of the design system and assets. Put simply, I didn't like them. Frankly, they looked lame, so I decided to scrap the character design completely. Christmas was coming, so I thought: what if they were little elves? That would be cute and fun. I tore it all down and started over, and I think it was the right call.
+Some of the mistakes were mine. I told an agent to "turn red pixels into the horror red", with a hard number for what counts as red. Kiro did exactly that, and the orange wooden floor turned completely red. An instruction with a hard number in it gives a precisely wrong result when the number is wrong.
 
-The automated review didn't help much either. The agent grading the design failed it six times in a row. When I finally opened the real demo, the problem was somewhere else entirely: the screen the grading agent looked at and the real demo were drawn by different code. Five seconds on the real screen told me more than six rounds of automated review.
+The biggest bottleneck was switching the characters completely, partway through. They went from people drawn in code, to people in generated images, to AI model mascots, and finally to the Christmas elves you see now. The characters alone changed three times. The mascots looked too much like well-known AI models, which felt like it could get me into trouble, and they didn't fit the design system or the other assets. Mostly, I just didn't like them. Christmas was coming, so I thought little elves would be cute and fun. I tore it all down and started over, and I think it was the right call.
 
-Some of the mistakes were mine. I told an agent to "turn red pixels into the horror red". It did exactly that, and the orange wooden floor turned completely red. An instruction with a hard number in it gives a precisely wrong result when the number is wrong.
+That cost about 2,000 credits on design alone, in roughly one day. I had 4,000 in total, so that's half.
 
-In the end, design alone used about 2,000 credits in roughly one day. I had 4,000 in total, so that's half. It was the biggest bottleneck of the whole project.
+## Hard part 3: every test passed, and it still wouldn't open
+
+I installed the extension in Kiro IDE, and the panel wouldn't open. Every unit test and the full check command passed. The Kiro IDE log showed the cause right away: `package.json` had `"type": "module"`, so Node tried to load my CommonJS extension bundle as an ES module and failed. Renaming the bundle to `.cjs` fixed it. Passing tests and actually installing the thing and turning it on are two different checks, and I won't forget that one.
 
 ## What I'd do differently
 
-**Lock the design first.** The rules kept the code under control, but the design direction kept moving, and that's where most of the time and credits went. I'd also open the real screen earlier and more often. What the tests and the grading agent missed showed up on the real screen.
+Lock the design first. The rules kept the code under control, but the design direction kept moving, and that's where most of the time and credits went. I'd also open the real screen earlier and more often. Everything the tests and the grading agent missed showed up on the real screen.
 
-> Specs could control the code. They couldn't control whether it looked good. That took my own eyes.
+## Looking back
+
+When it was all done, I was really happy that I had planned and finished the whole thing on my own, from the idea and the code to the demo video and the music. I scripted the recording and editing too, and the music is "Silent Night", a public-domain carol, synthesized and arranged in code. When I started, I didn't think I could get this far in the middle of finals.
+
+I think I got better at using AI. Before, I mostly asked AI to write code for me. This time I spent my time writing the rules it had to follow, deciding where it should stop, and making sure its results were checked before I trusted them. The agents worked better than I expected, and they stopped right where a person had to decide. My job was to make those decisions well.
 
 ## Limits
 

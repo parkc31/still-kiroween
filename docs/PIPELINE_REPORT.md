@@ -23,7 +23,7 @@
 | Agent commits / other commits | 63 / 70 |
 | Unit + property-based tests | - |
 | Wall-clock span of recorded runs | 111.8 h |
-| Kiro credits used | - |
+| Kiro credits used | 3,467 (local Kiro session logs, Nov 27 – Dec 4, 191 IDE and CLI sessions; lower bound, see KIRO_WRITEUP.md) |
 
 ## What each guard caught
 | Guard | Caught | What it means |
