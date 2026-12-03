@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { selectedGhostBubble } from '../../src/scene/annotations';
 import { demoStates } from '../../src/scene/demo-state';
 import { clientPointToScenePoint, createScene } from '../../src/scene/index';
+import { computeLayout } from '../../src/scene/layout';
 
 interface FakeContext {
   fillStyle: string | CanvasGradient | CanvasPattern;
@@ -180,6 +182,23 @@ describe('createScene', () => {
 
     scene.destroy();
     expect(cancelAnimationFrame).toHaveBeenCalledTimes(2);
+  });
+
+  it('dispatches a selected evidence-bubble click through the ghost callback', () => {
+    const { document } = createDocument();
+    const canvas = createCanvas(document, createContext());
+    const scene = createScene(canvas);
+    const ghostClick = vi.fn();
+    const state = demoStates[2]!;
+    const bubble = selectedGhostBubble(computeLayout(state.agents, state.ghosts), state)!;
+    scene.onGhostClick(ghostClick);
+    scene.update(state);
+    canvas.emit('click', {
+      clientX: 10 + (bubble.bounds.x + bubble.bounds.width / 2) * 2,
+      clientY: 20 + (bubble.bounds.y + bubble.bounds.height / 2) * 2,
+    } as MouseEvent);
+    expect(ghostClick).toHaveBeenCalledWith('demo-dead-path');
+    scene.destroy();
   });
 
   it('shows a pointer cursor over characters and props, and clears it on leave', () => {

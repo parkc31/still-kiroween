@@ -13,6 +13,12 @@ export const HOVER_IN_MS = 180;
 export const SHAKE_DURATION_MS = 320;
 export const BURST_DURATION_MS = 900;
 const BURST_PARTICLES = 16;
+const IDLE_ROUTE_MS = 18_000;
+const IDLE_MIN_X = 14;
+const IDLE_X_VARIATION = 10;
+const IDLE_MIN_Y = 3;
+const IDLE_Y_VARIATION = 5;
+const MAX_POSSESSION_PULL = 6;
 
 export interface Squash {
   readonly sx: number;
@@ -64,6 +70,31 @@ export function pokeSquash(progress: number): Squash {
 
 export function combineSquash(a: Squash, b: Squash): Squash {
   return { sx: a.sx * b.sx, sy: a.sy * b.sy };
+}
+
+/** A slow seeded figure-eight used by agents that are not assigned work. */
+export function idleRoute(seed: number, timeMs: number, reducedMotion: boolean): Point {
+  if (reducedMotion || !Number.isFinite(timeMs)) return { x: 0, y: 0 };
+  const random = mulberry32(seed);
+  const phase = random() * TAU;
+  const radiusX = IDLE_MIN_X + random() * IDLE_X_VARIATION;
+  const radiusY = IDLE_MIN_Y + random() * IDLE_Y_VARIATION;
+  const angle = phase + (Math.max(0, timeMs) / IDLE_ROUTE_MS) * TAU;
+  return {
+    x: Math.sin(angle) * radiusX,
+    y: -Math.abs(Math.sin(angle * 2)) * radiusY,
+  };
+}
+
+/** Pulls a possessed character a few pixels toward the rule prop that owns it. */
+export function possessionPull(from: Point, to: Point | null, spread: number): Point {
+  if (to === null || !Number.isFinite(spread) || spread <= 0) return { x: 0, y: 0 };
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance === 0) return { x: 0, y: 0 };
+  const amount = Math.min(1, spread) * MAX_POSSESSION_PULL;
+  return { x: (dx / distance) * amount, y: (dy / distance) * amount };
 }
 
 /** Horizontal shiver that grows with how much of the character the rot covers. */

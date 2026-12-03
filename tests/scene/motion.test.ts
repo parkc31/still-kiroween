@@ -7,7 +7,9 @@ import {
   burstParticles,
   easeOutBack,
   hoverProgress,
+  idleRoute,
   pokeSquash,
+  possessionPull,
   propSway,
   shakeOffset,
   tremble,
@@ -29,6 +31,15 @@ describe('scene motion curves', () => {
     expect(pokeSquash(1)).toEqual({ sx: 1, sy: 1 });
     expect(pokeSquash(POKE_DURATION_MS)).toEqual({ sx: 1, sy: 1 });
     expect(pokeSquash(0)).toEqual({ sx: 1, sy: 1 });
+  });
+
+  it('derives idle routes and possession pull from explicit deterministic inputs', () => {
+    expect(idleRoute(42, 5_000, false)).toEqual(idleRoute(42, 5_000, false));
+    expect(idleRoute(42, 5_000, true)).toEqual({ x: 0, y: 0 });
+    const pull = possessionPull({ x: 100, y: 200 }, { x: 100, y: 100 }, 0.5);
+    expect(pull.x).toBeCloseTo(0, 10);
+    expect(pull.y).toBeCloseTo(-3, 10);
+    expect(possessionPull({ x: 0, y: 0 }, null, 1)).toEqual({ x: 0, y: 0 });
   });
 
   it('only shivers characters the rot actually covers', () => {

@@ -3,11 +3,9 @@ import { seatedActor, type ActorState } from './actors';
 import { CELL_NONE, type FieldResult } from './field';
 import { glitchAt, glitchBadgeText } from './glitch';
 import type { Poke } from './interaction';
-import type { AgentPlacement, AgentRow, Rect } from './layout';
-import { POKE_DURATION_MS, breathe, combineSquash, pokeSquash, tremble } from './motion';
+import type { AgentPlacement, AgentRow, PropPlacement, Rect } from './layout';
+import { POKE_DURATION_MS, breathe, combineSquash, pokeSquash, possessionPull, tremble } from './motion';
 
-/** Working agents drift around their seat; keep it small so they stay beside the desk. */
-const WORK_DRIFT = 0.4;
 const BACK_ROW_FILTER = 'brightness(0.86) saturate(0.9)';
 const ROW_ORDER: readonly AgentRow[] = ['back', 'single', 'front'];
 export const ACTOR_SEED = 0x51ce;
@@ -23,6 +21,9 @@ export interface AgentFrame {
   readonly y: number;
   readonly sx: number;
   readonly sy: number;
+  readonly head: { readonly x: number; readonly y: number };
+  readonly bodyArea: Rect;
+  readonly clickArea: Rect;
   /** 0..1 share of the character box covered by rot. */
   readonly haunted: number;
 }
@@ -60,6 +61,7 @@ function pokeProgress(pokes: readonly Poke[], agentId: string, timeMs: number): 
 
 export interface FrameInputs {
   readonly placements: readonly AgentPlacement[];
+  readonly props?: readonly PropPlacement[];
   readonly state: SceneState;
   readonly actors: readonly ActorState[];
   readonly field: FieldResult;
@@ -68,30 +70,57 @@ export interface FrameInputs {
 }
 
 export function agentFrames(inputs: FrameInputs): readonly AgentFrame[] {
-  const { placements, state, actors, field, timeMs, pokes } = inputs;
+  const { placements, props = [], state, actors, field, timeMs, pokes } = inputs;
   const agents = new Map(state.agents.map((agent) => [agent.id, agent]));
   const runs = new Map(state.runtimes.map((runtime) => [runtime.agentId, runtime.run]));
+  const propsByGhost = new Map(props.map((prop) => [prop.ghostId, prop]));
   return placements.flatMap((placement, index): AgentFrame[] => {
     const agent = agents.get(placement.agentId);
     if (agent === undefined) return [];
     const actor = actors.find((candidate) => candidate.agentId === agent.id) ?? seatedActor(agent.id);
-    const haunted = coverage(field, placement.protectedArea);
+    const movement = state.reducedMotion ? { x: 0, y: 0 } : actor.position;
+    const pull = pullForAgent(agent.id, placement, propsByGhost, state);
+    const baseX = placement.seat.x + movement.x * placement.scale + pull.x;
+    const baseY = placement.seat.y + movement.y * placement.scale + pull.y;
+    const bodyArea = moveRect(placement.protectedArea, baseX - placement.seat.x, baseY - placement.seat.y);
+    const haunted = coverage(field, bodyArea);
     const squash = combineSquash(
       breathe(actor.pose, timeMs, index, state.reducedMotion),
       pokeSquash(state.reducedMotion ? 1 : pokeProgress(pokes, agent.id, timeMs)),
     );
-    const shiver = tremble(haunted, timeMs, index, state.reducedMotion);
+    const x = baseX + tremble(haunted, timeMs, index, state.reducedMotion) * placement.scale;
+    const offset = { x: x - placement.seat.x, y: baseY - placement.seat.y };
     return [{
       placement,
       actor,
       look: { agentId: agent.id, displayName: agent.displayName, model: runs.get(agent.id)?.model ?? null, index },
-      x: placement.seat.x + (actor.position.x * WORK_DRIFT + shiver) * placement.scale,
-      y: placement.seat.y + actor.position.y * WORK_DRIFT * placement.scale,
+      x,
+      y: baseY,
       sx: placement.scale * squash.sx,
       sy: placement.scale * squash.sy,
+      head: { x: placement.head.x + offset.x, y: placement.head.y + offset.y },
+      bodyArea: moveRect(placement.protectedArea, offset.x, offset.y),
+      clickArea: moveRect(placement.clickArea, offset.x, offset.y),
       haunted,
     }];
   });
+}
+
+function pullForAgent(
+  agentId: string,
+  placement: AgentPlacement,
+  props: ReadonlyMap<string, PropPlacement>,
+  state: SceneState,
+): { x: number; y: number } {
+  const ghost = state.ghosts.find((candidate) => candidate.possesses.includes(agentId));
+  if (ghost === undefined) return { x: 0, y: 0 };
+  const prop = props.get(ghost.id);
+  const spread = state.hauntings.find((haunting) => haunting.ghostId === ghost.id)?.spread ?? 0;
+  return possessionPull(placement.seat, prop?.anchor ?? null, spread);
+}
+
+function moveRect(rect: Rect, dx: number, dy: number): Rect {
+  return { ...rect, x: rect.x + dx, y: rect.y + dy };
 }
 
 /** Runs `draw` with the origin at the character's feet, scaled and squashed. */
@@ -151,7 +180,7 @@ function drawActor(context: SkinContext, skin: Skin, frame: AgentFrame, state: S
   if (run === null) return;
   const possessed = state.ghosts.some((ghost) => ghost.possesses.includes(look.agentId));
   const badgeGlitch = possessed ? possessionGlitch(phase) : 0;
-  skin.drawBadge(context, glitchBadgeText(run.model, glitch, look.index + 1), placement.head.x, placement.head.y - 8, Math.max(glitch.active ? 1 : 0, badgeGlitch));
+  skin.drawBadge(context, glitchBadgeText(run.model, glitch, look.index + 1), frame.head.x, frame.head.y - 8, Math.max(glitch.active ? 1 : 0, badgeGlitch));
 }
 
 /** Draws each row back to front: desks first, then the characters standing beside them. */

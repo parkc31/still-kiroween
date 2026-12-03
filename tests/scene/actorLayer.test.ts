@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentInfo, SceneState } from '../../src/contracts';
 import { agentFrames, coverage } from '../../src/scene/actorLayer';
+import type { ActorState } from '../../src/scene/actors';
 import { CELL_FULL, CELL_NONE, type FieldResult } from '../../src/scene/field';
 import { computeLayout } from '../../src/scene/layout';
 
@@ -45,6 +46,33 @@ describe('agent frames', () => {
     expect(during[1]!.sy).toBeLessThan(rest[1]!.sy);
     expect(during[0]!.sy).toBeCloseTo(rest[0]!.sy, 10);
     expect(agentFrames({ ...inputs, timeMs: 5_000 })[1]!.sy).toBeCloseTo(agentFrames({ ...inputs, pokes: [], timeMs: 5_000 })[1]!.sy, 10);
+  });
+
+  it('moves the click area with an idle character and pulls possession toward its prop', () => {
+    const base = sceneState(1);
+    const ghost = {
+      id: 'ghost', ruleFile: '.kiro/steering/rule.md', kind: 'possessing' as const,
+      evidence: [], maxStage: 'scary' as const, possesses: ['agent-0'], since: '2026-10-01',
+    };
+    const state = {
+      ...base,
+      ghosts: [ghost],
+      hauntings: [{ ghostId: ghost.id, stage: 'scary' as const, daysNeglected: 30, spread: 1, final: false }],
+    };
+    const layout = computeLayout(state.agents, state.ghosts);
+    const actor: ActorState = {
+      agentId: 'agent-0', pose: 'seated', position: { x: 18, y: -4 }, frame: 0.5,
+      elapsedMs: 5_000, runState: null,
+    };
+    const frame = agentFrames({
+      placements: layout.agents, props: layout.props, state, actors: [actor],
+      field: field(CELL_NONE), timeMs: 5_000, pokes: [],
+    })[0]!;
+
+    expect(frame.clickArea.x).toBeGreaterThan(frame.placement.clickArea.x);
+    expect(frame.clickArea.y).toBeLessThan(frame.placement.clickArea.y);
+    expect(frame.x).toBeGreaterThan(frame.placement.seat.x);
+    expect(frame.y).toBeLessThan(frame.placement.seat.y - 4);
   });
 
   it('shivers a character covered by rot and keeps a clean one steady', () => {

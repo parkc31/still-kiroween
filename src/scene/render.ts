@@ -1,5 +1,6 @@
-import type { Ghost, Haunting, SceneState, Skin, Stage } from '../contracts';
-import { ACTOR_SEED, agentFrames, drawActorRows } from './actorLayer';
+import type { AgentRuntime, Ghost, Haunting, SceneState, Skin, Stage } from '../contracts';
+import { drawAgentStatuses, drawGhostLabels, drawSelectedGhostBubble, selectedGhostBubble } from './annotations';
+import { ACTOR_SEED, agentFrames, drawActorRows, type AgentFrame } from './actorLayer';
 import { stepActors, type ActorState } from './actors';
 import { type ExorcismFx, isExorcismCellVisible } from './exorcismFx';
 import {
@@ -15,7 +16,7 @@ import { glitchAt } from './glitch';
 import { drawHauntedActorLayer } from './hauntedLayer';
 import { drawHorrorDither } from './horrorDither';
 import { NO_INTERACTION, type SceneInteraction } from './interaction';
-import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type SceneLayout } from './layout';
+import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type Rect, type SceneLayout } from './layout';
 import { applyShake, drawBursts, drawHoverBubble, drawProps, frameShake } from './overlay';
 import { silhouetteAt, silhouetteMask, type Silhouette } from './silhouette';
 const CELL_SIZE = 4;
@@ -59,20 +60,26 @@ export function renderFrame(
   const effects = new Map((options.exorcisms ?? []).map((effect) => [effect.ghostId, effect]));
   const sources = fieldSources(layout, options.state.ghosts, options.state.hauntings, effects);
   const final = options.state.hauntings.some((haunting) => haunting.final || haunting.spread >= 1);
+  const actors = stepActors(
+    options.actors ?? [],
+    completeRuntimes(options.state),
+    options.deltaMs ?? 0,
+    ACTOR_SEED,
+  );
   const field = computeField({
     sources,
-    protectedAreas: [],
+    protectedAreas: unaffectedAreas(layout, options.state),
     cellSize: CELL_SIZE,
     phase: options.phase,
     reducedMotion: options.state.reducedMotion,
     final,
   });
-  const actors = options.actors ?? stepActors([], options.state.runtimes, options.deltaMs ?? 0, ACTOR_SEED);
   const interaction = options.interaction ?? NO_INTERACTION;
   const frameContext = { ctx, t: options.elapsedMs, reducedMotion: options.state.reducedMotion };
   const glitch = glitchAt({ final, reducedMotion: options.state.reducedMotion, phase: options.phase, seed: ACTOR_SEED });
   const frames = agentFrames({
     placements: layout.agents,
+    props: layout.props,
     state: options.state,
     actors,
     field,
@@ -98,13 +105,54 @@ export function renderFrame(
   });
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
   drawHauntingField(ctx, field, skin, sources, effects, options.elapsedMs);
-  drawPossessionThreads(ctx, layout, options.state, skin);
+  drawPossessionThreads(ctx, layout, frames, options.state, skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
+  drawGhostLabels(ctx, layout, options.state, skin);
+  drawAgentStatuses(ctx, frames, options.state, skin);
   drawBursts(ctx, interaction.bursts, options.elapsedMs, options.state.reducedMotion);
   ctx.restore();
-  drawHoverBubble(frameContext, interaction, layout, options.state, 480);
-  return { layout, field, actors, silhouettes, hauntedRatio: field.ratio };
+  const interactiveLayout = layoutWithMovingAgents(layout, frames);
+  drawHoverBubble(frameContext, interaction, interactiveLayout, options.state, 480);
+  drawSelectedGhostBubble(ctx, selectedGhostBubble(interactiveLayout, options.state), skin);
+  return { layout: interactiveLayout, field, actors, silhouettes, hauntedRatio: field.ratio };
 }
+
+function completeRuntimes(state: SceneState): AgentRuntime[] {
+  const byAgent = new Map(state.runtimes.map((runtime) => [runtime.agentId, runtime]));
+  return state.agents.map((agent) => byAgent.get(agent.id) ?? { agentId: agent.id, run: null });
+}
+
+function unaffectedAreas(layout: SceneLayout, state: SceneState): Rect[] {
+  const possessed = new Set(state.ghosts.flatMap((ghost) => ghost.possesses));
+  return layout.agents
+    .filter((placement) => !possessed.has(placement.agentId))
+    .map((placement) => expandRect(placement.protectedArea, 26));
+}
+
+function expandRect(rect: Rect, margin: number): Rect {
+  const x = Math.max(0, rect.x - margin);
+  const y = Math.max(0, rect.y - margin);
+  const right = Math.min(480, rect.x + rect.width + margin);
+  const bottom = Math.min(300, rect.y + rect.height + margin);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+function layoutWithMovingAgents(layout: SceneLayout, frames: readonly AgentFrame[]): SceneLayout {
+  const byAgent = new Map(frames.map((frame) => [frame.look.agentId, frame]));
+  return {
+    ...layout,
+    agents: layout.agents.map((placement) => {
+      const frame = byAgent.get(placement.agentId);
+      return frame === undefined ? placement : {
+        ...placement,
+        head: { ...frame.head },
+        protectedArea: { ...frame.bodyArea },
+        clickArea: { ...frame.clickArea },
+      };
+    }),
+  };
+}
+
 interface RenderSource extends FieldSource {
   ghostId: string;
 }
@@ -288,11 +336,12 @@ function drawMaskPath(ctx: CanvasRenderingContext2D, mask: Uint8Array, field: Fi
 function drawPossessionThreads(
   ctx: CanvasRenderingContext2D,
   layout: SceneLayout,
+  frames: readonly AgentFrame[],
   state: SceneState,
   skin: Skin,
 ): void {
   const stages = new Map(state.hauntings.map((haunting) => [haunting.ghostId, haunting.stage]));
-  const placements = new Map(layout.agents.map((placement) => [placement.agentId, placement]));
+  const heads = new Map(frames.map((frame) => [frame.look.agentId, frame.head]));
   const props = new Map(layout.props.map((prop) => [prop.ghostId, prop]));
   for (const ghost of state.ghosts) {
     const prop = props.get(ghost.id);
@@ -300,9 +349,9 @@ function drawPossessionThreads(
       continue;
     }
     for (const agentId of ghost.possesses) {
-      const agent = placements.get(agentId);
-      if (agent !== undefined) {
-        drawThread(ctx, prop.anchor, agent.head, stages.get(ghost.id) ?? 'cute', skin);
+      const head = heads.get(agentId);
+      if (head !== undefined) {
+        drawThread(ctx, prop.anchor, head, stages.get(ghost.id) ?? 'cute', skin);
       }
     }
   }

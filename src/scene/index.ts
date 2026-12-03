@@ -5,6 +5,7 @@ import {
   type SceneState,
   type Skin,
 } from '../contracts';
+import { selectedGhostBubble } from './annotations';
 import { exorcismAt, type ExorcismFx } from './exorcismFx';
 import { hitTarget, sameTarget, type Burst, type Hover, type HoverTarget, type Poke } from './interaction';
 import { computeLayout, type SceneLayout } from './layout';
@@ -73,6 +74,7 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
   const document = canvas.ownerDocument;
   const scheduler = animationScheduler(document);
   let state = emptySceneState();
+  let interactiveLayout = renderLayout(state);
   let actors: RenderFrameResult['actors'] = [];
   let exorcisms: readonly ExorcismStart[] = [];
   let stats = { hauntedRatio: 0 };
@@ -107,6 +109,7 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
     pokes = pokes.filter((poke) => elapsedMs - poke.startedAtMs < POKE_DURATION_MS);
     bursts = bursts.filter((burst) => elapsedMs - burst.startedAtMs < BURST_DURATION_MS);
     actors = result.actors;
+    interactiveLayout = result.layout;
     stats = { hauntedRatio: result.hauntedRatio };
     previousFrameMs = timestampMs;
   }
@@ -137,7 +140,7 @@ export function createScene(canvas: HTMLCanvasElement, skin: Skin = placeholderS
 
   function targetAt(event: MouseEvent): HoverTarget | null {
     const point = clientPointToScenePoint(event, canvas.getBoundingClientRect());
-    return point === null ? null : hitTarget(renderLayout(state), point);
+    return point === null ? null : hitTarget(interactiveLayout, point, selectedGhostBubble(interactiveLayout, state));
   }
 
   function setHover(target: HoverTarget | null): void {

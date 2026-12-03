@@ -1,0 +1,118 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { EvidenceCode, Ghost, SceneState } from '../../src/contracts';
+import {
+  agentStatus,
+  drawGhostLabels,
+  drawSelectedGhostBubble,
+  ghostLabelLayouts,
+  ghostLabelText,
+  selectedGhostBubble,
+} from '../../src/scene/annotations';
+import { hitTarget, selectedGhostLines } from '../../src/scene/interaction';
+import { computeLayout, type Rect } from '../../src/scene/layout';
+import { placeholderSkin } from '../../src/scene/skins/placeholder';
+
+const CODES: readonly EvidenceCode[] = ['dead-path', 'legacy-hook', 'legacy-agent', 'zero-match', 'broken-hook'];
+const LABELS = ['DEAD PATH', 'LEGACY HOOK', 'LEGACY AGENT', 'ZERO MATCH', 'BROKEN HOOK'];
+
+function ghost(code: EvidenceCode, index: number): Ghost {
+  return {
+    id: `ghost-${index}`,
+    ruleFile: `.kiro/steering/rule-${index}.md`,
+    kind: code === 'dead-path' ? 'possessing' : code.startsWith('legacy') ? 'zombie' : 'wandering',
+    evidence: [{ code, line: 12 + index, message: `Evidence summary ${index}`, excerpt: `excerpt ${index}` }],
+    maxStage: code === 'dead-path' ? 'scary' : 'suspicious',
+    possesses: code === 'dead-path' ? ['worker'] : [],
+    since: '2026-10-01',
+  };
+}
+
+function state(): SceneState {
+  const ghosts = CODES.map(ghost);
+  return {
+    agents: [
+      { id: 'worker', displayName: 'Worker', resources: [], isDefault: false },
+      { id: 'idle', displayName: 'Idle', resources: [], isDefault: false },
+    ],
+    runtimes: [
+      { agentId: 'worker', run: null },
+      {
+        agentId: 'idle',
+        run: {
+          runId: 'run', spec: 'scene', agent: 'idle', model: 'Terra', state: 'working', task: 'Draw',
+          iteration: 1, tasksDone: 1, tasksTotal: 2,
+          startedAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z',
+        },
+      },
+    ],
+    ghosts,
+    hauntings: ghosts.map((entry) => ({ ghostId: entry.id, stage: 'suspicious', daysNeglected: 20, spread: 0.3, final: false })),
+    exorcised: [],
+    selectedGhostId: 'ghost-0',
+    reducedMotion: false,
+  };
+}
+
+function overlaps(first: Rect, second: Rect): boolean {
+  return first.x < second.x + second.width && first.x + first.width > second.x
+    && first.y < second.y + second.height && first.y + first.height > second.y;
+}
+
+function context(): CanvasRenderingContext2D {
+  return {
+    fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'start', textBaseline: 'alphabetic',
+    save: vi.fn(), restore: vi.fn(), fillRect: vi.fn(), strokeRect: vi.fn(), fillText: vi.fn(),
+    beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), fill: vi.fn(),
+  } as unknown as CanvasRenderingContext2D;
+}
+
+describe('scene annotations', () => {
+  it('maps all five evidence codes to persistent short labels without overlaps', () => {
+    const current = state();
+    const layout = computeLayout(current.agents, current.ghosts);
+    const labels = ghostLabelLayouts(layout.props, current.ghosts);
+
+    expect(current.ghosts.map(ghostLabelText)).toEqual(LABELS);
+    expect(labels).toHaveLength(5);
+    expect(labels.every((label, index) => labels.slice(index + 1).every((other) => !overlaps(label.bounds, other.bounds)))).toBe(true);
+  });
+
+  it('distinguishes possessed, working, and unaffected agents without relying on color alone', () => {
+    const base = state();
+    const current = {
+      ...base,
+      agents: [...base.agents, { id: 'healthy', displayName: 'Healthy', resources: [], isDefault: false }],
+    };
+    expect(agentStatus('worker', current)).toBe('possessed');
+    expect(agentStatus('idle', current)).toBe('working');
+    expect(agentStatus('healthy', current)).toBe('unaffected');
+  });
+
+  it('keeps selected evidence inside the scene and makes the whole bubble clickable', () => {
+    const current = state();
+    const layout = computeLayout(current.agents, current.ghosts);
+    const bubble = selectedGhostBubble(layout, current);
+
+    expect(selectedGhostLines('ghost-0', current)).toEqual([
+      'rule-0.md:12',
+      'Evidence summary 0',
+      'Click again to exorcise',
+    ]);
+    expect(bubble).not.toBeNull();
+    expect(bubble!.bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bubble!.bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bubble!.bounds.x + bubble!.bounds.width).toBeLessThanOrEqual(480);
+    expect(bubble!.bounds.y + bubble!.bounds.height).toBeLessThanOrEqual(300);
+    expect(hitTarget(layout, { x: bubble!.bounds.x + 20, y: bubble!.bounds.y + 20 }, bubble)).toEqual({ kind: 'prop', id: 'ghost-0' });
+  });
+
+  it('draws every label and all three selected-bubble lines', () => {
+    const current = state();
+    const layout = computeLayout(current.agents, current.ghosts);
+    const ctx = context();
+    drawGhostLabels(ctx, layout, current, placeholderSkin);
+    drawSelectedGhostBubble(ctx, selectedGhostBubble(layout, current), placeholderSkin);
+    const text = (ctx.fillText as ReturnType<typeof vi.fn>).mock.calls.map(([value]) => value);
+    expect(text).toEqual(expect.arrayContaining([...LABELS, 'rule-0.md:12', 'Evidence summary 0', 'Click again to exorcise']));
+  });
+});
