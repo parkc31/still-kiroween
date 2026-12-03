@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AgentInfo, Ghost, Haunting, SceneState } from '../../src/contracts';
 import {
   POSSESSED_EYE_COLOR,
+  POSSESSED_EYE_CORE_COLOR,
   possessedEyeAppearance,
   possessedEyeBrightness,
   type PossessedEyeAppearance,
@@ -56,7 +57,7 @@ describe('possessed eye state', () => {
 
   it('shows final-stage eyes only on directly possessed agents', () => {
     const scene = state([ghost('g')], [haunting('g', 'scary', 1, true)]);
-    expect(possessedEyeAppearance('possessed', scene, 1)).toEqual({ level: 'scary', alpha: 1, glowRadius: 1.5 });
+    expect(possessedEyeAppearance('possessed', scene, 1)).toEqual({ level: 'scary', alpha: 1, glowRadius: 5 });
     expect(possessedEyeAppearance('healthy', scene, 1)).toEqual({ level: 'none', alpha: 0, glowRadius: 0 });
   });
 
@@ -65,7 +66,7 @@ describe('possessed eye state', () => {
       [ghost('cute'), ghost('suspicious')],
       [haunting('cute', 'cute', 0), haunting('suspicious', 'suspicious', 0.2)],
     );
-    expect(possessedEyeAppearance('possessed', scene, 0)).toEqual({ level: 'suspicious', alpha: 0.22, glowRadius: 0 });
+    expect(possessedEyeAppearance('possessed', scene, 0)).toEqual({ level: 'suspicious', alpha: 0.28, glowRadius: 2.5 });
     expect(possessedEyeAppearance('possessed', scene, 0.01).level).toBe('scary');
   });
 
@@ -96,36 +97,54 @@ describe('possessed eye state', () => {
     }
   });
 
-  it('draws exactly two small accent points with the scary glow', () => {
+  it('draws two large accent eyes with bright cores and a static scary glow', () => {
     const arcs: number[][] = [];
+    const fillStyles: unknown[] = [];
+    const shadowBlurs: number[] = [];
+    let fillStyle: unknown = '';
+    let shadowBlur = 0;
     const ctx = {
       globalAlpha: 1,
-      fillStyle: '',
       shadowColor: '',
-      shadowBlur: 0,
       save: () => undefined,
       restore: () => undefined,
       beginPath: () => undefined,
       arc: (...args: number[]) => arcs.push(args),
       fill: () => undefined,
-    } as unknown as CanvasRenderingContext2D;
+    };
+    Object.defineProperty(ctx, 'fillStyle', {
+      get: () => fillStyle,
+      set: (value: unknown) => {
+        fillStyle = value;
+        fillStyles.push(value);
+      },
+    });
+    Object.defineProperty(ctx, 'shadowBlur', {
+      get: () => shadowBlur,
+      set: (value: number) => {
+        shadowBlur = value;
+        shadowBlurs.push(value);
+      },
+    });
     const library: ImageLibrary = { get: () => ({}) as CanvasImageSource };
     const drawn = drawPossessedMascotEyes(
-      { ctx, t: 500, reducedMotion: false },
+      { ctx: ctx as unknown as CanvasRenderingContext2D, t: 500, reducedMotion: false },
       library,
       { agentId: 'a', displayName: 'A', model: 'GPT-5.6 Sol', index: 0 },
       0,
       0,
       'working',
       0,
-      { level: 'scary', alpha: 1, glowRadius: 1.5 },
+      { level: 'scary', alpha: 1, glowRadius: 5 },
     );
 
     expect(drawn).toBe(true);
-    expect(arcs).toHaveLength(2);
-    expect(arcs.every(([, , radius]) => radius === 0.8)).toBe(true);
-    expect(ctx.fillStyle).toBe(POSSESSED_EYE_COLOR);
-    expect(ctx.shadowColor).toBe(POSSESSED_EYE_COLOR);
-    expect(ctx.shadowBlur).toBe(1.5);
+    expect(arcs).toHaveLength(4);
+    expect(arcs.slice(0, 2).every(([, , radius]) => radius === 2.35)).toBe(true);
+    expect(arcs.slice(2).every(([, , radius]) => radius === 0.7)).toBe(true);
+    expect(arcs.slice(0, 2).map(([x, y]) => [x, y])).toEqual(arcs.slice(2).map(([x, y]) => [x, y]));
+    expect(fillStyles).toEqual([POSSESSED_EYE_COLOR, POSSESSED_EYE_CORE_COLOR]);
+    expect(ctx.shadowColor).toBe(POSSESSED_EYE_CORE_COLOR);
+    expect(shadowBlurs).toEqual([5, 0]);
   });
 });

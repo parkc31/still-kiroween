@@ -20,18 +20,18 @@ const ROWS = {
   back: { floorY: 230, scale: 0.74 },
   front: { floorY: 294, scale: 0.9 },
 } as const;
-const PROP_WIDTH = 28;
-const PROP_HEIGHT = 28;
+export const PROP_SIZE = 56;
 
+/** Five showcase slots fill the upper wall; overflow uses a separate lower row. */
 const PROP_ANCHORS: readonly Point[] = [
-  { x: 36, y: 42 },
-  { x: 106, y: 42 },
-  { x: 176, y: 42 },
-  { x: 246, y: 42 },
-  { x: 306, y: 42 },
-  { x: 150, y: 92 },
-  { x: 230, y: 92 },
-  { x: 300, y: 92 },
+  { x: 42, y: 44 },
+  { x: 137, y: 44 },
+  { x: 232, y: 44 },
+  { x: 327, y: 44 },
+  { x: 422, y: 44 },
+  { x: 74, y: 120 },
+  { x: 240, y: 120 },
+  { x: 406, y: 120 },
 ];
 
 const STAGE_SEVERITY = { cute: 1, suspicious: 2, scary: 3 } as const;
@@ -150,7 +150,7 @@ function createPropPlacement(
     ruleFile: entry.ghost.ruleFile,
     kind: propKindForRuleFile(entry.ghost.ruleFile),
     anchor: { ...anchor },
-    bounds: centeredRect(anchor, PROP_WIDTH, PROP_HEIGHT),
+    bounds: centeredRect(anchor, PROP_SIZE, PROP_SIZE),
   };
 }
 

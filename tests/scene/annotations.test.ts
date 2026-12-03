@@ -12,7 +12,7 @@ import {
 } from '../../src/scene/annotations';
 import type { AgentFrame } from '../../src/scene/actorLayer';
 import { hitTarget, selectedGhostLines } from '../../src/scene/interaction';
-import { computeLayout, type Rect } from '../../src/scene/layout';
+import { computeLayout, isRectInsideScene, type Rect } from '../../src/scene/layout';
 import { placeholderSkin } from '../../src/scene/skins/placeholder';
 
 const CODES: readonly EvidenceCode[] = ['dead-path', 'legacy-hook', 'legacy-agent', 'zero-match', 'broken-hook'];
@@ -88,14 +88,18 @@ function agentFrame(agentId: string): AgentFrame {
 }
 
 describe('scene annotations', () => {
-  it('maps all five evidence codes to persistent short labels without overlaps', () => {
+  it('maps all five evidence codes to readable labels that never cover wall props', () => {
     const current = state();
     const layout = computeLayout(current.agents, current.ghosts);
     const labels = ghostLabelLayouts(layout.props, current.ghosts);
+    const wallObjects = [...layout.props.map((prop) => prop.bounds), ...labels.map((label) => label.bounds)];
 
     expect(current.ghosts.map(ghostLabelText)).toEqual(LABELS);
+    expect(layout.props).toHaveLength(5);
     expect(labels).toHaveLength(5);
-    expect(labels.every((label, index) => labels.slice(index + 1).every((other) => !overlaps(label.bounds, other.bounds)))).toBe(true);
+    expect(layout.props.every((prop) => prop.bounds.width >= 56 && prop.bounds.height >= 56)).toBe(true);
+    expect(wallObjects.every(isRectInsideScene)).toBe(true);
+    expect(wallObjects.every((bounds, index) => wallObjects.slice(index + 1).every((other) => !overlaps(bounds, other)))).toBe(true);
   });
 
   it('distinguishes possessed, working, and unaffected agents without relying on color alone', () => {
