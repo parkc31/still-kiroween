@@ -38,7 +38,7 @@
 ## 채워야 할 자리
 - `[[2,000]]` 디자인 크레딧 (Devpost, Kiro 글, 블로그 2편): `kiro.dev/account/usage`에서 날짜별로 확인
 - `[[kiro.dev/account/usage]]` 계정 전체 크레딧 (Kiro 글 숫자표). 확인 못 하면 그 칸을 지운다
-- YouTube URL, GitHub Release `.vsix` URL, dev.to URL, Devpost URL, Social 글 URL
+- GitHub Release `.vsix` URL, dev.to URL, Social 글 URL (YouTube는 12/3 밤 반영: https://youtu.be/3JWoqTbQq6o)
 - dev.to `cover_image` 절대 URL (약 1000×420)
 - VOICE 2곳: 12/3 밤 본인 문장으로 채움(멈춘 에이전트를 본 순간, 마스코트를 엘프로 바꾼 이유)
 

@@ -7,7 +7,7 @@
 - **Elevator pitch:** Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.
 - **Built with:** kiro, kiro-cli, typescript, vite, esbuild, canvas, vscode-extension-api, vitest, fast-check, playwright, playwright-mcp, github-pages
 - **Try it out:** https://parkc31.github.io/still-kiroween/ · https://github.com/parkc31/still-kiroween · [[GitHub Release .vsix URL]]
-- **Video:** [[YouTube URL]]
+- **Video:** https://youtu.be/3JWoqTbQq6o
 - **Category:** Costume Contest · Bonus: Best Student Project, Bonus Blog ([[dev.to URL]]), Social Blitz ([[post URL]])
 
 ---

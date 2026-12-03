@@ -82,6 +82,6 @@ The 146 repos were picked at random from GitHub code search results, so they don
 - Web demo, no login: https://parkc31.github.io/still-kiroween/ (pick **Haunted demo**, press **Let it rot**, click a prop on the wall)
 - Kiro IDE extension: [[GitHub Release .vsix URL]]
 - Source (MIT, with `.kiro/` at the root): https://github.com/parkc31/still-kiroween
-- Video: [[YouTube URL]]
+- Video: https://youtu.be/3JWoqTbQq6o
 
 If your `.kiro/` folder hasn't been touched in a few weeks, give it a scan. I'm curious what turns up.

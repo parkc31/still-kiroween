@@ -75,6 +75,6 @@ Kiro는 프로젝트의 `.kiro/` 폴더에 적힌 규칙을 읽고 일한다. "�
 - 웹 데모(로그인 없음): https://parkc31.github.io/still-kiroween/ (**Haunted demo** 선택, **Let it rot**, 벽의 소품 클릭)
 - Kiro IDE 확장: [[GitHub Release .vsix URL]]
 - 소스(MIT, 루트에 `.kiro/`): https://github.com/parkc31/still-kiroween
-- 영상: [[YouTube URL]]
+- 영상: https://youtu.be/3JWoqTbQq6o
 
 `.kiro/` 폴더가 몇 주 넘게 그대로라면 한 번 돌려 보길 권한다. 뭐가 나올지 나도 궁금하다.
