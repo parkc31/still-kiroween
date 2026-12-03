@@ -14,6 +14,7 @@ interface FakeContext {
   clip: ReturnType<typeof vi.fn>;
   moveTo: ReturnType<typeof vi.fn>;
   lineTo: ReturnType<typeof vi.fn>;
+  bezierCurveTo: ReturnType<typeof vi.fn>;
   fill: ReturnType<typeof vi.fn>;
   stroke: ReturnType<typeof vi.fn>;
   fillRect: ReturnType<typeof vi.fn>;
@@ -44,6 +45,7 @@ function createContext(): { context: CanvasRenderingContext2D; calls: FakeContex
     clip: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
+    bezierCurveTo: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
     fillRect: vi.fn(),
@@ -111,16 +113,17 @@ describe('renderFrame', () => {
     expect(glyphs).toEqual(expect.arrayContaining(['W', '!', '✓']));
   });
 
-  it('draws a possession thread from a scary prop to its agent head', () => {
+  it('draws a thin curved possession thread from a scary prop to its agent head', () => {
     const { context, calls } = createContext();
     renderFrame(context, {
-      state: demoStates[2]!,
+      state: { ...demoStates[2]!, selectedGhostId: null },
       elapsedMs: 500,
       phase: 2,
     }, placeholderSkin);
 
-    expect(calls.setLineDash).toHaveBeenCalledWith([2, 3]);
-    expect(calls.lineWidths).toContain(1.25);
+    expect(calls.setLineDash).toHaveBeenCalledWith([1, 3.5]);
+    expect(calls.lineWidths).toContain(0.55);
+    expect(calls.bezierCurveTo).toHaveBeenCalled();
     expect(calls.stroke).toHaveBeenCalled();
   });
 
@@ -145,6 +148,30 @@ describe('renderFrame', () => {
     expect(drawHauntedAgent).toHaveBeenCalled();
     expect(calls.rect).toHaveBeenCalled();
     expect(calls.clip).toHaveBeenCalled();
+  });
+
+  it('keeps clean room cells visible until final collapse and ignores wandering spread', () => {
+    const base = demoStates[2]!;
+    const midState = {
+      ...base,
+      hauntings: base.hauntings.map((haunting) => ({ ...haunting, spread: 0.75, final: false })),
+    };
+    const finalState = {
+      ...base,
+      hauntings: base.hauntings.map((haunting) => ({ ...haunting, spread: 1, final: true })),
+    };
+    const wanderingState = {
+      ...midState,
+      ghosts: midState.ghosts.map((ghost) => ({ ...ghost, kind: 'wandering' as const, possesses: [] })),
+    };
+    const mid = renderFrame(createContext().context, { state: midState, elapsedMs: 500, phase: 2 }, placeholderSkin);
+    const final = renderFrame(createContext().context, { state: finalState, elapsedMs: 500, phase: 2 }, placeholderSkin);
+    const wandering = renderFrame(createContext().context, { state: wanderingState, elapsedMs: 500, phase: 2 }, placeholderSkin);
+
+    expect(mid.field.ratio).toBeGreaterThan(0);
+    expect(mid.field.ratio).toBeLessThan(1);
+    expect(final.field.ratio).toBeGreaterThan(mid.field.ratio);
+    expect(wandering.field.ratio).toBe(0);
   });
 
   it('applies final-stage glitch offsets to the haunted mascot layer too', () => {

@@ -84,17 +84,30 @@ function propLines(id: string, state: SceneState): readonly [string, string] | n
 export function selectedGhostLines(
   id: string,
   state: SceneState,
-): readonly [string, string, 'Click again to exorcise'] | null {
+): readonly [string, string, string, 'Click again to exorcise'] | null {
   const ghost = state.ghosts.find((candidate) => candidate.id === id);
   if (ghost === undefined) return null;
   const evidence = ghost.evidence[0];
   const location = `${basename(ghost.ruleFile)}:${evidence?.line ?? '—'}`;
   const summary = evidence?.message ?? evidence?.excerpt ?? 'Ghost evidence detected.';
-  return [trimLine(location, 42), trimLine(summary, 42), 'Click again to exorcise'];
+  const [firstEvidenceLine, secondEvidenceLine] = wrapEvidence(summary);
+  return [location, firstEvidenceLine, secondEvidenceLine, 'Click again to exorcise'];
 }
 
-function trimLine(text: string, maxLength: number): string {
-  return text.length <= maxLength ? text : `${text.slice(0, maxLength - 1)}…`;
+const SINGLE_EVIDENCE_LINE_LIMIT = 36;
+
+function wrapEvidence(text: string): readonly [string, string] {
+  if (text.length <= SINGLE_EVIDENCE_LINE_LIMIT) return [text, ''];
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length < 2) return [text, ''];
+  const candidates = words.slice(1).map((_, index) => {
+    const split = index + 1;
+    const first = words.slice(0, split).join(' ');
+    const second = words.slice(split).join(' ');
+    return { first, second, imbalance: Math.abs(first.length - second.length) };
+  });
+  const best = [...candidates].sort((first, second) => first.imbalance - second.imbalance)[0];
+  return best === undefined ? [text, ''] : [best.first, best.second];
 }
 
 /** Two short English lines describing the hovered thing, taken only from scan results. */
