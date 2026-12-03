@@ -163,8 +163,8 @@ describe('createScene', () => {
 
     expect(canvas.width).toBe(960);
     expect(canvas.height).toBe(600);
-    expect(canvas.style.width).toBe('480px');
-    expect(canvas.style.height).toBe('300px');
+    expect(canvas.style.width).toBe('');
+    expect(canvas.style.height).toBe('');
     expect(context.setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
     expect(ghostClick).toHaveBeenCalledWith('demo-dead-path');
     expect(agentClick).toHaveBeenCalledWith('kiro');

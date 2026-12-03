@@ -13,6 +13,7 @@ import {
 } from './field';
 import { glitchAt } from './glitch';
 import { drawHauntedActorLayer } from './hauntedLayer';
+import { drawHorrorDither } from './horrorDither';
 import { NO_INTERACTION, type SceneInteraction } from './interaction';
 import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type SceneLayout } from './layout';
 import { applyShake, drawBursts, drawHoverBubble, drawProps, frameShake } from './overlay';
@@ -84,7 +85,6 @@ export function renderFrame(
   skin.drawBackground(frameContext, 480, 300);
   drawProps(frameContext, layout.props, options.state, effects, skin, interaction.hover);
   drawActorRows(frameContext, frames, options.state, skin, glitch, options.phase);
-  drawHauntingField(ctx, field, skin, sources, effects);
   drawHauntedActorLayer({
     context: frameContext,
     field,
@@ -97,6 +97,7 @@ export function renderFrame(
     },
   });
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
+  drawHauntingField(ctx, field, skin, sources, effects, options.elapsedMs);
   drawPossessionThreads(ctx, layout, options.state, skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
   drawBursts(ctx, interaction.bursts, options.elapsedMs, options.state.reducedMotion);
@@ -128,8 +129,22 @@ function drawHauntingField(
   skin: Skin,
   sources: readonly RenderSource[],
   effects: ReadonlyMap<string, ExorcismFx>,
+  elapsedMs: number,
 ): void {
+  if (!field.cells.some((cell) => cell !== CELL_NONE)) return;
   const sourceEffects = sources.map((source) => ({ source, effect: effects.get(source.ghostId) }));
+  const hasActiveExorcism = sourceEffects.some(({ effect }) => effect !== undefined);
+  const rendered = drawHorrorDither(ctx, {
+    field,
+    horror: skin.horror,
+    elapsedMs,
+    hauntKey: sources.map((source) => `${source.ghostId}:${source.spread}`).join('|'),
+    isCellVisible: hasActiveExorcism
+      ? (column, row) => visibleAfterExorcism(column, row, field, sourceEffects)
+      : undefined,
+  });
+  if (rendered) return;
+
   for (let row = 0; row < field.rows; row += 1) {
     for (let column = 0; column < field.columns; column += 1) {
       const cell = field.cells[row * field.columns + column] ?? CELL_NONE;

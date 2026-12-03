@@ -14,8 +14,8 @@ import { placeholderSkin } from './skins/placeholder';
 
 const FRAME_PHASE_MS = 250;
 const MAX_FRAME_DELTA_MS = 100;
-/** Cap at 30fps: the scene is ambient, and the IDE sidebar should stay cheap. */
-const MIN_FRAME_INTERVAL_MS = 1000 / 30 - 2;
+/** Keep the visual pass within one display refresh while avoiding duplicate rAF timestamps. */
+const MIN_FRAME_INTERVAL_MS = 1000 / 60 - 2;
 
 export interface CanvasBounds {
   left: number;
@@ -244,12 +244,6 @@ function animationScheduler(document: Document): AnimationScheduler {
 const MAX_BACKING_SCALE = 4;
 
 function resizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): void {
-  if (canvas.style.width === '') {
-    canvas.style.width = `${SCENE_WIDTH}px`;
-  }
-  if (canvas.style.height === '') {
-    canvas.style.height = `${SCENE_HEIGHT}px`;
-  }
   const devicePixelRatio = backingScale(canvas);
   const width = Math.round(SCENE_WIDTH * devicePixelRatio);
   const height = Math.round(SCENE_HEIGHT * devicePixelRatio);
@@ -261,16 +255,19 @@ function resizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext
 }
 
 /**
- * Backing-store pixels per logical scene pixel: device pixel ratio times how much
- * CSS has stretched the canvas beyond its 480px logical width, so a scene shown
- * larger than 480px stays sharp instead of being upscaled.
+ * Backing-store pixels per logical scene pixel. The web demo keeps its
+ * explicitly integer-scaled 960px presentation on the 480px logical backing
+ * store to keep the dither readback cheap; extension webviews retain DPR.
  */
-export function backingScale(canvas: Pick<HTMLCanvasElement, 'ownerDocument' | 'clientWidth'>): number {
+export function backingScale(
+  canvas: Pick<HTMLCanvasElement, 'ownerDocument' | 'clientWidth'> & Partial<Pick<HTMLCanvasElement, 'closest'>>,
+): number {
+  const webDemo = typeof canvas.closest === 'function'
+    && canvas.closest('[data-panel-mode="web"]') !== null;
+  if (webDemo) return 1;
   const scale = canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1;
   const devicePixelRatio = Number.isFinite(scale) && scale > 0 ? scale : 1;
-  const shown = canvas.clientWidth;
-  const stretch = Number.isFinite(shown) && shown > SCENE_WIDTH ? shown / SCENE_WIDTH : 1;
-  return Math.min(devicePixelRatio * stretch, MAX_BACKING_SCALE);
+  return Math.min(devicePixelRatio, MAX_BACKING_SCALE);
 }
 
 function elapsedSinceStart(timestampMs: number, startedAtMs: number | null): number {

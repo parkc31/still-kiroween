@@ -1,5 +1,5 @@
 import type { HauntingAtFn, ScanResult } from '../../src/contracts';
-import { derivePanel } from '../../src/panel/derive';
+import { derivePanel, withHauntOverride } from '../../src/panel/derive';
 import { fakeScan as scan, fakeSnapshot } from '../../src/panel/fakes';
 import { createInitialPanelState, reducePanelState } from '../../src/panel/state';
 
@@ -60,6 +60,32 @@ describe('panel derived values', () => {
 
     expect(derived.today).toBe('2026-11-05');
     expect(derived.ghosts.every(({ haunting }) => haunting.daysNeglected === 4)).toBe(true);
+  });
+
+  it('forces every haunting to the screenshot spread and enters final at 0.85', () => {
+    const base = derivePanel(stateWithScan(), testHauntingAt);
+    const middle = withHauntOverride(base, 0.4);
+    const final = withHauntOverride(base, 0.85);
+
+    expect(withHauntOverride(base, Number.NaN)).toBe(base);
+    expect(middle.hauntedPercent).toBe(40);
+    expect(middle.isFinalStage).toBe(false);
+    expect(middle.ghosts.every(({ haunting }) => (
+      haunting.spread === 0.4 && haunting.stage === 'scary' && !haunting.final
+    ))).toBe(true);
+    expect(final.hauntedPercent).toBe(85);
+    expect(final.isFinalStage).toBe(true);
+    expect(final.ghosts.every(({ haunting }) => haunting.spread === 0.85 && haunting.final)).toBe(true);
+  });
+
+  it('keeps a clear repository clear under the screenshot override', () => {
+    const clearState = reducePanelState(
+      reducePanelState(stateWithScan(), { type: 'exorcise', ghostId: 'fake-dead-path' }),
+      { type: 'exorcise', ghostId: 'fake-legacy-hook' },
+    );
+    const clear = derivePanel(clearState, testHauntingAt);
+
+    expect(withHauntOverride(clear, 1)).toBe(clear);
   });
 
   it('removes session-only exorcisms from derived rows and restores clear state', () => {

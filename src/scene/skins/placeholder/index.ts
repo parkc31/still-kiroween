@@ -25,7 +25,7 @@ const COLORS = {
 } as const;
 
 const PLACEHOLDER_HORROR = {
-  levels: ['#090808', '#282422', '#7c746a', '#ece4d6'],
+  levels: ['#0a0706', '#2b1312', '#4b4429', '#cbb89a'],
   accent: '#b0101a',
 } as const satisfies Skin['horror'];
 

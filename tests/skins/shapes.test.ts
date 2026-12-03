@@ -9,7 +9,7 @@ function callsNamed(calls: readonly CanvasCall[], name: string): readonly Canvas
 describe('clay palette', () => {
   it('uses the agreed four horror levels and accent', () => {
     expect(HORROR_PALETTE).toEqual({
-      levels: ['#090808', '#282422', '#7c746a', '#ece4d6'],
+      levels: ['#0a0706', '#2b1312', '#4b4429', '#cbb89a'],
       accent: '#b0101a',
     });
   });

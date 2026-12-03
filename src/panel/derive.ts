@@ -49,6 +49,40 @@ export function derivePanel(state: PanelState, hauntingAt: HauntingAtFn): PanelD
   };
 }
 
+/** Applies the deterministic screenshot-only spread override without mutating panel state. */
+export function withHauntOverride(derived: PanelDerived, value: number | null): PanelDerived {
+  if (value === null || !Number.isFinite(value) || derived.ghosts.length === 0) return derived;
+  const spread = Math.min(1, Math.max(0, value));
+  const final = spread >= 0.85;
+  const ghosts = derived.ghosts.map(({ ghost, haunting }) => ({
+    ghost,
+    haunting: {
+      ...haunting,
+      spread,
+      final,
+      stage: stageAtSpread(spread),
+    },
+  }));
+  const selectedGhost = ghosts.find(({ ghost }) => ghost.id === derived.selectedGhost?.ghost.id) ?? null;
+  const agents = derived.agents.map((entry) => ({
+    ...entry,
+    notDirectlyAffected: final && !ghosts.some(({ ghost }) => ghost.possesses.includes(entry.agent.id)),
+  }));
+  return {
+    ...derived,
+    ghosts,
+    agents,
+    selectedGhost,
+    hauntedPercent: Math.round(spread * 100),
+    isFinalStage: final,
+  };
+}
+
+function stageAtSpread(spread: number): Stage {
+  if (spread <= 0) return 'cute';
+  return spread < 0.3 ? 'suspicious' : 'scary';
+}
+
 export function addDays(date: string, offsetDays: number): string {
   const time = Date.parse(`${date}T00:00:00Z`);
   if (Number.isNaN(time) || !Number.isFinite(offsetDays)) return date;

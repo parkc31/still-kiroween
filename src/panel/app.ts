@@ -6,7 +6,7 @@ import type {
   SceneState,
 } from '../contracts';
 import { demoSamples, findDemoSample } from '../samples';
-import { derivePanel } from './derive';
+import { derivePanel, withHauntOverride } from './derive';
 import { createScene, exorcise, hauntingAt, scan } from './engine';
 import { bootPanel } from './boot';
 import { nextGhostId } from './keyboard';
@@ -48,6 +48,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   let replayRenderHandle: number | null = null;
   let activeExorcism: Exorcism | null = null;
   let errorMessage: string | null = null;
+  let hauntOverride: number | null = null;
   let destroyed = false;
 
   const mediaQuery = getReducedMotionQuery();
@@ -55,6 +56,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
   mediaQuery?.addEventListener('change', onMotionChange);
 
   const panelBoot = bootPanel({ onHostMessage: receiveHostMessage });
+  root.dataset.panelMode = panelBoot.mode;
   if (panelBoot.mode === 'web') initializeWebDemo();
   render();
 
@@ -97,9 +99,11 @@ export function mountPanel(root: HTMLElement): MountedPanel {
 
   function initializeWebDemo(): void {
     const params = parseDemoUrlParams(window.location.search);
+    hauntOverride = params.haunt ?? null;
     const sampleId = params.sample ?? demoSamples[0]?.id;
     if (sampleId !== undefined) loadSample(sampleId, params.seconds);
     if (params.select !== undefined) state = reducePanelState(state, { type: 'select', ghostId: params.select });
+    if (hauntOverride !== null) return;
     if (params.replay !== undefined) startReplay(params.replay, params.seconds);
     if (params.rot === true) rotPlayback?.play();
   }
@@ -173,7 +177,7 @@ export function mountPanel(root: HTMLElement): MountedPanel {
     if (destroyed) return;
     const liveCanvas = scene === null ? null : root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
 
-    const derived = derivePanel(state, hauntingAt);
+    const derived = withHauntOverride(derivePanel(state, hauntingAt), hauntOverride);
     const detail = renderExorcismDetail({
       selectedGhost: derived.selectedGhost,
       exorcism: activeExorcism,

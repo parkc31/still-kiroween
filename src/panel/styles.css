@@ -8,9 +8,10 @@
   --clay-evergreen: #226640;
   --clay-mint: #45c793;
   --clay-coral: #d33c33;
-  --horror-deep: #090808;
-  --horror-muted: #282422;
-  --horror-bone: #ece4d6;
+  --horror-deep: #0a0706;
+  --horror-muted: #2b1312;
+  --horror-olive: #4b4429;
+  --horror-bone: #cbb89a;
   --horror-red: #b0101a;
   --panel-shadow: 0 10px 24px rgb(45 31 44 / 22%);
   font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
@@ -98,12 +99,24 @@ progress {
   box-shadow: var(--panel-shadow);
 }
 
+[data-panel-mode='web'] .still-kiroween-panel {
+  width: min(100%, 1000px);
+}
+
 .scene-frame canvas {
   display: block;
-  width: 100%;
+  width: 480px;
+  max-width: 100%;
   height: auto;
+  margin: 0 auto;
   aspect-ratio: 8 / 5;
   background: linear-gradient(145deg, var(--clay-wall-light), var(--clay-floor-dark));
+}
+
+@media (min-width: 1024px) {
+  [data-panel-mode='web'] .scene-frame canvas {
+    width: 960px;
+  }
 }
 
 .panel-section {

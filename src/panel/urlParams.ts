@@ -4,6 +4,7 @@ export interface DemoUrlParams {
   seconds?: number;
   replay?: string;
   select?: string;
+  haunt?: number;
 }
 
 const SAFE_IDENTIFIER = /^[a-z0-9][a-z0-9-]*$/i;
@@ -19,6 +20,7 @@ export function parseDemoUrlParams(search: string): DemoUrlParams {
     ...readSeconds(params),
     ...readIdentifier(params, 'replay', 'replay'),
     ...readIdentifier(params, 'select', 'select'),
+    ...readHaunt(params),
   };
 }
 
@@ -43,6 +45,12 @@ function readSeconds(params: URLSearchParams): Partial<DemoUrlParams> {
   if (value === null || !/^\d+$/.test(value)) return {};
 
   return { seconds: Math.min(MAX_RECORDING_SECONDS, Number(value)) };
+}
+
+function readHaunt(params: URLSearchParams): Partial<DemoUrlParams> {
+  const value = readSingle(params, 'haunt');
+  if (value === null || !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value)) return {};
+  return { haunt: Number(value) };
 }
 
 function readSingle(params: URLSearchParams, key: string): string | null {
