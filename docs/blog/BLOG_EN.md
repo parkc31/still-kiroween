@@ -5,7 +5,7 @@ description: "Six exams and one hackathon. Kiro agents wrote the code while I st
 tags: kiro, devtools, hackathon, ai
 cover_image: [[absolute URL, about 1000x420]]
 ---
-<!-- 사용법(붙이지 않는다): published: false 삭제, [[...]] 채우기, VOICE 자리는 선택. 한국어판(BLOG_KO.md)과 같은 구성. 숫자는 WRITING_STATUS.md 표와 같아야 한다. -->
+<!-- 사용법(붙이지 않는다): published: false 삭제, [[...]] 채우기. 한국어판(BLOG_KO.md)과 같은 구성. 숫자는 WRITING_STATUS.md 표와 같아야 한다. -->
 
 *This post was written as part of the Kiroween 2026 hackathon.*
 
@@ -43,9 +43,9 @@ For the agents to keep working during the hours I spent studying, they had to ma
 
 The rhythm settled in quickly. I studied, checked on the agents now and then, made only the decisions that were mine to make, and went back to my notes.
 
-When I came back from a class or a short break, I sometimes found an agent stopped, with a note in `BLOCKED.md`. Once, a performance test failed three times in a row. The agent didn't lower the bar. It stopped and asked me. It turned out the code was fine: my laptop was busy downloading 146 repos at the time. I kept the bar where it was, ran the test again when the laptop was idle, and it passed.
+When I came back from a class or a short break, I sometimes found an agent stopped, with a note in `BLOCKED.md`. I was already worn out from exams, and I had just come back from a class with nothing left. Seeing the work stopped felt hopeless. I wanted to give up.
 
-<!-- VOICE (optional): one or two sentences about coming back from an exam or a class and finding an agent waiting. -->
+Once, a performance test failed three times in a row. The agent didn't lower the bar. It stopped and asked me. It turned out the code was fine: my laptop was busy downloading 146 repos at the time. I kept the bar where it was, ran the test again when the laptop was idle, and it passed.
 
 The agents stopped exactly where a person had to decide. So most of my time went into decisions, and very little into code.
 
@@ -57,7 +57,9 @@ I expected running five agents at once to be the hard part. It mostly just worke
 
 Design is where I got stuck. A test can't tell you whether a room feels cozy or a ghost looks scary. I had to judge it with my own eyes, and describing a fix in words rarely got me to the screen I wanted in one go. I looked, said what was off, waited, and looked again, over and over.
 
-Switching the characters completely, partway through, made it a big bottleneck. They went from people drawn in code, to people in generated images, to AI model mascots, and finally to the Christmas elves you see now. The characters alone changed three times. <!-- VOICE: why the mascots became elves, one sentence. -->
+Switching the characters completely, partway through, made it a big bottleneck. They went from people drawn in code, to people in generated images, to AI model mascots, and finally to the Christmas elves you see now. The characters alone changed three times. 
+
+Here is why the mascots went. First, mascots for well-known AI models felt like they could get me into trouble, and the design didn't blend in with the rest of the design system and assets. Put simply, I didn't like them. Frankly, they looked lame, so I decided to scrap the character design completely. Christmas was coming, so I thought: what if they were little elves? That would be cute and fun. I tore it all down and started over, and I think it was the right call.
 
 The automated review didn't help much either. The agent grading the design failed it six times in a row. When I finally opened the real demo, the problem was somewhere else entirely: the screen the grading agent looked at and the real demo were drawn by different code. Five seconds on the real screen told me more than six rounds of automated review.
 

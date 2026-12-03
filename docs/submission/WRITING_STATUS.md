@@ -40,7 +40,7 @@
 - `[[kiro.dev/account/usage]]` 계정 전체 크레딧 (Kiro 글 숫자표). 확인 못 하면 그 칸을 지운다
 - YouTube URL, GitHub Release `.vsix` URL, dev.to URL, Devpost URL, Social 글 URL
 - dev.to `cover_image` 절대 URL (약 1000×420)
-- `<!-- VOICE -->` 자리(선택): BLOG_EN 2곳, BLOG_KO 2곳. 그중 하나는 "마스코트에서 엘프로 바꾼 이유"
+- VOICE 2곳: 12/3 밤 본인 문장으로 채움(멈춘 에이전트를 본 순간, 마스코트를 엘프로 바꾼 이유)
 
 ## 숫자표 (제출 직전 다시 맞춘다)
 | 값 | 글에 쓴 값 | 출처 |
