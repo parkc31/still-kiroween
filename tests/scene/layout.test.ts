@@ -6,6 +6,9 @@ import {
   agentPairJitter,
   ghostPropJitter,
   isRectInsideScene,
+  MAX_VISIBLE_PROPS,
+  ROOM_TREE,
+  ROOM_WINDOW,
   type Rect,
 } from '../../src/scene/layout';
 
@@ -69,7 +72,7 @@ describe('computeLayout', () => {
           expect(hasNoOverlaps(characterAreas)).toBe(true);
           expect(hasNoOverlaps(propAreas)).toBe(true);
           expect(layout.agents.length).toBe(Math.min(agentCount, 6));
-          expect(layout.props.length).toBe(Math.min(ghostCount, 8));
+          expect(layout.props.length).toBe(Math.min(ghostCount, MAX_VISIBLE_PROPS));
         },
       ),
     );
@@ -118,9 +121,35 @@ describe('computeLayout', () => {
     const labels = ghostLabelLayouts(layout.props, ghosts);
     const occupied = [...layout.props.map(({ bounds }) => bounds), ...labels.map(({ bounds }) => bounds)];
 
-    expect(labels).toHaveLength(8);
+    expect(labels).toHaveLength(MAX_VISIBLE_PROPS);
     expect(occupied.every(isRectInsideScene)).toBe(true);
     expect(hasNoOverlaps(occupied)).toBe(true);
+  });
+
+  it('keeps every visible prop and its widest label clear of the window, the tree, and each other', () => {
+    for (let seed = 0; seed < 40; seed += 1) {
+      for (let count = 1; count <= MAX_VISIBLE_PROPS; count += 1) {
+        const ghosts = createGhosts(count).map((ghost) => ({
+          ...ghost,
+          id: `seed-${seed}-ghost-${ghost.id}`,
+          evidence: [{ code: 'legacy-agent' as const, line: 1, message: 'm', excerpt: 'e' }],
+        }));
+        const layout = computeLayout(createAgents(3), ghosts);
+        const labels = ghostLabelLayouts(layout.props, ghosts);
+        const occupied = [...layout.props.map(({ bounds }) => bounds), ...labels.map(({ bounds }) => bounds)];
+
+        expect(layout.props).toHaveLength(count);
+        expect(labels).toHaveLength(count);
+        expect(occupied.every(isRectInsideScene)).toBe(true);
+        expect(hasNoOverlaps(occupied)).toBe(true);
+        expect(occupied.some((bounds) => rectanglesOverlap(bounds, ROOM_WINDOW))).toBe(false);
+        expect(occupied.some((bounds) => rectanglesOverlap(bounds, ROOM_TREE))).toBe(false);
+        for (const [index, label] of labels.entries()) {
+          const prop = layout.props[index]!.bounds;
+          expect(label.bounds.y).toBe(prop.y + prop.height + 3);
+        }
+      }
+    }
   });
 
   it('keeps three or fewer agents in one full-size row with each desk to the right of its character', () => {

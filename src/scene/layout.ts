@@ -27,17 +27,23 @@ const ROWS = {
 } as const;
 export const PROP_SIZE = 56;
 
-/** Five showcase slots fill the upper wall; overflow uses a separate lower row. */
+/** Painted room objects in scene units (from the 1920x1200 room art at 1/4 scale, shadow included). */
+export const ROOM_WINDOW: Rect = { x: 332, y: 26, width: 122, height: 110 };
+export const ROOM_TREE: Rect = { x: 24, y: 88, width: 103, height: 120 };
+
+/**
+ * Four slots run along the upper wall left of the window and two sit between the tree and the
+ * window. Each slot leaves room for the ±2 jitter and the widest label below its prop.
+ */
 const PROP_ANCHORS: readonly Point[] = [
-  { x: 42, y: 44 },
-  { x: 137, y: 44 },
-  { x: 232, y: 44 },
-  { x: 327, y: 44 },
-  { x: 422, y: 44 },
-  { x: 74, y: 120 },
-  { x: 240, y: 120 },
-  { x: 406, y: 120 },
+  { x: 40, y: 36 },
+  { x: 116, y: 36 },
+  { x: 192, y: 36 },
+  { x: 268, y: 36 },
+  { x: 172, y: 118 },
+  { x: 262, y: 118 },
 ];
+export const MAX_VISIBLE_PROPS = PROP_ANCHORS.length;
 
 const STAGE_SEVERITY = { cute: 1, suspicious: 2, scary: 3 } as const;
 const KIND_SEVERITY = { wandering: 1, zombie: 2, possessing: 3 } as const;
