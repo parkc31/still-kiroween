@@ -1,0 +1,32 @@
+/* ?record=1 — demo-video capture. Only the scene canvas stays visible and fills the viewport. */
+html[data-record='true'],
+html[data-record='true'] body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+html[data-record='true'] .stage-topbar,
+html[data-record='true'] .stage-dock,
+html[data-record='true'] .stage-guide {
+  display: none !important;
+}
+
+html[data-record='true'] #app,
+html[data-record='true'] .still-kiroween-panel--scene-only {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html[data-record='true'] .scene-frame--scene-only {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}

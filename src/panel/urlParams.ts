@@ -8,6 +8,8 @@ export interface DemoUrlParams {
   select?: string;
   haunt?: number;
   view?: PanelView;
+  /** Recording mode: only the scene fills the window. */
+  record?: boolean;
 }
 
 const SAFE_IDENTIFIER = /^[a-z0-9][a-z0-9-]*$/i;
@@ -25,6 +27,7 @@ export function parseDemoUrlParams(search: string): DemoUrlParams {
     ...readIdentifier(params, 'select', 'select'),
     ...readHaunt(params),
     ...readView(params),
+    ...readRecord(params),
   };
 }
 
@@ -60,6 +63,10 @@ function readHaunt(params: URLSearchParams): Partial<DemoUrlParams> {
 function readView(params: URLSearchParams): Partial<DemoUrlParams> {
   const value = readSingle(params, 'view');
   return value === 'scene' || value === 'sidebar' ? { view: value } : {};
+}
+
+function readRecord(params: URLSearchParams): Partial<DemoUrlParams> {
+  return readSingle(params, 'record') === '1' ? { record: true } : {};
 }
 
 function readSingle(params: URLSearchParams, key: string): string | null {

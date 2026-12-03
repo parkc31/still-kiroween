@@ -71,6 +71,28 @@ describe('detectDeadPaths', () => {
     expect(detect(body)).toEqual([]);
   });
 
+  test('ignores code identifiers, bare file names, placeholders, packages, and generated folders in inline code', () => {
+    const body = [
+      'Never leave `console.log`; read `when.type`, `then.type`, `permissions.rules`, `engines.vscode`, `c.t`.',
+      'Edit `design.md`, `tasks.md`, `install.sh`, `.vsix`, `.skip`, `.only`, `.json.bak`, `9.N`, and `./`.',
+      'Write `docs/kiro-usage/<branch>.md` and `.kiro/specs/<spec>/requirements.md`.',
+      'Install `@playwright/test`, `@types/vscode`, and `@vscode/vsce`; build `dist/` and `dist-ext/extension.js`.',
+      'Point at `file://` and `SCENE_WIDTH/HEIGHT`.'
+    ].join('\n');
+
+    expect(detect(body)).toEqual([]);
+  });
+
+  test('still reports a missing folder path or dotfile path in inline code', () => {
+    const body = 'Follow `src/legacy/helpers.ts`, `docs/old/`, and `.github/workflows/old.yml`.';
+
+    expect(detect(body).map(evidence => evidence.message)).toEqual([
+      'Referenced path `src/legacy/helpers.ts` does not exist.',
+      'Referenced path `docs/old/` does not exist.',
+      'Referenced path `.github/workflows/old.yml` does not exist.'
+    ]);
+  });
+
   test('limits excerpts to 160 characters while preserving the evidence line', () => {
     const body = `${'x'.repeat(150)} \`src/missing.ts\` ${'y'.repeat(20)}`;
     const evidence = detect(body).at(0);

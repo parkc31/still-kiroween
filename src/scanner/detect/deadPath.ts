@@ -42,14 +42,12 @@ function extractReferences(rule: SteeringRule): Reference[] {
 
 function referencesInLine(line: string, lineNumber: number): Reference[] {
   const candidates = [
-    ...collectMatches(line, /`([^`]+)`/g),
-    ...collectMatches(line, /\[[^\]]*\]\(([^)\n]+)\)/g),
-    ...collectMatches(line, /#\[\[file:([^\]]+)\]\]/g)
+    ...collectMatches(line, /`([^`]+)`/g).filter(isInlinePathCandidate),
+    ...collectMatches(line, /\[[^\]]*\]\(([^)\n]+)\)/g).filter(isRelativePathCandidate),
+    ...collectMatches(line, /#\[\[file:([^\]]+)\]\]/g).filter(isRelativePathCandidate)
   ];
 
-  return candidates
-    .filter(isRelativePathCandidate)
-    .map(path => ({ path, line: lineNumber, excerpt: truncateExcerpt(line) }));
+  return candidates.map(path => ({ path, line: lineNumber, excerpt: truncateExcerpt(line) }));
 }
 
 function collectMatches(line: string, matcher: RegExp): string[] {
@@ -67,18 +65,35 @@ function collectMatches(line: string, matcher: RegExp): string[] {
   return matches;
 }
 
+/** Build output folders are generated, not committed, so a reference to them is not a dead path. */
+const GENERATED_ROOT = /^(dist|build|out|coverage|node_modules)(-[\w-]+)?\/?$/i;
+
 function isRelativePathCandidate(value: string): boolean {
   const path = value.trim();
   return path === value
     && path.length > 0
     && !/\s/.test(path)
-    && !/^https?:\/\//i.test(path)
-    && !path.includes('*')
-    && !path.includes('{')
+    && !/^[a-z][a-z0-9+.-]*:/i.test(path)
+    && !/[*{}<>]/.test(path)
     && !path.startsWith('/')
     && !path.startsWith('~')
-    && !/^(npm|git)\s/.test(path)
+    && !path.startsWith('@')
+    && !GENERATED_ROOT.test(path.split('/')[0] ?? '')
     && (path.includes('/') || /\.[a-z0-9]+\/?$/i.test(path));
+}
+
+/**
+ * Inline code is often an identifier (`console.log`, `when.type`) or a bare file
+ * name with no folder. Only a folder path ending in a file extension or `/` is
+ * clear enough to count as evidence.
+ */
+function isInlinePathCandidate(value: string): boolean {
+  if (!isRelativePathCandidate(value) || !/[a-z0-9]/i.test(value)) return false;
+  const segments = value.split('/');
+  const last = segments.at(-1) ?? '';
+  return segments.length > 1
+    && segments.slice(0, -1).every(segment => segment.length > 0)
+    && (last === '' || /^[^.]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9]{0,5}$/i.test(last) || /^\.[a-z][\w.-]*\.[a-z0-9]+$/i.test(last));
 }
 
 function resolveReference(rulePath: string, reference: string): string {

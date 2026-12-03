@@ -85,7 +85,7 @@ function createGhost(
     kind,
     evidence,
     maxStage: maxStageFor(rule, kind),
-    possesses,
+    possesses: kind === 'wandering' ? [] : possesses,
     since: snapshot.lastModified[rule.path] ?? snapshot.scannedAt
   };
 }

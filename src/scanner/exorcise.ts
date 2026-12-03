@@ -118,7 +118,7 @@ function migrateLegacyAgent(ghost: Ghost, snapshot: RepoSnapshot): Exorcism {
     title: 'Migrate legacy agent permissions',
     diff: replacementDiff(ghost.ruleFile, originalLines, replacement.split('\n')),
     note: 'Moved legacy shell deny rules into permissions and removed fields Kiro no longer reads.',
-    edits: replaceWholeJsonFile(ghost.ruleFile, originalLines, JSON.stringify(upgraded))
+    edits: replaceWholeJsonFile(ghost.ruleFile, originalLines, replacement)
   };
 }
 

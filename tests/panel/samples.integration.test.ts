@@ -46,7 +46,7 @@ describe('haunted demo snapshot integration', () => {
         code: 'zero-match',
         kind: 'wandering',
         maxStage: 'suspicious',
-        possesses: ['api-dev'],
+        possesses: [],
       },
       {
         ruleFile: '.kiro/steering/code-style.md',

@@ -17,7 +17,7 @@ Demo repository with intentionally stale Kiro rules, made for the Still Kiroween
 Commit dates are set in the past on purpose so the rules look neglected.
 X
 w package.json <<'X'
-{ "name": "gift-tracker", "private": true, "scripts": { "test": "vitest run" },
+{ "name": "gift-tracker", "version": "1.0.0", "private": true, "scripts": { "test": "vitest run" },
   "devDependencies": { "vitest": "^2.1.0", "typescript": "^5.7.0", "vite": "^6.0.0" } }
 X
 w pnpm-lock.yaml <<'X'
@@ -48,6 +48,8 @@ git add -A; commit 2026-10-18 "chore: security review hook"
 w .kiro/agents/tester.json <<'X'
 {
   "name": "tester",
+  "description": "Writes and runs tests",
+  "tools": ["@builtin"],
   "resources": ["file://.kiro/steering/testing.md"],
   "allowedTools": ["read", "shell"],
   "toolsSettings": { "shell": { "deniedCommands": ["git push.*", "npm publish.*"] } },

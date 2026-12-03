@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { Exorcism, Ghost, RepoSnapshot } from '../contracts.js';
+import { applyExorcismAndSave } from './applyExorcism.js';
 import { createExtensionEngine } from './engine.js';
 import { createGitDateResolver } from './gitDates.js';
 import { arrangeWorkspaceLayout } from './layout.js';
@@ -17,7 +18,6 @@ import {
   createCodeActionProvider,
   createFileDecorationProvider,
   createHoverProvider,
-  createWorkspaceEdit,
   ghostAtCursor,
   type AdapterState
 } from './vscodeAdapters.js';
@@ -247,6 +247,7 @@ export function activate(context: vscode.ExtensionContext): void {
     );
     const line = Math.max(0, (ghost.evidence[0]?.line ?? 1) - 1);
     await vscode.window.showTextDocument(document, {
+      viewColumn: codeColumn(),
       selection: new vscode.Range(line, 0, line, 0),
       preview: false
     });
@@ -263,14 +264,17 @@ export function activate(context: vscode.ExtensionContext): void {
         language: 'diff',
         content: exorcism.diff
       });
-      await vscode.window.showTextDocument(document, { preview: false });
+      await vscode.window.showTextDocument(document, { viewColumn: codeColumn(), preview: false });
       return false;
     }
-    const applied = await vscode.workspace.applyEdit(
-      createWorkspaceEdit(currentState, exorcism)
-    );
-    if (applied) void refresh();
-    return applied;
+    try {
+      const applied = await applyExorcismAndSave(currentState, exorcism);
+      if (applied) void refresh();
+      return applied;
+    } catch {
+      vscode.window.setStatusBarMessage('Still Kiroween could not apply this exorcism.', 4_000);
+      return false;
+    }
   };
   const exorciseCurrent = async (): Promise<void> => {
     const editor = vscode.window.activeTextEditor;
@@ -284,6 +288,11 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   let sceneTab: vscode.WebviewPanel | undefined;
+  /** Code opens in the left group, never on top of the scene tab. */
+  const codeColumn = (): vscode.ViewColumn =>
+    sceneTab?.viewColumn === vscode.ViewColumn.One
+      ? vscode.ViewColumn.Two
+      : vscode.ViewColumn.One;
   let arranging = false;
   const autoArrange = (): void => {
     const enabled = vscode.workspace
@@ -349,7 +358,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const report = await vscode.workspace.openTextDocument(
         workspaceUri(root, 'docs/PIPELINE_REPORT.md')
       );
-      await vscode.window.showTextDocument(report, { preview: false });
+      await vscode.window.showTextDocument(report, { viewColumn: codeColumn(), preview: false });
     }),
     vscode.commands.registerCommand(
       'stillKiroween.showDiff',
@@ -359,7 +368,7 @@ export function activate(context: vscode.ExtensionContext): void {
           language: 'diff',
           content
         });
-        await vscode.window.showTextDocument(document, { preview: false });
+        await vscode.window.showTextDocument(document, { viewColumn: codeColumn(), preview: false });
       }
     ),
     vscode.window.onDidChangeActiveTextEditor(() => {
