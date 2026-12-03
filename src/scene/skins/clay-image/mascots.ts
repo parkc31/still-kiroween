@@ -6,6 +6,34 @@ export type PebbleVariant = 'sun' | 'leaf' | 'moon';
 
 const FALLBACK_ORDER: readonly MascotFamily[] = ['pebble', 'quill', 'spark'];
 
+type SourcePoint = Readonly<{ x: number; y: number }>;
+type EyePair = readonly [SourcePoint, SourcePoint];
+
+/** Eye centers in the 256×384 pose assets. */
+const MASCOT_EYES: Readonly<Record<MascotFamily, Readonly<Record<AgentPose, EyePair>>>> = {
+  pebble: {
+    seated: [{ x: 106, y: 282 }, { x: 151, y: 282 }],
+    working: [{ x: 106, y: 247 }, { x: 150, y: 247 }],
+    celebrate: [{ x: 108, y: 250 }, { x: 149, y: 250 }],
+    blocked: [{ x: 111, y: 286 }, { x: 147, y: 286 }],
+    waiting: [{ x: 105, y: 257 }, { x: 150, y: 257 }],
+  },
+  quill: {
+    seated: [{ x: 105, y: 204 }, { x: 137, y: 204 }],
+    working: [{ x: 104, y: 196 }, { x: 145, y: 196 }],
+    celebrate: [{ x: 110, y: 193 }, { x: 146, y: 193 }],
+    blocked: [{ x: 110, y: 235 }, { x: 145, y: 235 }],
+    waiting: [{ x: 105, y: 197 }, { x: 143, y: 197 }],
+  },
+  spark: {
+    seated: [{ x: 102, y: 243 }, { x: 142, y: 243 }],
+    working: [{ x: 101, y: 214 }, { x: 142, y: 214 }],
+    celebrate: [{ x: 104, y: 207 }, { x: 144, y: 207 }],
+    blocked: [{ x: 104, y: 248 }, { x: 143, y: 248 }],
+    waiting: [{ x: 103, y: 214 }, { x: 144, y: 214 }],
+  },
+};
+
 /** Picks the mascot from the running model name; idle agents rotate by index. */
 export function mascotFamily(look: AgentLook): MascotFamily {
   const model = (look.model ?? '').toLowerCase();
@@ -27,6 +55,10 @@ export function pebbleVariant(model: string | null): PebbleVariant {
 export function mascotAsset(family: MascotFamily, pose: AgentPose, haunted = false): AssetName {
   const normal: AssetName = `${family}-${pose}`;
   return haunted ? `${normal}-haunted` : normal;
+}
+
+export function mascotEyePoints(look: AgentLook, pose: AgentPose): EyePair {
+  return MASCOT_EYES[mascotFamily(look)][pose];
 }
 
 

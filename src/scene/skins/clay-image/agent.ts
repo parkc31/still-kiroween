@@ -1,7 +1,8 @@
 import type { AgentLook, AgentPose, SkinContext } from '../../../contracts';
+import { POSSESSED_EYE_COLOR, possessedEyeBrightness, type PossessedEyeAppearance } from '../../possessedEyes';
 import { softShadow } from '../clay/shapes';
 import type { ImageLibrary } from './library';
-import { PEBBLE_LOOP, charmAsset, mascotAsset, mascotFamily, pebbleVariant } from './mascots';
+import { PEBBLE_LOOP, charmAsset, mascotAsset, mascotEyePoints, mascotFamily, pebbleVariant } from './mascots';
 
 const TAU = Math.PI * 2;
 /** Source images are 256x384 at 4x the logical scene resolution. */
@@ -11,6 +12,7 @@ const LOGICAL_SCALE = 0.25;
 /** Feet rest 16 source pixels above the bottom edge. */
 const BASELINE_PAD = 16;
 const CHARM_SIZE = 15;
+const EYE_RADIUS = 0.8;
 
 function hop(pose: AgentPose, frame: number): number {
   const wave = Math.sin(frame * TAU);
@@ -94,4 +96,35 @@ export function drawHauntedMascot(
   frame: number,
 ): boolean {
   return drawMascotLayer(c, library, look, x, y, pose, frame, true);
+}
+
+/** Draws two static accent points after the dither pass so possession stays legible. */
+export function drawPossessedMascotEyes(
+  c: SkinContext,
+  library: ImageLibrary,
+  look: AgentLook,
+  x: number,
+  y: number,
+  pose: AgentPose,
+  frame: number,
+  appearance: PossessedEyeAppearance,
+): boolean {
+  const family = mascotFamily(look);
+  if (library.get(mascotAsset(family, pose)) === null) return false;
+  const box = placement(c, x, y, pose, frame);
+  const alpha = possessedEyeBrightness(appearance, c.t, c.reducedMotion);
+  if (alpha <= 0) return false;
+
+  c.ctx.save();
+  c.ctx.globalAlpha *= alpha;
+  c.ctx.fillStyle = POSSESSED_EYE_COLOR;
+  c.ctx.shadowColor = POSSESSED_EYE_COLOR;
+  c.ctx.shadowBlur = appearance.glowRadius;
+  c.ctx.beginPath();
+  for (const point of mascotEyePoints(look, pose)) {
+    c.ctx.arc(box.left + point.x * LOGICAL_SCALE, box.top + point.y * LOGICAL_SCALE, EYE_RADIUS, 0, TAU);
+  }
+  c.ctx.fill();
+  c.ctx.restore();
+  return true;
 }

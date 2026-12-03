@@ -212,4 +212,24 @@ describe('renderFrame', () => {
     expect(calls.translate).toHaveBeenCalledWith(2.5, 0);
     expect(calls.translate).toHaveBeenCalledWith(-2.5, 0);
   });
+
+  it('draws possessed eyes after contaminated cells and never adds them to healthy agents', () => {
+    const intact = createContext();
+    const drawPossessedEyes = vi.fn();
+    const eyeSkin = { ...placeholderSkin, id: 'possessed-eyes-test', drawPossessedEyes };
+    renderFrame(intact.context, { state: demoStates[0]!, elapsedMs: 500, phase: 2 }, eyeSkin);
+    expect(drawPossessedEyes).not.toHaveBeenCalled();
+
+    const final = createContext();
+    renderFrame(final.context, { state: demoStates[3]!, elapsedMs: 500, phase: 2 }, eyeSkin);
+    expect(drawPossessedEyes).toHaveBeenCalledTimes(1);
+    expect(drawPossessedEyes.mock.calls[0]?.[1].agentId).toBe('scene-dev');
+    expect(drawPossessedEyes.mock.calls[0]?.[6]).toEqual({ level: 'scary', alpha: 1, glowRadius: 1.5 });
+
+    const cellOrders = final.calls.fillRect.mock.calls.flatMap((args, index) => (
+      args[2] === 4 && args[3] === 4 ? [final.calls.fillRect.mock.invocationCallOrder[index]!] : []
+    ));
+    expect(cellOrders.length).toBeGreaterThan(0);
+    expect(drawPossessedEyes.mock.invocationCallOrder[0]).toBeGreaterThan(Math.max(...cellOrders));
+  });
 });

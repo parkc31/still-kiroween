@@ -1,6 +1,7 @@
 import type { AgentLook, AgentPose, Skin, SkinContext } from '../../../contracts';
+import type { PossessedEyeAppearance } from '../../possessedEyes';
 import { clay } from '../clay';
-import { drawHauntedMascot, drawMascot } from './agent';
+import { drawHauntedMascot, drawMascot, drawPossessedMascotEyes } from './agent';
 import { createImageLibrary, type ImageLibrary } from './library';
 import { drawDeskImage, drawDeskScreen } from './desk';
 import {
@@ -13,6 +14,7 @@ import { ASSET_URLS } from './urls';
 
 export interface HauntedAgentSkin extends Skin {
   drawHauntedAgent(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number): void;
+  drawPossessedEyes(c: SkinContext, look: AgentLook, x: number, y: number, pose: AgentPose, frame: number, appearance: PossessedEyeAppearance): void;
   drawDeskScreen(c: SkinContext, x: number, y: number, glow: number): void;
 }
 
@@ -50,6 +52,9 @@ export function createClayImageSkin(library: ImageLibrary, fallback: Skin = clay
     },
     drawHauntedAgent: (c, look, x, y, pose, frame) => {
       drawHauntedMascot(c, library, look, x, y, pose, frame);
+    },
+    drawPossessedEyes: (c, look, x, y, pose, frame, appearance) => {
+      drawPossessedMascotEyes(c, library, look, x, y, pose, frame, appearance);
     },
     drawSilhouette: (c, x, y, scale) => {
       if (!drawSilhouetteImage(c, library, x, y, scale)) fallback.drawSilhouette(c, x, y, scale);

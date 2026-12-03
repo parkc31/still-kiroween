@@ -18,6 +18,7 @@ import { drawHorrorDither } from './horrorDither';
 import { NO_INTERACTION, type SceneInteraction } from './interaction';
 import { computeLayout, type AgentPlacement, type Point, type PropPlacement, type Rect, type SceneLayout } from './layout';
 import { applyShake, drawBursts, drawHoverBubble, drawProps, frameShake } from './overlay';
+import { drawPossessedEyeLayer } from './possessedEyes';
 import { silhouetteAt, silhouetteMask, type Silhouette } from './silhouette';
 import { drawPossessionThreads, possessionThreads } from './threads';
 const CELL_SIZE = 4;
@@ -106,6 +107,7 @@ export function renderFrame(
   });
   const silhouettes = drawSilhouettes(ctx, layout, sources, field, options, skin);
   drawHauntingField(ctx, field, skin, sources, effects, options.elapsedMs);
+  drawPossessedEyeLayer(frameContext, frames, options.state, skin);
   drawPossessionThreads(ctx, possessionThreads(layout, frames, options.state, interaction.hover), skin);
   drawSelection(ctx, layout.props, options.state.selectedGhostId, skin);
   drawGhostLabels(ctx, layout, options.state, skin);
