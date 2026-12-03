@@ -1,5 +1,5 @@
 import type { HauntingAtFn, ScanResult } from '../../src/contracts';
-import { derivePanel, withHauntOverride } from '../../src/panel/derive';
+import { derivePanel, hauntChromeRatio, hauntRatio, withHauntOverride } from '../../src/panel/derive';
 import { fakeScan as scan, fakeSnapshot } from '../../src/panel/fakes';
 import { createInitialPanelState, reducePanelState } from '../../src/panel/state';
 
@@ -39,6 +39,16 @@ function stateWithScan() {
 }
 
 describe('panel derived values', () => {
+  it('converts the header percentage into a bounded haunt CSS value', () => {
+    expect(hauntRatio(-10)).toBe(0);
+    expect(hauntRatio(65)).toBe(0.65);
+    expect(hauntRatio(120)).toBe(1);
+    expect(hauntChromeRatio(39)).toBe(0);
+    expect(hauntChromeRatio(40)).toBe(0);
+    expect(hauntChromeRatio(70)).toBeCloseTo(0.5);
+    expect(hauntChromeRatio(100)).toBe(1);
+  });
+
   it('sorts ghosts by stage and exposes the final-stage agent warning', () => {
     const derived = derivePanel(stateWithScan(), testHauntingAt);
     const observer = derived.agents.find(({ agent }) => agent.id === 'observer');
