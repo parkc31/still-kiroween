@@ -1,92 +1,160 @@
-# Still Kiroween 👻🎄
+<div align="center">
 
-> **Linters check if your Kiro rules are valid. Still Kiroween checks if they're still alive — and which agent they're haunting.**
+<img src="docs/readme/logo.png" alt="Still Kiroween logo: the Kiro ghost with dithered rot creeping in from the top-right corner, reaching its right eye, which glows red." width="180">
 
-[Open the web demo](https://parkc31.github.io/still-kiroween/) · [Read the pipeline report](docs/PIPELINE_REPORT.md) · [Browse screenshots](#screenshots)
+# Still Kiroween
 
-Still Kiroween is a Kiro IDE extension and static web demo for finding `.kiro` rules that still exist but no longer work. It turns verified stale-rule evidence into ghosts in a Christmas office, shows which agents inherit a haunted rule, and lets you exorcise supported findings with a Quick Fix.
+**Linters check if your Kiro rules are valid.<br>Still Kiroween checks if they're still alive, and which agent they're haunting.**
 
-**Your .kiro is haunted. The longer October's rules linger, the scarier Christmas gets.**
+[![Live demo](https://img.shields.io/badge/▶_Live_demo-open_in_browser-2ea44f?style=for-the-badge)](https://parkc31.github.io/still-kiroween/)
+[![Install](https://img.shields.io/badge/Kiro_IDE-install_.vsix-6f42c1?style=for-the-badge)](#install-the-extension)
+[![Pipeline report](https://img.shields.io/badge/How_it_was_built-pipeline_report-d4a017?style=for-the-badge)](docs/PIPELINE_REPORT.md)
 
-The web demo includes a controlled sample repository, a recorded pipeline replay, and **Let it rot**, which advances the sample through its deterministic haunting stages. The extension scans local workspace files only. It makes no server requests, does not require an API key, and does not call an AI service.
+![License MIT](https://img.shields.io/badge/license-MIT-blue)
+![Kiroween 2026](https://img.shields.io/badge/Kiroween_2026-Costume_Contest-orange)
+![No AI calls](https://img.shields.io/badge/AI_calls-none-lightgrey)
+![No server](https://img.shields.io/badge/server-none-lightgrey)
 
-## Web demo
+</div>
 
-Visit [the hosted demo](https://parkc31.github.io/still-kiroween/). Choose **haunted-demo** to see all five evidence types, use **Let it rot** to advance the room, and select a ghost to inspect the evidence and proposed fix.
+---
 
-The demo remains free and available without limits throughout the judging period, through **January 29, 2027**.
+**Your `.kiro` folder is haunted.** Some of its rules still sit in the repo, look fine, and no longer do anything. Your agents may still be steered by them, or trusting a ban that is not enforced.
+
+Still Kiroween is a **Kiro IDE extension** that finds those dead rules, shows them as ghosts in a small Christmas office, and shows which agents they haunt. The longer a rule is neglected, the further the rot spreads from its spot on the wall. A Quick Fix exorcises each ghost.
+
+> **101 of 146 public repos (69%) with a `.kiro/` folder contain at least one rule that looks alive but isn't.**
+> Aggregates and method: [`docs/field-study/RESULTS.md`](docs/field-study/RESULTS.md). No single repo is named.
+
+## Try it
+
+**No install:** open the **[live demo](https://parkc31.github.io/still-kiroween/)**, pick **Haunted demo**, press **Let it rot**, then click a ghost to read its evidence.
+
+<a id="install-the-extension"></a>
+**In Kiro IDE:**
+
+1. Download `still-kiroween-<version>.vsix` from [GitHub Releases](https://github.com/parkc31/still-kiroween/releases).
+2. **Extensions → … → Install from VSIX…** and pick the file.
+3. Open any folder that contains `.kiro/`. The ghost icon appears in the activity bar.
+
+**Zero config.** It reads local files only. No server, no API key, no AI call, nothing leaves your machine. The same snapshot on the same day always produces the same ghosts.
+
+## What a finding looks like
+
+Take a steering file that mentions a helper you deleted months ago:
+
+```md
+<!-- .kiro/steering/code-style.md -->
+# Code style
+Shared helpers live in `src/legacy/helpers.ts`.     ← file no longer exists
+Prefer small pure functions.
+```
+
+Linters pass this file. The agent loads it on every run and is told to follow a path that isn't there.
+
+Still Kiroween reports it with the evidence attached:
+
+| | |
+|---|---|
+| **Ghost** | `dead-path` (possessing) |
+| **Evidence** | `Referenced path src/legacy/helpers.ts does not exist.` at the exact line |
+| **Haunts** | every agent that loads this steering file |
+| **Exorcise** | Quick Fix removes the line and leaves a note to pick the new path |
+
+No evidence, no ghost. Everything the panel shows traces back to a file and a line.
+
+## Why this exists
+
+Files in `.kiro/` never tell you when they stop working. A path gets deleted and the steering still points at it. A hook written before Kiro 1.0 sits in `.kiro/hooks/` looking healthy. An old agent profile keeps a `toolsSettings` block that says `npm publish` is denied, but Kiro CLI V3 and IDE 1.0 no longer read that block, so the file says "denied" while the command runs.
+
+Rules steer agents. When a rule rots, the agent gets steered by something nobody is watching, and nothing on screen says so. I wanted that to be visible, and urgent in proportion to how long it has been ignored. That is why neglect makes the room scarier: the scare is an alarm, shown only when a real problem has been left alone.
 
 ## What it finds
 
-Still Kiroween reports only rules with evidence that they are present but no longer effective.
+Five checks, each on files that exist but no longer take effect:
 
 | Evidence | What it means | Ghost |
 | --- | --- | --- |
-| `dead-path` | A steering file points to a relative file path that does not exist. | Possessing |
-| `legacy-hook` | An enabled pre-1.0 `.kiro.hook` file will need migration to the current hook format. | Zombie |
-| `legacy-agent` | An agent profile still contains obsolete `toolsSettings` or `allowedTools`; an old deny rule may no longer protect a command. | Zombie |
+| `dead-path` | A steering file points to a relative path that does not exist. | Possessing |
+| `legacy-hook` | An enabled pre-1.0 `.kiro.hook` file still needs migration to the v1 hook format. | Zombie |
+| `legacy-agent` | An agent profile keeps obsolete `toolsSettings` or `allowedTools`. A ban listed only there is not enforced. | Zombie |
 | `zero-match` | A `fileMatch` steering pattern matches no files, so the rule never loads. | Wandering |
 | `broken-hook` | A v1 hook points to a script that does not exist. | Wandering |
 
-Every finding includes the source line and excerpt that produced it. The office darkens only as a finding ages. Until a final-stage haunting, agents without a direct possession remain visibly unaffected.
+Disabled hooks, manual hooks and rules that are merely old are not ghosts. Format rules follow the official Kiro docs ([notes](.kiro/steering/tech.md)).
 
-## Screenshots
+## What you get in the IDE
 
-| Haunted demo | Rotting office |
-| --- | --- |
-| ![Haunted demo panel](e2e/screenshots/01-haunted-demo.png) | ![Rotting office panel](e2e/screenshots/02-rotting.png) |
+- **Office panel.** Your `.kiro/agents` are characters at their desks. Ghosts sit on the wall as props.
+- **Possession.** A ghost haunts only the agents that actually load its rule. Healthy agents stay clean until the final stage.
+- **Rot over time.** Spread is computed from the file's last git change and today's date. After a one-week grace period it grows until the whole room collapses. Fresh rules never rot.
+- **Editor diagnostics.** Wavy underlines on dead rules, with the evidence on hover.
+- **Exorcise.** A Quick Fix edits the file, or shows the migration (for example the v1 hook JSON) when an automatic edit would be unsafe. The prop returns to Christmas.
+- **Status bar.** A one-glance summary of how haunted the workspace is.
+- **Live agent runs.** When `scripts/kiro-loop.sh` is running an agent, its character gets up and works with a model badge.
 
-| Selected evidence | Exorcised result |
-| --- | --- |
-| ![Selected ghost detail](e2e/screenshots/03-selected-ghost.png) | ![Exorcised demo panel](e2e/screenshots/04-exorcised.png) |
+## Built by a controlled agent pipeline
 
-## Install the extension
+The subject is rules that steer agents, so the project was built that way. Five Kiro agents each owned one spec and one folder. They ran unattended under permission rules, and a harness re-checked every "done" claim.
 
-### From a `.vsix` release
+| | |
+|---|---|
+| Spec tasks completed by agents | **60 / 61** |
+| Fresh Kiro sessions | 69 over 111.8 h |
+| "Done" claims re-verified by the harness | 58, with 0 false completions |
+| Tampering with `tasks.md` or tests caught | 1 |
+| Writes outside an agent's folders caught | 6 |
+| Human interventions | 2 |
+| Tests | 391, including property-based tests of the scanner |
 
-1. Download the `still-kiroween-<version>.vsix` asset from the [GitHub Releases page](https://github.com/parkc31/still-kiroween/releases).
-2. Open **Extensions** in Kiro IDE.
-3. Select the **…** menu in the Extensions view.
-4. Choose **Install from VSIX…**.
-5. Select the downloaded `.vsix` file and reload the IDE if prompted.
+Generated from run logs by `npm run report`. Read it in [`docs/PIPELINE_REPORT.md`](docs/PIPELINE_REPORT.md). The specs, steering, hooks and agents are in [`.kiro/`](.kiro).
 
-### From Open VSX
+## How it works
 
-When the Open VSX listing is published, install **Still Kiroween** from the Extensions view by searching for its name, or use the [Open VSX listing placeholder](https://open-vsx.org/). The GitHub Release `.vsix` remains the direct installation option.
+```
+ .kiro/ files + git dates          pure functions, no Date.now / Math.random
+        │
+        ▼
+   scanner (5 checks) ──► ghosts + evidence ──► possession map (rule → agent)
+                                                       │
+   today's date ─► haunting (spread 0..1) ─────────────┤
+                                                       ▼
+                                      scene engine ─► clay skin (Canvas 2D)
+                                                       │
+                              ┌────────────────────────┴───────────────┐
+                              ▼                                        ▼
+                  Kiro IDE extension host                   static web demo (Vite)
+              diagnostics · hover · Quick Fix             samples · replay · Let it rot
+```
 
-## Run locally
+TypeScript (strict), no UI framework, two runtime dependencies (`yaml`, `picomatch`).
 
-Prerequisites: Node.js 20 or later and npm.
+## Run it locally
+
+Requires Node.js 20+.
 
 ```bash
 npm ci
-npm run dev
+npm run dev       # web demo on a local Vite server
+npm run verify    # typecheck + tests + build
+npm run package   # build the .vsix
 ```
 
-Open the local URL printed by Vite to use the web demo. To run the complete verification suite:
-
-```bash
-npm run verify
-```
-
-To build a distributable extension package:
-
-```bash
-npm run package
-```
-
-This writes a `.vsix` file in the repository root. Install it through **Extensions → … → Install from VSIX…** in Kiro IDE.
-
-## How it was made
-
-Still Kiroween was built through a controlled Kiro-agent pipeline with specs, steering rules, custom agents, and verification gates. The process records task state, command checks, and test results. See the generated [pipeline report](docs/PIPELINE_REPORT.md) for the current record.
+Scan any local git repo into a snapshot with `npm run snapshot -- <repo> <out.json> <name>`. Open VSX publishing is planned. The release `.vsix` is the supported install route for now.
 
 ## Disclosure
+
 - Built during the Kiroween 2026 submission period (Oct 30 – Dec 4, 2026).
-- `.kiro/` also contains configuration from **Everything Claude Code** (ECC, MIT, © Affaan Mustafa — see `.kiro/ECC-LICENSE`): the agents, skills and steering files not listed in `.kiro/steering/structure.md`. They were installed as a starter config; several are deliberately left in place because Still Kiroween's self-scan finds them as real ghosts.
-- The autonomous-run environment (steering, specs, agent permissions, loop scripts) was prepared by the author with help from Claude; implementation tasks were executed by Kiro agents (see `docs/PIPELINE_REPORT.md`).
+- `.kiro/` also contains configuration from **Everything Claude Code** (ECC, MIT, © Affaan Mustafa, see `.kiro/ECC-LICENSE`): the agents, skills and steering files not listed in `.kiro/steering/structure.md`. They were installed as a starter config. Several are left in place on purpose, because Still Kiroween's self-scan finds them as real ghosts.
+- The autonomous-run environment (steering, specs, agent permissions, loop scripts) was prepared by the author with help from Claude. Implementation tasks were executed by Kiro agents (see the pipeline report).
 - Any AI-generated media in the demo video is labeled in the video description.
 
 ## License
 
 [MIT](LICENSE)
+
+<div align="center">
+
+*Your .kiro is haunted. The longer October's rules linger, the scarier Christmas gets.*
+
+</div>
