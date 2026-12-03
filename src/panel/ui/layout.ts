@@ -36,7 +36,7 @@ function renderSceneOnlyLayout(derived: PanelDerived): string {
   const summary = `${formatPercent(derived.hauntedPercent)}% haunted · ${derived.ghosts.length} ${derived.ghosts.length === 1 ? 'ghost' : 'ghosts'}`;
 
   return `<main class="still-kiroween-panel still-kiroween-panel--scene-only" data-final-stage="${derived.isFinalStage}">
-    ${renderSceneFrame(summary)}
+    ${renderSceneFrame(true)}
     <section class="visually-hidden" aria-label="Haunted office details">
       <h1>Still Kiroween</h1>
       <p>${summary}</p>
@@ -45,13 +45,13 @@ function renderSceneOnlyLayout(derived: PanelDerived): string {
   </main>`;
 }
 
-function renderSceneFrame(summary?: string): string {
-  const overlay = summary === undefined ? '' : `<p class="scene-frame__summary" aria-hidden="true">${summary}</p>`;
-  return `<section class="scene-frame${summary === undefined ? '' : ' scene-frame--scene-only'}" aria-label="Haunted office scene">
-    <canvas id="still-kiroween-scene" width="480" height="300">
+function renderSceneFrame(sceneOnly = false): string {
+  const canvas = `<canvas id="still-kiroween-scene" width="480" height="300">
       The haunted office scene needs Canvas support.
-    </canvas>
-    ${overlay}
+    </canvas>`;
+  const content = sceneOnly ? `<div class="scene-frame__canvas-area">${canvas}</div>` : canvas;
+  return `<section class="scene-frame${sceneOnly ? ' scene-frame--scene-only' : ''}" aria-label="Haunted office scene">
+    ${content}
   </section>`;
 }
 

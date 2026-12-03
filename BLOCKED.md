@@ -1,1 +1,3 @@
 - [clay-skin] 2026-12-02 15:39 | 디자인 평가 5회차에도 미달 | docs/reviews/design-eval-5.md | G1에서 사람이 갤러리를 보고 판단
+- [haunted-panel] web-stage-fix | Scaled canvas click does not select a ghost after three targeted retries | expect(locator).toContainText: .stage-topbar__selection was not found after clicking logical prop (40,42) | Inspect production scene hit testing or provide an approved interaction seam; geometry, screenshots, and all other stage checks pass.
+- [haunted-panel] web-stage-fix | 해결됨(사람 세션) | 원인: queueMicrotask가 같은 click의 루트 리스너보다 먼저 실행돼 선택이 즉시 해제됨 | setTimeout(0)으로 수정, e2e 4개 통과

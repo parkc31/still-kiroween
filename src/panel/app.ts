@@ -248,9 +248,11 @@ export function mountPanel(root: HTMLElement): MountedPanel {
 
   function handleSceneGhostClick(ghostId: string): void {
     sceneGhostClickInProgress = true;
-    queueMicrotask(() => {
+    // Microtasks run between listeners of one native click, before the root
+    // listener sees it. A task runs after the whole dispatch has finished.
+    setTimeout(() => {
       sceneGhostClickInProgress = false;
-    });
+    }, 0);
     handleGhostClick(ghostId);
   }
 

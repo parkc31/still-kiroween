@@ -89,7 +89,8 @@ export function createScenePresenter({ root, onGhostClick, onAgentClick }: Scene
     const canvas = root.querySelector<HTMLCanvasElement>('#still-kiroween-scene');
     if (frame === null || canvas === null) return;
 
-    const size = sceneCanvasSize(frame.clientWidth, frame.clientHeight);
+    const canvasArea = frame.querySelector<HTMLElement>('.scene-frame__canvas-area') ?? frame;
+    const size = sceneCanvasSize(canvasArea.clientWidth, canvasArea.clientHeight);
     canvas.style.width = `${size.width}px`;
     canvas.style.height = `${size.height}px`;
   }

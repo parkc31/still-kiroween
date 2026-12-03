@@ -19,9 +19,9 @@ describe('scene-only panel mode', () => {
     expect(sceneGhostAction('sidebar', 'dead-path', 'dead-path')).toBe('select');
   });
 
-  it('uses a fitted fractional scale when integer scaling would leave too much room', () => {
+  it('uses a fitted fractional scale without distorting the logical scene', () => {
     expect(sceneCanvasSize(1400, 600)).toEqual({ width: 960, height: 600 });
-    expect(sceneCanvasSize(1100, 700)).toEqual({ width: 1100, height: 687 });
-    expect(sceneCanvasSize(300, 200)).toEqual({ width: 300, height: 187 });
+    expect(sceneCanvasSize(1100, 700)).toEqual({ width: 1100, height: 687.5 });
+    expect(sceneCanvasSize(300, 200)).toEqual({ width: 300, height: 187.5 });
   });
 });

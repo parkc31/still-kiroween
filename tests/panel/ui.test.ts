@@ -64,7 +64,7 @@ describe('panel UI render functions', () => {
     expect(html).toContain('GHOSTS');
   });
 
-  it('renders a scene-only layout with a visible summary and hidden evidence', () => {
+  it('renders a scene-only layout with a single accessible summary and hidden evidence', () => {
     const sceneGhost: DerivedGhost = {
       ...ghosts[0]!,
       ghost: {
@@ -80,6 +80,8 @@ describe('panel UI render functions', () => {
 
     expect(html).toContain('55% haunted · 1 ghost');
     expect(html).toContain('<canvas id="still-kiroween-scene"');
+    expect(html).toContain('class="scene-frame__canvas-area"');
+    expect(html).not.toContain('scene-frame__summary');
     expect(html).toContain('class="visually-hidden" aria-label="Haunted office details"');
     expect(html).toContain('dead-path: Missing rule target. Evidence: docs/missing.md');
     expect(html).not.toContain('STILL KIROWEEN');

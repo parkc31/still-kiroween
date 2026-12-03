@@ -40,7 +40,7 @@ export function sceneCanvasSize(availableWidth: number, availableHeight: number)
   }
 
   return {
-    width: Math.floor(SCENE_WIDTH * fittedScale),
-    height: Math.floor(SCENE_HEIGHT * fittedScale),
+    width: SCENE_WIDTH * fittedScale,
+    height: SCENE_HEIGHT * fittedScale,
   };
 }
