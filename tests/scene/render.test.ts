@@ -8,6 +8,7 @@ interface FakeContext {
   strokeStyle: string | CanvasGradient | CanvasPattern;
   globalAlpha: number;
   lineWidth: number;
+  lineWidths: number[];
   beginPath: ReturnType<typeof vi.fn>;
   rect: ReturnType<typeof vi.fn>;
   clip: ReturnType<typeof vi.fn>;
@@ -37,6 +38,7 @@ function createContext(): { context: CanvasRenderingContext2D; calls: FakeContex
     strokeStyle: '',
     globalAlpha: 1,
     lineWidth: 1,
+    lineWidths: [],
     beginPath: vi.fn(),
     rect: vi.fn(),
     clip: vi.fn(),
@@ -60,6 +62,14 @@ function createContext(): { context: CanvasRenderingContext2D; calls: FakeContex
     textBaseline: 'alphabetic',
   };
 
+  let lineWidth = 1;
+  Object.defineProperty(calls, 'lineWidth', {
+    get: () => lineWidth,
+    set: (value: number) => {
+      lineWidth = value;
+      calls.lineWidths.push(value);
+    },
+  });
   return { context: calls as unknown as CanvasRenderingContext2D, calls };
 }
 
@@ -82,6 +92,25 @@ describe('renderFrame', () => {
     }
   });
 
+  it('returns identical moving actor frames for identical explicit time inputs', () => {
+    const first = createContext();
+    const second = createContext();
+    const options = { state: demoStates[0]!, elapsedMs: 4_500, phase: 18, deltaMs: 4_500 };
+    const firstResult = renderFrame(first.context, options, placeholderSkin);
+    const secondResult = renderFrame(second.context, options, placeholderSkin);
+    expect(firstResult.actors).toEqual(secondResult.actors);
+    expect(firstResult.layout.agents).toEqual(secondResult.layout.agents);
+  });
+
+  it('renders distinct text glyphs for working, possessed, and unaffected status', () => {
+    const healthy = createContext();
+    renderFrame(healthy.context, { state: demoStates[0]!, elapsedMs: 500, phase: 2 }, placeholderSkin);
+    const haunted = createContext();
+    renderFrame(haunted.context, { state: demoStates[2]!, elapsedMs: 500, phase: 2 }, placeholderSkin);
+    const glyphs = [...healthy.calls.fillText.mock.calls, ...haunted.calls.fillText.mock.calls].map(([text]) => text);
+    expect(glyphs).toEqual(expect.arrayContaining(['W', '!', '✓']));
+  });
+
   it('draws a possession thread from a scary prop to its agent head', () => {
     const { context, calls } = createContext();
     renderFrame(context, {
@@ -91,24 +120,28 @@ describe('renderFrame', () => {
     }, placeholderSkin);
 
     expect(calls.setLineDash).toHaveBeenCalledWith([2, 3]);
-    expect(calls.lineWidth).toBe(1.25);
+    expect(calls.lineWidths).toContain(1.25);
     expect(calls.stroke).toHaveBeenCalled();
   });
 
-  it('lets haunted cells cross agents and clips the horror mascot layer to those cells', () => {
+  it('protects unaffected agents before final collapse and haunts possessed agents', () => {
     const { context, calls } = createContext();
     const drawHauntedAgent = vi.fn();
     const state = {
       ...demoStates[2]!,
-      hauntings: demoStates[2]!.hauntings.map((haunting) => ({ ...haunting, spread: 1, final: false })),
+      hauntings: demoStates[2]!.hauntings.map((haunting) => ({ ...haunting, spread: 0.8, final: false })),
     };
     const hauntedSkin = { ...placeholderSkin, id: 'haunted-layer-test', drawHauntedAgent };
     const result = renderFrame(context, { state, elapsedMs: 500, phase: 2 }, hauntedSkin);
-    const area = result.layout.agents[0]!.protectedArea;
-    const columns = Array.from({ length: Math.ceil(area.width / result.field.cellSize) }, (_, i) => Math.floor(area.x / result.field.cellSize) + i);
-    const rows = Array.from({ length: Math.ceil(area.height / result.field.cellSize) }, (_, i) => Math.floor(area.y / result.field.cellSize) + i);
-    const cells = rows.flatMap((row) => columns.map((column) => result.field.cells[row * result.field.columns + column]));
-    expect(cells.some((cell) => cell !== 0)).toBe(true);
+    const cellAtCenter = (agentIndex: number) => {
+      const area = result.layout.agents[agentIndex]!.protectedArea;
+      const column = Math.floor((area.x + area.width / 2) / result.field.cellSize);
+      const row = Math.floor((area.y + area.height / 2) / result.field.cellSize);
+      return result.field.cells[row * result.field.columns + column];
+    };
+
+    expect(cellAtCenter(0)).toBe(0);
+    expect(cellAtCenter(1)).not.toBe(0);
     expect(drawHauntedAgent).toHaveBeenCalled();
     expect(calls.rect).toHaveBeenCalled();
     expect(calls.clip).toHaveBeenCalled();

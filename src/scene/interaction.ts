@@ -34,8 +34,18 @@ function inside(point: Point, rect: Rect): boolean {
   return point.x >= rect.x && point.x <= rect.x + rect.width && point.y >= rect.y && point.y <= rect.y + rect.height;
 }
 
-/** Props sit above characters on the wall, so they win ties. */
-export function hitTarget(layout: SceneLayout, point: Point): HoverTarget | null {
+export interface BubbleHit {
+  readonly ghostId: string;
+  readonly bounds: Rect;
+}
+
+/** Selected evidence bubbles and props win ties over moving characters. */
+export function hitTarget(
+  layout: SceneLayout,
+  point: Point,
+  bubble: BubbleHit | null = null,
+): HoverTarget | null {
+  if (bubble !== null && inside(point, bubble.bounds)) return { kind: 'prop', id: bubble.ghostId };
   const prop = layout.props.find((candidate) => inside(point, candidate.bounds));
   if (prop !== undefined) return { kind: 'prop', id: prop.ghostId };
   const agent = [...layout.agents].reverse().find((candidate) => inside(point, candidate.clickArea));
@@ -68,6 +78,23 @@ function propLines(id: string, state: SceneState): readonly [string, string] | n
   if (ghost === undefined) return null;
   const stage: Stage = state.hauntings.find((haunting) => haunting.ghostId === id)?.stage ?? 'cute';
   return [basename(ghost.ruleFile), `${capitalize(stage)} · ${ghost.kind}`];
+}
+
+/** Evidence copy for a selected prop. It extends the hover copy with an action line. */
+export function selectedGhostLines(
+  id: string,
+  state: SceneState,
+): readonly [string, string, 'Click again to exorcise'] | null {
+  const ghost = state.ghosts.find((candidate) => candidate.id === id);
+  if (ghost === undefined) return null;
+  const evidence = ghost.evidence[0];
+  const location = `${basename(ghost.ruleFile)}:${evidence?.line ?? '—'}`;
+  const summary = evidence?.message ?? evidence?.excerpt ?? 'Ghost evidence detected.';
+  return [trimLine(location, 42), trimLine(summary, 42), 'Click again to exorcise'];
+}
+
+function trimLine(text: string, maxLength: number): string {
+  return text.length <= maxLength ? text : `${text.slice(0, maxLength - 1)}…`;
 }
 
 /** Two short English lines describing the hovered thing, taken only from scan results. */

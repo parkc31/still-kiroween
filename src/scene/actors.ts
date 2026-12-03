@@ -1,13 +1,14 @@
 import type { AgentPose, AgentRuntime, RunStatus } from '../contracts';
 import type { Point } from './layout';
+import { idleRoute } from './motion';
 import { mulberry32 } from './rng';
 
 const CELEBRATION_DURATION_MS = 1_200;
-const WORKING_CYCLE_MS = 900;
-const WORKING_MIN_X_RADIUS = 7;
-const WORKING_X_RADIUS_VARIATION = 4;
-const WORKING_MIN_Y_RADIUS = 3;
-const WORKING_Y_RADIUS_VARIATION = 2;
+const WORKING_CYCLE_MS = 1_400;
+const WORKING_MIN_X_RADIUS = 0.8;
+const WORKING_X_RADIUS_VARIATION = 0.7;
+const WORKING_MIN_Y_RADIUS = 0.35;
+const WORKING_Y_RADIUS_VARIATION = 0.4;
 const TAU = Math.PI * 2;
 const FNV_OFFSET_BASIS = 2_166_136_261;
 const FNV_PRIME = 16_777_619;
@@ -91,11 +92,15 @@ function positionFor(
   elapsedMs: number,
   seed: number,
 ): Point {
+  const actorSeed = seedFor(agentId, seed);
+  if (pose === 'seated') {
+    return idleRoute(actorSeed, elapsedMs, false);
+  }
   if (pose !== 'working') {
     return { x: 0, y: 0 };
   }
 
-  const random = mulberry32(seedFor(agentId, seed));
+  const random = mulberry32(actorSeed);
   const phase = random() * TAU;
   const xRadius = WORKING_MIN_X_RADIUS + random() * WORKING_X_RADIUS_VARIATION;
   const yRadius = WORKING_MIN_Y_RADIUS + random() * WORKING_Y_RADIUS_VARIATION;

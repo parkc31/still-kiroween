@@ -56,14 +56,25 @@ describe('stepActors', () => {
     expect(settled[0]).toMatchObject({ pose: 'seated', elapsedMs: 1_200 });
   });
 
-  it('moves working actors on a bounded deterministic route around their desk', () => {
+  it('moves working actors only inside a tight deterministic route at their desk', () => {
     const initial = stepActors([], [runtime('working')], 0, SEED);
     const advanced = stepActors(initial, [runtime('working')], 225, SEED);
 
     expect(initial[0]?.position).not.toEqual({ x: 0, y: 0 });
     expect(advanced[0]?.position).not.toEqual(initial[0]?.position);
-    expect(Math.abs(advanced[0]?.position.x ?? Infinity)).toBeLessThanOrEqual(11);
-    expect(Math.abs(advanced[0]?.position.y ?? Infinity)).toBeLessThanOrEqual(5);
+    expect(Math.abs(advanced[0]?.position.x ?? Infinity)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(advanced[0]?.position.y ?? Infinity)).toBeLessThanOrEqual(0.75);
+  });
+
+  it('walks idle actors slowly and returns the same frame for the same inputs', () => {
+    const initial = stepActors([], [runtime(null)], 0, SEED);
+    const first = stepActors(initial, [runtime(null)], 4_500, SEED);
+    const second = stepActors(initial, [runtime(null)], 4_500, SEED);
+
+    expect(first).toEqual(second);
+    expect(first[0]?.position).not.toEqual(initial[0]?.position);
+    expect(Math.abs(first[0]?.position.x ?? Infinity)).toBeLessThanOrEqual(24);
+    expect(first[0]?.position.y ?? Infinity).toBeLessThanOrEqual(0);
   });
 
   it('returns identical states for identical runtime sequences, deltas, and seed', () => {

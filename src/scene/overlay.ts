@@ -130,6 +130,7 @@ function bubbleShape(ctx: CanvasRenderingContext2D, left: number, top: number, w
 export function drawHoverBubble(context: SkinContext, interaction: SceneInteraction, layout: SceneLayout, state: SceneState, width: number): void {
   const { hover } = interaction;
   if (hover === null) return;
+  if (hover.target.kind === 'prop' && hover.target.id === state.selectedGhostId) return;
   const lines = bubbleLines(hover.target, state);
   const anchor = hoverAnchor(hover, layout);
   if (lines === null || anchor === null) return;
