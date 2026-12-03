@@ -17,6 +17,7 @@ interface FakeContext {
   clip: ReturnType<typeof vi.fn>;
   moveTo: ReturnType<typeof vi.fn>;
   lineTo: ReturnType<typeof vi.fn>;
+  bezierCurveTo: ReturnType<typeof vi.fn>;
   fill: ReturnType<typeof vi.fn>;
   stroke: ReturnType<typeof vi.fn>;
   fillRect: ReturnType<typeof vi.fn>;
@@ -57,6 +58,7 @@ function createContext(): FakeContext {
     clip: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
+    bezierCurveTo: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
     fillRect: vi.fn(),

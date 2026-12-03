@@ -19,10 +19,12 @@ const LABEL_CHARACTER_WIDTH = 4.2;
 const LABEL_HEIGHT = 10;
 const LABEL_GAP = 2;
 const LABEL_MARGIN = 3;
-const BUBBLE_WIDTH = 190;
-const BUBBLE_HEIGHT = 45;
+const BUBBLE_WIDTH = 250;
+const BUBBLE_HEIGHT = 58;
 const BUBBLE_MARGIN = 4;
 const BUBBLE_GAP = 16;
+const BUBBLE_TEXT = '#ece4d6';
+const BUBBLE_ACTION = '#f1c56d';
 const STATUS_SIZE = 11;
 
 export type AgentStatus = 'working' | 'possessed' | 'unaffected';
@@ -38,7 +40,7 @@ export interface SelectedGhostBubble {
   readonly anchor: Point;
   readonly bounds: Rect;
   readonly pointsRight: boolean;
-  readonly lines: readonly [string, string, 'Click again to exorcise'];
+  readonly lines: readonly [string, string, string, 'Click again to exorcise'];
 }
 
 export function ghostLabelText(ghost: Ghost): string {
@@ -199,7 +201,7 @@ export function drawSelectedGhostBubble(
   const { bounds, anchor, pointsRight, lines } = bubble;
   ctx.save();
   ctx.fillStyle = skin.horror.levels[0];
-  ctx.strokeStyle = skin.horror.levels[3];
+  ctx.strokeStyle = BUBBLE_TEXT;
   ctx.lineWidth = 1;
   ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
   ctx.strokeRect(bounds.x + 0.5, bounds.y + 0.5, bounds.width - 1, bounds.height - 1);
@@ -207,13 +209,13 @@ export function drawSelectedGhostBubble(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.font = '700 8px ui-monospace, SFMono-Regular, Consolas, monospace';
-  ctx.fillStyle = skin.horror.levels[3];
+  ctx.fillStyle = BUBBLE_TEXT;
   ctx.fillText(lines[0], bounds.x + 7, bounds.y + 5);
   ctx.font = '600 7px ui-monospace, SFMono-Regular, Consolas, monospace';
-  ctx.fillStyle = skin.horror.levels[2];
-  ctx.fillText(lines[1], bounds.x + 7, bounds.y + 17);
-  ctx.fillStyle = skin.horror.accent;
-  ctx.fillText(lines[2], bounds.x + 7, bounds.y + 31);
+  ctx.fillText(lines[1], bounds.x + 7, bounds.y + 18);
+  if (lines[2] !== '') ctx.fillText(lines[2], bounds.x + 7, bounds.y + 29);
+  ctx.fillStyle = BUBBLE_ACTION;
+  ctx.fillText(lines[3], bounds.x + 7, bounds.y + 44);
   ctx.restore();
 }
 

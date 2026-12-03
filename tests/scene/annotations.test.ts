@@ -96,6 +96,7 @@ describe('scene annotations', () => {
     expect(selectedGhostLines('ghost-0', current)).toEqual([
       'rule-0.md:12',
       'Evidence summary 0',
+      '',
       'Click again to exorcise',
     ]);
     expect(bubble).not.toBeNull();
@@ -106,7 +107,26 @@ describe('scene annotations', () => {
     expect(hitTarget(layout, { x: bubble!.bounds.x + 20, y: bubble!.bounds.y + 20 }, bubble)).toEqual({ kind: 'prop', id: 'ghost-0' });
   });
 
-  it('draws every label and all three selected-bubble lines', () => {
+  it('wraps the complete evidence sentence across two readable lines', () => {
+    const base = state();
+    const summary = 'This steering rule points to a missing file that no agent can load during a task.';
+    const current = {
+      ...base,
+      ghosts: base.ghosts.map((entry, index) => index === 0 ? {
+        ...entry,
+        evidence: [{ ...entry.evidence[0]!, message: summary }],
+      } : entry),
+    };
+    const lines = selectedGhostLines('ghost-0', current);
+
+    expect(lines).not.toBeNull();
+    expect(`${lines![1]} ${lines![2]}`).toBe(summary);
+    expect(lines![1].length).toBeGreaterThan(0);
+    expect(lines![2].length).toBeGreaterThan(0);
+    expect(lines!.join('')).not.toContain('…');
+  });
+
+  it('draws every label and all selected-bubble lines', () => {
     const current = state();
     const layout = computeLayout(current.agents, current.ghosts);
     const ctx = context();
