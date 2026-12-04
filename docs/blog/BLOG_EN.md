@@ -9,6 +9,12 @@ cover_image: https://raw.githubusercontent.com/parkc31/still-kiroween/main/docs/
 
 *This post was written as part of the Kiroween 2026 hackathon.*
 
+## What Kiroween is
+
+Kiroween is an online hackathon run by Kiro, the AI IDE, and managed by Devpost. It has a Halloween theme, and the tagline sets the tone: "Build something wicked and git commit to the darkness." The 2026 edition took entries from October 30 to December 4, and only projects started in that window count. The rules are simple: build working software with Kiro, and publish its `.kiro/` folder at the root of a public repo. A demo video under three minutes and a write-up on how you used Kiro go in with it.
+
+There are four categories. Resurrection brings a dead technology back to life. Frankenstein stitches together technologies that don't belong together. Skeleton Crew builds one template and two different apps from it. Costume Contest is for a polished, haunting interface where the spooky design supports what the app does. I entered Costume Contest, because the cozy room going dark is the feature itself.
+
 The hackathon landed right on top of my finals. I had six courses to prepare for: IoT fundamentals, Java, C++, IoT security, deep learning and data structures. I sat one exam while I was building, and studied for the other five at the same time. The worst day was the first one. I started my agents for the first time on the same day I took an exam.
 
 With no time to code, I had one option. Kiro agents would write the code. I would write the rules they had to follow, and then I would go study.
