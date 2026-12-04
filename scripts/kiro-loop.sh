@@ -83,8 +83,8 @@ PROMPT="너는 .kiro/agents/$AGENT.json 에이전트다. 사람은 없다. 질�
 .kiro/steering/autonomy.md 절차대로 .kiro/specs/$SPEC/ 의 requirements.md와 design.md를 읽고,
 tasks.md에서 체크 안 된 가장 앞 번호의 필수 작업 하나(하위 작업이 있으면 하위 작업 하나)만 끝내라.
 필수 작업이 하나도 안 남았으면 선택 작업('- [ ]*') 하나를 해라.
-완료 조건: 그 작업의 '검증:' 명령과 npm run verify 통과 → tasks.md 체크 → docs/kiro-usage/<브랜치>.md 한 줄 → git commit.
-작업에 '(main 전용)'이 있고 현재 브랜치가 main이 아니면 아무것도 바꾸지 말고 'WAITING_FOR_MERGE $SPEC' 만 출력하라.
+완료 조건: 그 작업의 'Verify:'(예전 표기 '검증:') 명령과 npm run verify 통과 → tasks.md 체크 → docs/kiro-usage/<브랜치>.md 한 줄 → git commit.
+작업에 '(main only)'(예전 표기 '(main 전용)')가 있고 현재 브랜치가 main이 아니면 아무것도 바꾸지 말고 'WAITING_FOR_MERGE $SPEC' 만 출력하라.
 막히면 autonomy.md의 '막혔을 때' 절차를 따르라.
 마지막 줄은 DONE / BLOCKED / ALL_TASKS_COMPLETE / WAITING_FOR_MERGE 중 하나로 시작하라."
 FEEDBACK=""   # 하네스 검증 실패 내용 (다음 반복 프롬프트에 붙는다)
@@ -112,7 +112,7 @@ design_eval_gate() {
     echo "- [$SPEC] $(date '+%Y-%m-%d %H:%M') | 디자인 평가 ${n}회차에도 미달 | docs/reviews/design-eval-$n.md | G1에서 사람이 갤러리를 보고 판단" >> BLOCKED.md
     event design_eval_giveup "" "round=$n"; return 0
   fi
-  printf '\n- [ ] 9.%s 디자인 평가 %s회차 피드백 반영 — docs/reviews/design-eval-%s.md 의 "고칠 것"만 고친다 (범위 확장 금지)\n  - 검증: `npm run verify`\n' "$n" "$n" "$n" >> "$TASKS"
+  printf '\n- [ ] 9.%s Apply design evaluation round %s feedback — fix only the "To fix" items in docs/reviews/design-eval-%s.md (no scope expansion)\n  - Verify: `npm run verify`\n' "$n" "$n" "$n" >> "$TASKS"
   git add "$TASKS" docs/reviews docs/design >/dev/null 2>&1; git commit -qm "chore(harness): design-eval round $n feedback task" >/dev/null 2>&1 || true
   INT_BASE="$(git rev-parse HEAD 2>/dev/null || echo "$INT_BASE")"
   return 1

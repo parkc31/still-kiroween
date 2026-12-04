@@ -23,7 +23,7 @@ X
 w pnpm-lock.yaml <<'X'
 lockfileVersion: '9.0'
 X
-w src/main.ts <<<'export const app = "gift-tracker";'
+w src/main.ts <<<$'export const app = "gift-tracker";\nexport const palette = { red: "#c0392b", green: "#1e8449", gold: "#d4ac0d" };'
 w src/gifts/list.ts <<<'export const gifts: string[] = [];'
 w src/gifts/list.test.ts <<<'import { gifts } from "./list"; import { test, expect } from "vitest"; test("empty", () => expect(gifts).toEqual([]));'
 w src/routes/index.ts <<<'export const routes = ["/"];'
@@ -116,6 +116,6 @@ w .kiro/steering/design.md <<'X'
 # Design
 Use the gift palette in `src/main.ts`.
 X
-git add -A; commit 2026-12-20 "docs: design steering"
+git add -A; commit 2026-11-20 "docs: design steering"
 echo "✅ 데모 저장소: $DEST"
 git log --format='  %cs %s'
