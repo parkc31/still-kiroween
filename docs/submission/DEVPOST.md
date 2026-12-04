@@ -17,7 +17,7 @@
 ## Inspiration
 Every Kiro session starts by reading `.kiro/`. When a rule in there stops working, nothing tells you. The file stays, looks fine, and keeps steering your agents.
 
-I found two of these in my own setup. My first hooks were in the pre-1.0 `.kiro.hook` format, which Kiro IDE 1.0 asks you to migrate. And when Kiro CLI 3.6.2 upgraded an old agent profile to V3, it kept the old `toolsSettings` block in the file, a block Kiro no longer reads. Any ban added there later is ignored. The file says "denied", and Kiro allows the command.
+I found two of these in my own setup. My first hooks were in the pre-1.0 `.kiro.hook` format, which Kiro IDE 1.0 asks you to migrate. And when Kiro CLI 3.6.2 upgraded an old agent profile to V3, it kept the old `toolsSettings` block next to the new `permissions`. Kiro IDE 1.0 and CLI V3 enforce only `permissions`. A ban added to the old block later is copied into `permissions` only when the upgrade runs again, and no longer automatically once someone has hand-edited the generated rules. Until then, the file says "denied", and Kiro allows the command.
 
 To see whether this was just me, I took a random sample of 150 from the 1,292 public GitHub repos that code search finds with a `.kiro/` folder, and scanned the 146 I could clone. **101 of them (69%) had at least one rule that looks alive but no longer works.** In 52%, a steering file points at a path that no longer exists. In 27%, a pre-1.0 hook is still waiting to be migrated.
 
@@ -30,7 +30,7 @@ Still Kiroween is a **Kiro IDE extension**, with a web demo of the same panel fo
 |---|---|
 | `dead-path` | A steering file points at a relative path that does not exist |
 | `legacy-hook` | An enabled pre-1.0 `.kiro.hook` still needs migrating to the v1 format |
-| `legacy-agent` | An agent profile keeps `toolsSettings` or `allowedTools`, which Kiro no longer reads; a ban that exists only there is not enforced |
+| `legacy-agent` | An agent profile keeps `toolsSettings` or `allowedTools`, which Kiro IDE 1.0 and CLI V3 don't read; a ban that exists only there is not enforced |
 | `zero-match` | A `fileMatch` steering pattern matches no file, so the rule never loads |
 | `broken-hook` | A v1 hook calls a script that is not there |
 
@@ -87,7 +87,7 @@ The blog post covers the rest of the failures and what caused them.
 - A stop is information. One agent stopped and wrote `BLOCKED.md` instead of weakening a failing browser test. The failure turned out to be a real bug: every real click on a ghost was cleared in the same click.
 - Passing tests do not mean it works where people use it. Install it in the real IDE.
 - Lock the design before the build. Next time I will settle the characters and the look first, and only then hand the work to agents.
-- Kiro's own upgrade path sets the trap. The upgrade is correct when it runs, but the old block it leaves behind invites edits that do nothing.
+- Kiro's own upgrade path sets the trap. The upgrade is correct when it runs, but the old block it leaves behind invites edits that stay unenforced until the next upgrade, with no automatic fix once the generated rules have been hand-edited.
 
 **Limits.** The sample is random within what GitHub code search returns, and code search does not index every repo. None of the 146 repos had the exact unenforced-ban case yet; 18 still carry the old blocks it starts from. Possession is computed from the documented loading rules, not by watching a live session. The design reviewer never gave a passing score, so the final look is my decision.
 

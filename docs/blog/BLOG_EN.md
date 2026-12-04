@@ -24,7 +24,7 @@ With no time to code, I had one option. Kiro agents would write the code. I woul
 Kiro works from the rules in your project's `.kiro/` folder: "write the code in this folder this way", "never run the publish command", and so on. The trouble is that when one of those rules dies, nobody notices.
 
 - A rule points at a file that was deleted weeks ago, and the rule is still sitting there as if nothing happened.
-- A config file clearly says "never publish", but that line is in an old-format block that Kiro no longer reads. The publish command just runs.
+- A config file clearly says "never publish", but that line sits in an old-format block. Kiro IDE and Kiro CLI V3 read only the new format, and Kiro copies changes from the old block over only when it upgrades the file again. Once someone has hand-edited the new rules, Kiro stops doing that on its own. The publish command just runs.
 
 Looking at the files, everything seems alive. In practice, these rules do nothing. That's a ghost. So I built a Kiro IDE extension that finds these rules and shows them as ghosts, and called it Still Kiroween. My agents sit at their desks in a Christmas office. The longer a dead rule is ignored, the further the room rots, starting from the spot on the wall where that rule hangs. Exorcise it with a Quick Fix, and Christmas comes back to that corner.
 
