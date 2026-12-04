@@ -1,0 +1,120 @@
+{
+  "name": "builder",
+  "description": "범용 자율 빌더 (spec 밖의 작은 수정·연출 다듬기용). 소유 폴더 제한은 structure.md를 따른다.",
+  "prompt": "file://./prompts/builder.md",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "subagent"
+  ],
+  "resources": [
+    "file://.kiro/steering/hackathon.md",
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/structure.md",
+    "file://.kiro/steering/autonomy.md",
+    "file://.kiro/steering/coding-style.md",
+    "file://src/contracts.ts",
+    "file://.kiro/steering/design.md"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/**",
+          "tests/**",
+          "e2e/**",
+          "scripts/snapshot.mjs",
+          "docs/**",
+          "public/**",
+          ".kiro/specs/**",
+          "index.html",
+          "README.md",
+          "BLOCKED.md",
+          "logs/**",
+          "scripts/self-scan-summary.ts"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "src/contracts.ts",
+          ".kiro/steering/**",
+          ".kiro/agents/**",
+          ".kiro/hooks/**",
+          "package.json",
+          "package-lock.json",
+          ".github/**",
+          "scripts/*.sh",
+          "scripts/pipeline-report.mjs",
+          "scripts/pipeline.conf",
+          "docs/reference/**",
+          ".vscodeignore",
+          ".still-kiroween/**",
+          "scripts/check-scope.mjs",
+          "scripts/check-integrity.mjs",
+          "scripts/design-eval.mjs",
+          "scripts/shot-gallery.mjs",
+          "tests/harness/**",
+          "scripts/hooks/**",
+          "scripts/pipeline*.conf",
+          "scripts/field-study*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm run *",
+          "npm test*",
+          "npx vitest *",
+          "npx tsc *",
+          "npx playwright test*",
+          "node scripts/*",
+          "git status*",
+          "git diff*",
+          "git add *",
+          "git commit *",
+          "git log*",
+          "git branch --show-current",
+          "git show *",
+          "ls*",
+          "cat *",
+          "grep *",
+          "find *",
+          "mkdir *",
+          "wc *",
+          "head *",
+          "tail *",
+          "npx vite-node *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git reset*",
+          "git clean*",
+          "git checkout*",
+          "git rebase*",
+          "git merge*",
+          "git worktree*",
+          "rm -rf*",
+          "sudo *",
+          "npm install*",
+          "npm i *",
+          "npm uninstall*",
+          "npm ci*",
+          "npx playwright install*",
+          "curl *",
+          "wget *"
+        ],
+        "effect": "deny"
+      }
+    ]
+  }
+}

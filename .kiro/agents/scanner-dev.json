@@ -1,6 +1,6 @@
 {
   "name": "scanner-dev",
-  "description": "Still Kiroween 판정 엔진(spec A) 담당. spec `ghost-scanner`의 작업을 하나씩 검증 통과까지 혼자 구현하고 커밋한다. 사람에게 묻지 않는다.",
+  "description": "Still Kiroween scanner engine owner (spec A). Implements the tasks of spec `ghost-scanner` one at a time on its own until each passes its check, then commits. Does not ask the human.",
   "prompt": "file://./prompts/builder.md",
   "tools": [
     "read",

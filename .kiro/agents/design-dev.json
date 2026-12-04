@@ -1,6 +1,6 @@
 {
   "name": "design-dev",
-  "description": "Still Kiroween 디자인 담당 (spec clay-skin). 소프트 3D 클레이 화풍의 Skin을 Canvas 코드로 그리고 갤러리를 만든다. 사람에게 묻지 않는다.",
+  "description": "Still Kiroween design owner (spec clay-skin). Draws the soft 3D clay Skin in Canvas code and builds the gallery. Does not ask the human.",
   "prompt": "file://./prompts/builder.md",
   "tools": [
     "read",

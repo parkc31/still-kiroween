@@ -1,6 +1,6 @@
 {
   "name": "builder",
-  "description": "범용 자율 빌더 (spec 밖의 작은 수정·연출 다듬기용). 소유 폴더 제한은 structure.md를 따른다.",
+  "description": "General-purpose autonomous builder (for small fixes and polish outside the specs). Owned-folder limits follow structure.md.",
   "prompt": "file://./prompts/builder.md",
   "tools": [
     "read",

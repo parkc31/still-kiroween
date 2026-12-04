@@ -1,6 +1,6 @@
 {
   "name": "panel-dev",
-  "description": "Still Kiroween 패널 UI와 웹 데모(spec C) 담당. spec `haunted-panel`의 작업을 하나씩 검증 통과까지 혼자 구현하고 커밋한다. 사람에게 묻지 않는다.",
+  "description": "Still Kiroween panel UI and web demo owner (spec C). Implements the tasks of spec `haunted-panel` one at a time on its own until each passes its check, then commits. Does not ask the human.",
   "prompt": "file://./prompts/builder.md",
   "tools": [
     "read",

@@ -44,6 +44,7 @@ Still Kiroween is a **Kiro IDE extension** that finds those dead rules, shows th
 1. Download `still-kiroween-<version>.vsix` from the [latest GitHub Release](https://github.com/parkc31/still-kiroween/releases/latest).
 2. **Extensions → … → Install from VSIX…** and pick the file.
 3. Open any folder that contains `.kiro/`. The ghost icon appears in the activity bar.
+4. To see all five ghosts from the video, run `git clone https://github.com/parkc31/still-kiroween && cd still-kiroween && npm run demo-repo`, then open the new `../still-kiroween-demo` folder in Kiro IDE. This needs git and bash.
 
 **Zero config.** It reads local files only. No server, no API key, no AI call, nothing leaves your machine. The same snapshot on the same day always produces the same ghosts.
 
@@ -167,6 +168,7 @@ Scan any local git repo into a snapshot with `npm run snapshot -- <repo> <out.js
 - The autonomous-run environment (steering, specs, agent permissions, loop scripts) was prepared by the author with help from Claude. Implementation tasks were executed by Kiro agents (see the pipeline report).
 - The character, room and prop art was generated with OpenAI's GPT image generation during the hackathon. Code draws the rot, eyes, labels and all motion on top.
 - The demo video was recorded, captioned and edited by a Kiro IDE session. AI-generated media in it is labeled in the video description.
+- The specs, steering files and agent prompts in `.kiro/` were written in Korean during the build and translated to English on Dec 4 for judging. The Korean originals are in [`docs/ko/kiro/`](docs/ko/kiro/).
 
 ## License
 

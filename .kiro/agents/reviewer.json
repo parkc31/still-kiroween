@@ -1,6 +1,6 @@
 {
   "name": "reviewer",
-  "description": "체크포인트에서 spec 결과를 requirements와 대조해 검토하고 docs/reviews/에 보고서를 쓰는 읽기 전용 리뷰어. 코드는 고치지 않는다.",
+  "description": "Read-only reviewer that checks a spec's results against its requirements at a checkpoint and writes a report to docs/reviews/. Does not edit code.",
   "prompt": "file://./prompts/reviewer.md",
   "tools": ["read", "write", "shell", "@playwright"],
   "includeMcpJson": true,

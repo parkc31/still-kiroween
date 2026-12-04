@@ -1,84 +1,84 @@
 ---
 inclusion: always
 name: product
-description: Still Kiroween v2 제품 정의. 형태(Kiro IDE 확장 + 웹 데모), 유령 판정, 빙의, 번짐, 캐릭터, 퇴마, 범위. 기능 판단이 애매하면 이 파일이 기준.
+description: Still Kiroween v2 product definition. Form (Kiro IDE extension + web demo), ghost checks, possession, spread, characters, exorcism, scope. When a feature decision is unclear, this file decides.
 ---
 
-# Still Kiroween — 제품 정의 (v2, 2026-11-26 확정)
+# Still Kiroween — product definition (v2, final 2026-11-26)
 
-## 한 줄
-Kiro 에이전트를 몰래 잘못 이끄는 `.kiro`의 낡은 규칙을 크리스마스 오피스의 유령으로 보여주고,
-방치할수록 그 규칙 자리부터 공포가 번져나가는 **Kiro IDE 확장**.
+## In one line
+Shows the stale rules in `.kiro` that quietly mislead Kiro agents as ghosts in a Christmas office,
+a **Kiro IDE extension** where horror spreads out from each rule's spot the longer it is neglected.
 - Tagline: "Your .kiro is haunted. The longer October's rules linger, the scarier Christmas gets."
-- 카테고리: Kiroween 2026 Costume Contest
+- Category: Kiroween 2026 Costume Contest
 
-## 프로젝트 목적 (왜 만드나)
-1. Kiro 개발자가 낡은 규칙을 에이전트가 틀리기 **전에** 고치게 한다.
-2. 이 앱 자체를 **통제된 Kiro 에이전트 파이프라인**(spec + steering + 권한 규칙 + 무인 루프)으로 만들고, 그 통제를 숫자로 증명한다 (`docs/PIPELINE_REPORT.md`).
-3. 제품과 만든 방식이 같은 주제를 말한다: "규칙이 에이전트를 조종한다" ↔ "규칙으로 에이전트를 통제했다".
+## Project goals (why build it)
+1. Let Kiro developers fix stale rules **before** an agent gets something wrong.
+2. Build the app itself with a **controlled Kiro agent pipeline** (spec + steering + permission rules + an unattended loop), and prove that control in numbers (`docs/PIPELINE_REPORT.md`).
+3. The product and the way it was built tell the same story: "rules steer agents" ↔ "agents were controlled with rules".
 
-## 형태
-| 표면 | 내용 | 누구용 |
+## Form
+| Surface | Contents | For whom |
 |---|---|---|
-| Kiro IDE 확장 (본체) | 사이드 패널(장면 + 에이전트 + 유령 목록) · 편집기 진단(물결 밑줄, 호버 근거) · Quick Fix "Exorcise" · 상태 표시줄 | Kiro 개발자 |
-| 웹 데모 | 같은 패널을 정적 웹으로. 내장 샘플 + 녹화된 파이프라인 실행 재생 + "Let it rot" 재생 버튼 | 심사위원 (URL 조건) |
-- 프롬프트 입력은 Kiro IDE 자체 채팅창을 쓴다. 확장에 프롬프트 창을 만들지 않는다.
+| Kiro IDE extension (main product) | side panel (scene + agents + ghost list) · editor diagnostics (squiggles, evidence on hover) · Quick Fix "Exorcise" · status bar | Kiro developers |
+| Web demo | the same panel as a static web page. Built-in samples + playback of a recorded pipeline run + a "Let it rot" playback button | Judges (URL requirement) |
+- Prompts go in Kiro IDE's own chat. The extension has no prompt box.
 
-## 핵심 원칙 (충돌하면 위가 이긴다)
-1. **화면은 거짓말하지 않는다.** 증거 없는 규칙은 유령이 아니다. 정상 에이전트는 마지막 단계 전까지 오염되지 않는다. 근거 원문은 항상 볼 수 있다.
-2. **공포는 경보다.** 무서운 연출은 진짜 문제가 오래 방치됐다는 뜻일 때만 쓴다.
-3. **결정적이다.** 같은 스냅샷 + 같은 날짜 = 같은 유령·같은 번짐. 계산 코드에 `Date.now()`, `Math.random()` 금지 (연출 난수는 시드 고정).
-4. **서버·API 키·AI 호출 없음.** 확장은 로컬 파일만, 웹 데모는 정적 호스팅만.
+## Core principles (the higher one wins on conflict)
+1. **The screen does not lie.** A rule without evidence is not a ghost. Healthy agents are not corrupted before the final stage. The original evidence text is always visible.
+2. **Horror is an alarm.** Scary effects are used only when they mean a real problem has been neglected for a long time.
+3. **Deterministic.** Same snapshot + same date = same ghosts, same spread. No `Date.now()` or `Math.random()` in calculation code (effect randomness uses a fixed seed).
+4. **No server, API keys or AI calls.** The extension uses local files only; the web demo is static hosting only.
 
-## 유령 판정 (이 5개만) — "죽었는데 살아 있는 척하는 규칙"
-2026-11-27 변경: 파일은 그대로 있는데 실제로는 작동하지 않는 규칙만 잡는다. 근거는 Kiro 공식 문서(tech.md "Kiro 형식 변경" 표).
-| 코드 | 유령 종류 | 판정 | 최대 단계 |
+## Ghost checks (only these 5) — "rules that are dead but pretend to be alive"
+Changed 2026-11-27: catch only rules whose files are still there but that do not actually work. The grounds are the official Kiro docs (the "Kiro format changes" table in tech.md).
+| Code | Ghost kind | Check | Max stage |
 |---|---|---|---|
-| `dead-path` | possessing | steering이 가리키는 상대 경로(백틱 경로, 상대 링크, `#[[file:...]]`)가 없음 → 에이전트가 없는 파일을 따르라는 지시를 받는다 | scary |
-| `legacy-hook` | zombie | `.kiro/hooks/*.kiro.hook`(Kiro 1.0 이전 형식)이고 켜져 있음(`enabled`가 false 아님), `userTriggered` 아님 → Kiro IDE 1.0은 마이그레이션을 요구하고, CLI V3는 `.kiro/hooks/*.json`(v1)만 읽는다 | scary |
-| `legacy-agent` | zombie | `.kiro/agents/*.json`에 `toolsSettings`나 `allowedTools`가 남아 있음. Kiro CLI 3.6+는 이런 프로필을 첫 로드 때 V3로 자동 변환하지만 예전 블록을 지우지 않고, V3·IDE 1.0은 `toolsSettings`를 읽지 않는다. **`toolsSettings`의 금지 명령 중 `permissions` deny에 없는 것이 있으면 "금지라고 적혀 있지만 실제로는 허용"** → scary. 그 밖(내용 일치, 또는 `permissions`가 아직 없어 다음 로드 때 자동 변환될 예정) → suspicious | 경우에 따라 |
-| `zero-match` | wandering | `inclusion: fileMatch` 패턴과 맞는 파일 0개 → 절대 로드되지 않는 규칙 | suspicious |
-| `broken-hook` | wandering | v1 hook(`.kiro/hooks/*.json`)이 가리키는 스크립트가 없음 | suspicious |
-- 판정 대상 규칙 파일: `.kiro/steering/*.md`, `.kiro/hooks/*`, `.kiro/agents/*.json`. spec 작업 목록은 판정하지 않는다.
-- 오래됐다는 이유만으로 유령을 만들지 않는다. 의미 충돌(어떤 도구를 쓰라는지 등)은 잡지 않는다.
-- 꺼진 hook(`enabled: false`)은 살아 있는 척하지 않으므로 유령이 아니다.
+| `dead-path` | possessing | a relative path that steering points to (backtick path, relative link, `#[[file:...]]`) does not exist → the agent is told to follow a file that is not there | scary |
+| `legacy-hook` | zombie | `.kiro/hooks/*.kiro.hook` (the pre-1.0 Kiro format) and turned on (`enabled` is not false), not `userTriggered` → Kiro IDE 1.0 asks for migration, and CLI V3 reads only `.kiro/hooks/*.json` (v1) | scary |
+| `legacy-agent` | zombie | `toolsSettings` or `allowedTools` is still in `.kiro/agents/*.json`. Kiro CLI 3.6+ upgrades such a profile to V3 automatically on first load but does not delete the old block, and V3 and IDE 1.0 do not read `toolsSettings`. **If a denied command in `toolsSettings` is missing from the `permissions` deny rules, it is "written as denied but actually allowed"** → scary. Otherwise (contents match, or there is no `permissions` yet and it will be upgraded on the next load) → suspicious | depends |
+| `zero-match` | wandering | 0 files match the `inclusion: fileMatch` pattern → a rule that never loads | suspicious |
+| `broken-hook` | wandering | the script a v1 hook (`.kiro/hooks/*.json`) points to does not exist | suspicious |
+- Rule files that are checked: `.kiro/steering/*.md`, `.kiro/hooks/*`, `.kiro/agents/*.json`. Spec task lists are not checked.
+- Age alone never makes a ghost. Conflicts in meaning (such as which tool to use) are not caught.
+- A turned-off hook (`enabled: false`) does not pretend to be alive, so it is not a ghost.
 
-## 빙의
-- 에이전트 = `.kiro/agents/*.json|*.md`. 없으면 기본 `kiro` 하나.
-- 규칙 → 에이전트: (1) 에이전트 `resources`의 `file://` glob이 규칙 파일과 맞으면 빙의. (2) 기본 에이전트는 always steering, 맞는 파일이 있는 fileMatch steering에 빙의. (3) always steering은 모든 커스텀 에이전트에도 빙의한다 — 커스텀 에이전트는 기본으로 steering을 상속하기 때문(문서). 단 `.kiro/settings/cli.json`에 `"chat.disableInheritingDefaultResources": true`가 있으면 상속하지 않으므로 resources에 적힌 것만 빙의한다. 이 파일이 없을 때만 패널에 "assumes default steering inheritance"를 작게 표시한다. (4) `legacy-agent`는 그 에이전트 자신에게 빙의한다(그 캐릭터가 좀비). (5) `legacy-hook`과 wandering은 아무에게도 빙의하지 않는다.
+## Possession
+- Agents = `.kiro/agents/*.json|*.md`. If there are none, one default `kiro`.
+- Rule → agent: (1) possession when an agent's `resources` `file://` glob matches the rule file. (2) The default agent is possessed by always steering and by fileMatch steering that has a matching file. (3) Always steering also possesses every custom agent — because custom agents inherit steering by default (docs). But if `.kiro/settings/cli.json` has `"chat.disableInheritingDefaultResources": true`, they do not inherit, so only what is listed in resources possesses them. Only when this file is missing, the panel shows "assumes default steering inheritance" in small text. (4) `legacy-agent` possesses that agent itself (that character is the zombie). (5) `legacy-hook` and wandering possess no one.
 
-## 캐릭터 (에이전트)
-- `.kiro/agents`에 정의된 에이전트가 **항상** 캐릭터로 자기 자리에 있다 (누구나 설치 즉시 의미 있는 화면).
-- `scripts/kiro-loop.sh`가 그 에이전트를 돌리는 중이면 (`.still-kiroween/runs/*.json`) 캐릭터가 일어나 움직이고, 머리 위에 **모델 배지**(예: GPT-5.6 Sol)가 뜬다. 병렬 루프 수만큼 동시에 움직인다.
-- 작업 완료 → 기뻐하는 짧은 연출. BLOCKED/stalled → 그 캐릭터에 작은 유령이 붙음.
-- Kiro IDE 일반 채팅 세션은 추적하지 않는다 (확장이 알 공개 통로가 없음).
+## Characters (agents)
+- Agents defined in `.kiro/agents` are **always** at their desks as characters (a meaningful screen for anyone right after install).
+- When `scripts/kiro-loop.sh` is running that agent (`.still-kiroween/runs/*.json`), the character gets up and moves, with a **model badge** (e.g. GPT-5.6 Sol) above its head. As many characters move at once as there are parallel loops.
+- Task done → a short happy animation. BLOCKED/stalled → a small ghost attaches to that character.
+- Regular Kiro IDE chat sessions are not tracked (there is no public channel for the extension to learn about them).
 
-## 번짐 (haunting)
-- `days` = 오늘 − 규칙 파일 마지막 수정일 (0 미만이면 0). `GRACE_DAYS = 7`.
-- 속도(일당 spread 증가): possessing 0.022, zombie 0.017, wandering 0. `spread = days <= 7 ? 0 : min(1, (days − 7) × speed)`.
-  - 대략: possessing은 방치 52일, zombie는 66일에 마지막 단계(spread 1).
-- 단계: wandering은 `days <= 7 ? cute : suspicious`. 나머지는 spread 0 → cute, < 0.3 → suspicious, 그 외 scary. 최대 단계를 넘지 않는다.
-- **번짐의 시작점은 유령 규칙이 놓인 소품 자리** (벽의 두루마리 등). 에이전트 자리가 아니다.
-- 빙의된 에이전트에게는 규칙 소품에서 이어진 가는 오염된 실이 연결되고, 모델 배지가 가끔 깨져 보인다. 몸은 깨지지 않는다.
-- 정상 에이전트는 spread < 1이면 절대 오염되지 않는다.
-- 오염 영역 안의 깨진 틈으로 **실루엣**(어떤 에이전트도 아닌 "썩음" 자체)이 보인다. spread가 클수록 자주·또렷하게·에이전트 쪽으로 다가온다.
-- **마지막 단계**(spread = 1): 방 전체가 무너지고 그때만 모든 캐릭터가 글리치로 깨진다. 목록에는 정상 에이전트에 "Not directly affected"를 텍스트로 계속 표시한다.
-- 확장에서는 진짜 오늘 날짜. 웹 데모는 샘플의 `scannedAt` + "Let it rot" 재생(0 → 마지막 단계를 20초에).
+## Spread (haunting)
+- `days` = today − the rule file's last modified date (0 if below 0). `GRACE_DAYS = 7`.
+- Speed (spread increase per day): possessing 0.022, zombie 0.017, wandering 0. `spread = days <= 7 ? 0 : min(1, (days − 7) × speed)`.
+  - Roughly: possessing reaches the final stage (spread 1) after 52 days of neglect, zombie after 66.
+- Stages: wandering is `days <= 7 ? cute : suspicious`. The rest: spread 0 → cute, < 0.3 → suspicious, otherwise scary. Never above the max stage.
+- **The spread starts at the prop where the ghost rule sits** (the scroll on the wall, etc.), not at an agent's desk.
+- A possessed agent is connected to the rule prop by a thin corrupted thread, and its model badge glitches now and then. Its body does not break.
+- Healthy agents are never corrupted while spread < 1.
+- Through broken cracks in the corrupted area, a **silhouette** (not any agent, but "the rot" itself) shows. The larger the spread, the more often and clearly it appears, and the closer it comes to the agents.
+- **Final stage** (spread = 1): the whole room collapses, and only then do all characters break with a glitch. The list keeps showing "Not directly affected" as text for healthy agents.
+- The extension uses the real date. The web demo uses the sample's `scannedAt` + "Let it rot" playback (0 → final stage in 20 seconds).
 
-## 퇴마 (exorcism)
-- 증거 코드별 제안: dead-path(줄 삭제 + 새 경로 고르라는 주석), legacy-hook(v1 JSON으로 옮긴 새 파일 내용 diff + "또는 Agent Hooks 패널의 업그레이드 배지"), legacy-agent(`toolsSettings`에만 있는 금지 명령을 `permissions.rules` deny로 옮기고 `allowedTools`·`toolsSettings` 블록을 지우는 diff — 자동 적용 가능. `permissions`가 아직 없으면 "`/upgrade-agent <name>` 또는 다음 로드 때 자동 변환, 생성된 권한 검토" note), zero-match(패턴 삭제 제안), broken-hook(경로 줄 표시).
-- 확장: Quick Fix로 실제 파일 편집 (사용자가 누르는 동작). 웹 데모: 세션 안에서만 사라지고 diff 복사.
-- 퇴마 연출: 깨진 조각이 거꾸로 맞춰지며 그 자리만 크리스마스로 돌아온다.
+## Exorcism
+- Suggestion per evidence code: dead-path (delete the line + a comment to pick the new path), legacy-hook (a diff with the new file contents moved to v1 JSON + "or the upgrade badge in the Agent Hooks panel"), legacy-agent (a diff that moves denied commands found only in `toolsSettings` to `permissions.rules` deny rules and deletes the `allowedTools`·`toolsSettings` blocks — can be applied automatically. If there is no `permissions` yet, a note: "`/upgrade-agent <name>` or automatic upgrade on the next load; review the generated permissions"), zero-match (suggest deleting the pattern), broken-hook (show the path line).
+- Extension: edits the real file through Quick Fix (an action the user clicks). Web demo: the ghost disappears for the session only, and the diff can be copied.
+- Exorcism effect: the broken pieces fit back together in reverse, and only that spot returns to Christmas.
 
-## 화풍
-**확정 (2026-11-27): 소프트 3D 클레이 + 벅샷 룰렛식 공포.** 세부는 design.md. 세부 에셋은 디자인 에이전트(spec `clay-skin`)가 만들고 사람이 G1에서 갤러리로 확인한다.
+## Art style
+**Final (2026-11-27): soft 3D clay + Buckshot Roulette-style horror.** Details in design.md. The design agent (spec `clay-skin`) makes the detailed assets, and the human checks them in the gallery at G1.
 
-## 샘플 / 데모 저장소
-1. `haunted-demo` — 데모용 가짜 저장소(유령 5종: code-style.md dead-path→api-dev, security-review.kiro.hook legacy-hook, tester.json legacy-agent(toolsSettings에만 `npm publish` 금지 → 실제로는 허용)→tester, api-style.md zero-match, lint-on-save.json broken-hook). 화면에 "Demo" 표시. `scripts/make-demo-repo.sh`가 커밋 날짜를 과거로 맞춘 실제 git 저장소로도 만든다 (확장 영상 촬영용).
-2. `christmas-ready` — 유령 0개.
-3. `still-kiroween` — 이 저장소 자체(도그푸딩). 실제 결과만, 조작 금지.
+## Samples / demo repository
+1. `haunted-demo` — a fake repository for the demo (5 ghosts: code-style.md dead-path→api-dev, security-review.kiro.hook legacy-hook, tester.json legacy-agent (`npm publish` denied only in toolsSettings → actually allowed)→tester, api-style.md zero-match, lint-on-save.json broken-hook). Shows "Demo" on screen. `scripts/make-demo-repo.sh` also builds it as a real git repository with commit dates set in the past (for filming the extension video).
+2. `christmas-ready` — 0 ghosts.
+3. `still-kiroween` — this repository itself (dogfooding). Real results only, no tampering.
 
-## 범위
-- **Must:** 확장(패널·진단·호버·Quick Fix·상태 표시줄·러너 상태 감시), 장면(캐릭터·번짐·실루엣·마지막 단계·퇴마 연출), 판정 5종, 빙의, 웹 데모(샘플 3 + 녹화 실행 재생 + Let it rot), `.vsix` 패키징, 파이프라인 리포트
-- **Should:** Open VSX 게시, 데모 녹화용 URL 파라미터
-- **Won't:** 확장 안의 프롬프트 창, Kiro 일반 채팅 추적, ACP 라이브 모드, 터미널 버전, 타임머신 슬라이더, AI 호출, 사운드, 방 여러 개, 서버
+## Scope
+- **Must:** extension (panel, diagnostics, hover, Quick Fix, status bar, runner state watching), scene (characters, spread, silhouette, final stage, exorcism effect), the 5 checks, possession, web demo (3 samples + recorded-run playback + Let it rot), `.vsix` packaging, pipeline report
+- **Should:** publish on Open VSX, URL parameters for recording the demo
+- **Won't:** a prompt box in the extension, tracking regular Kiro chat, ACP live mode, a terminal version, a time-machine slider, AI calls, sound, multiple rooms, a server

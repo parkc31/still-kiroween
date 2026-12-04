@@ -2,7 +2,7 @@
   "name": "session-summary",
   "version": "1.0.0",
   "enabled": false,
-  "description": "Generate a brief summary of what was accomplished after agent execution completes [Still Kiroween: 자율 실행 중 매 저장·매 셸 명령마다 에이전트를 다시 불러 크레딧과 시간을 쓰므로 꺼둠. docs/AUTONOMY.md 참고]",
+  "description": "Generate a brief summary of what was accomplished after agent execution completes [Still Kiroween: turned off, because during unattended runs it calls the agent again on every save and every shell command, which costs credits and time. See docs/AUTONOMY.md]",
   "when": {
     "type": "agentStop"
   },

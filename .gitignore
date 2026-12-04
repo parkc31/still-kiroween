@@ -6,9 +6,8 @@ playwright-report/
 e2e/screenshots/*.png
 .DS_Store
 *.local
-# 주의: .kiro/ 는 절대 여기에 넣지 않는다 (Kiroween 제출 조건)
+# 주의: Kiro 설정 폴더는 절대 여기에 넣지 않는다 (Kiroween 제출 조건)
 .still-kiroween/
 dist-ext/
 *.vsix
-.kiro/settings/*.lock
 .playwright-mcp/
