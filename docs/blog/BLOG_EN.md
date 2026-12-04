@@ -95,6 +95,8 @@ When it was all done, I was really happy that I had planned and finished the who
 
 I think I got better at using AI. Before, I mostly asked AI to write code for me. This time I spent my time writing the rules it had to follow, deciding where it should stop, and making sure its results were checked before I trusted them. The agents worked better than I expected, and they stopped right where a person had to decide. My job was to make those decisions well.
 
+This was also my first real try at harness engineering: instead of writing the code, I built the loop, the checks and the stop rules around the agents. I had never done this before, and I could only try it at this scale because the Kiro team gave participants credits to build with. I'm grateful for that.
+
 ## Limits
 
 The 146 repos were picked at random from GitHub code search results, so they don't stand for every repo out there. Which rule affects which agent is worked out from Kiro's documented loading rules, not by watching real sessions. The art was generated with OpenAI's GPT image generation during the hackathon, and code draws the rot, the eyes and all the motion on top of it. I set up the agent environment (rules, specs, permissions, loop scripts) with help from Claude, outside Kiro. Kiro agents did the implementation.
