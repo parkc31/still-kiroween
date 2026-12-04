@@ -37,7 +37,7 @@ description: Tech stack, commands, pinned dependencies, test rules, and the Kiro
 - Contract types live only in `src/contracts.ts`. Do not edit it (blocked by permissions). If it must change, write a proposal in `docs/contract-changes.md` and work around it with the existing contract.
 - Import the `vscode` module only in `src/extension/**`. Everything else must be testable in node without vscode.
 - Scanner and scene calculations are **pure functions**: the same input gives the same output. Do not use the DOM, `Date.now()` or `Math.random()` (scene animation randomness uses a seeded function).
-- Keep each file under 400 lines. Split functions longer than 50 lines.
+- Keep each file to 400 lines or fewer. Split functions longer than 50 lines.
 - Paths are always POSIX (`/`), relative to the repository root, with any leading `./` removed.
 - Do not leave `console.log` (except in scripts).
 
