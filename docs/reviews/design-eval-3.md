@@ -1,16 +1,16 @@
-# 디자인 평가 3회차 — 미달 (기준 4점)
+# Design evaluation round 3 — failed (pass mark 4)
 
-점수: depth 4 · craft 3 · horror 4 · originality 3
-미달 기준: craft, originality
+Scores: depth 4 · craft 3 · horror 4 · originality 3
+Failed criteria: craft, originality
 
-## 고칠 것 (이것만 고친다. 범위를 넓히지 않는다)
-1. **craft** · 포즈 타일 seated / working / blocked (4명 모두) → 세 포즈의 몸통·다리 형태가 거의 같고 팔 위치와 머리 위 유령만 다르다. 2회차 지적이 그대로 남아 있다. working은 몸통을 기울이고 다리를 벌리며, blocked는 머리와 어깨를 눈에 띄게 숙여 실루엣만으로 구분되게 한다
-2. **craft** · 방 3상태 중 평상시/번지는 중, Luna(3번)와 뒤의 책상·모니터 → Luna 머리 오른쪽에 모니터가 겹쳐 모자와 모니터 초록 화면이 붙어 보이고, 책상이 Luna와 Claude Opus 몸통 뒤를 가로질러 두 캐릭터 경계가 흐려진다. 책상과 모니터를 캐릭터 머리 높이 아래로 내리거나 Luna의 x 위치를 모니터에서 떼어 놓는다
-3. **horror** · 번지는 중 장면, 정상 에이전트 보호 영역과 실루엣 → 보호된 캐릭터 사각형이 오염 영역 안에서 깨끗한 직사각형으로 오려져 경계가 각지고, 실루엣이 Terra 몸 위에 겹쳐 그려진다. 보호 영역은 캐릭터 몸 모양에 맞춰 원형이나 둥근 마스크로 하고, 실루엣은 오염된 셀 안에서만 그려 에이전트 사각형 위로 나오지 않게 한다
-4. **originality** · clock 소품 → 시계 몸체는 여전히 일반 빨간 알람시계이고 위쪽의 작은 고리와 옆의 곡선은 hook으로 읽히기 어렵다. 몸체 한쪽에 끊어진 갈고리 모양 손잡이나 풀려 나온 태엽을 크게(시계 지름의 1/3 이상) 그려 넣는다
-5. **depth** · 규칙 소품 타일과 방 장면의 scroll, board, clock → 소품이 벽에 떠 있고 아래 벽면에 드롭 그림자나 AO가 없다. 3회차까지 같은 지적이 남아 있다. scroll과 board 아래·오른쪽에 불투명도 0.25~0.35의 부드러운 그림자를 넣고 clock 아래에 가로로 긴 어두운 타원을 추가한다
+## To fix (fix only these; do not widen the scope)
+1. **craft** · the seated / working / blocked pose tiles (all 4 characters) → the three poses have almost the same torso and legs, and only the arm positions and the ghost above the head differ. The round 2 issue is still there. Make working lean its torso and spread its legs, and make blocked visibly lower its head and shoulders, so they can be told apart by silhouette alone
+2. **craft** · normal/spreading of the 3 room states, Luna (#3) and the desk and monitor behind → a monitor overlaps the right side of Luna's head, so the hat and the monitor's green screen look stuck together, and a desk crosses behind the torsos of Luna and Claude Opus, blurring the edge between the two characters. Lower the desks and monitors below the characters' head height, or move Luna's x position away from the monitor
+3. **horror** · the spreading scene, healthy agents' protected areas and the silhouette → the protected character rectangles are cut out of the corrupted area as clean rectangles with hard edges, and the silhouette is drawn over Terra's body. Make the protected areas round or rounded masks that fit the character's body, and draw the silhouette only inside corrupted cells so it never comes out over an agent rectangle
+4. **originality** · the clock prop → the body is still an ordinary red alarm clock, and the small loop on top and the curve on the side hardly read as "hook". Draw a broken hook-shaped handle or an unwound spring large (at least 1/3 of the clock's diameter) on one side of the body
+5. **depth** · the scroll, board and clock in the rule prop tiles and the room scene → the props float on the wall with no drop shadow or AO on the wall below. The same issue has remained through round 3. Add a soft shadow with opacity 0.25~0.35 below and to the right of the scroll and board, and a wide dark ellipse under the clock
 
-## 참고
-- 잘한 점(유지): 방 장면에서 캐릭터가 커지고 모델 배지(GPT-5.6 Sol, Terra, Luna, Claude Opus)가 읽힌다. 2회차의 방 내 스케일 지적은 해결되었다 / 캐릭터마다 모자 모양과 색, 목도리, 손에 든 소지품(구슬, 열쇠, 태블릿, 장갑)이 달라 470px 폭에서도 즉시 구분된다 / 마지막 단계에서 Bayer 디더, 뼈색 4단계 팔레트, 액센트 빨강이 평상시와 큰 낙차를 만들고 배지 글자가 일부 치환된다
-- 평가자 메모: 전체 페이지와 방 3상태를 device 스케일로 확대해 확인했다. 방 안 스케일과 배지 판독성은 고쳐졌으나 포즈 차이, 시계의 hook 의미, 소품 접촉 그림자는 그대로이고, 책상 겹침과 보호 영역 경계가 새로 눈에 띈다. 갤러리의 개별 타일 확대는 전체 페이지 스크린샷 수준으로만 확인했다.
-- 기준표: docs/design/RUBRIC.md · 증거: docs/design/gallery-eval-3.png
+## Notes
+- Done well (keep): in the room scene the characters are bigger and the model badges (GPT-5.6 Sol, Terra, Luna, Claude Opus) can be read. The round 2 in-room scale issue is solved / each character has a different hat shape and color, scarf, and item in hand (bead, key, tablet, glove), so they are told apart at once even at 470px wide / at the final stage, the Bayer dither, the 4-level bone palette and the accent red make a big drop from normal, and some badge letters are replaced
+- Evaluator note: checked the full page and the 3 room states zoomed to device scale. In-room scale and badge readability are fixed, but the pose differences, the clock's hook meaning and the prop contact shadows are unchanged, and the desk overlap and protected-area edges now stand out. Individual gallery tiles were checked only at full-page screenshot level.
+- Rubric: docs/design/RUBRIC.md · Evidence: docs/design/gallery-eval-3.png

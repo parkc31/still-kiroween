@@ -1,1 +1,1 @@
-- 2026-12-03 | spec-driven design feedback | 모델 배지·빙의 경보·에이전트 구분을 장면 엔진에서 수정하고 389개 테스트와 1400×600 스크린샷 2장으로 검증했다.
+- 2026-12-03 | spec-driven design feedback | fixed model badges, possession alerts and agent distinction in the scene engine, and verified with 389 tests and 2 screenshots at 1400×600.

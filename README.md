@@ -150,7 +150,7 @@ TypeScript (strict), no UI framework, two runtime dependencies (`yaml`, `picomat
 
 ## Run it locally
 
-Requires Node.js 20+.
+Requires Node.js 20+ and a git clone. A ZIP download has no git metadata, so one snapshot test fails there.
 
 ```bash
 npm ci
@@ -168,7 +168,7 @@ Scan any local git repo into a snapshot with `npm run snapshot -- <repo> <out.js
 - The autonomous-run environment (steering, specs, agent permissions, loop scripts) was prepared by the author with help from Claude. Implementation tasks were executed by Kiro agents (see the pipeline report).
 - The character, room and prop art was generated with OpenAI's GPT image generation during the hackathon. Code draws the rot, eyes, labels and all motion on top.
 - The demo video was recorded, captioned and edited by a Kiro IDE session. AI-generated media in it is labeled in the video description.
-- The specs, steering files and agent prompts in `.kiro/` were written in Korean during the build and translated to English on Dec 4 for judging. The Korean originals are in [`docs/ko/kiro/`](docs/ko/kiro/).
+- The specs, steering files and agent prompts in `.kiro/`, and the Kiro usage logs and design reviews linked from the write-up, were written in Korean during the build and translated to English on Dec 4 for judging. The Korean originals are in [`docs/ko/`](docs/ko/).
 
 ## License
 

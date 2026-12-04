@@ -1,16 +1,16 @@
-# 디자인 평가 1회차 — 미달 (기준 4점)
+# Design evaluation round 1 — failed (pass mark 4)
 
-점수: depth 4 · craft 3 · horror 4 · originality 3
-미달 기준: craft, originality
+Scores: depth 4 · craft 3 · horror 4 · originality 3
+Failed criteria: craft, originality
 
-## 고칠 것 (이것만 고친다. 범위를 넓히지 않는다)
-1. **craft** · 에이전트 포즈 5종 (seated/working/waiting) → seated, working, waiting 타일이 몸통·다리 모양이 거의 같고 팔 위치만 조금 다르다. working은 몸을 기울이거나 다리를 벌리고, waiting은 한 팔을 머리 위로 확실히 들어 올려 실루엣만으로 구분되게 한다
-2. **craft** · Luna(3번)와 Claude Opus(4번) 캐릭터 → 둘 다 파란 비니에 파란 계열 모자, 목도리만 초록/보라로 다르다. 470px 폭 방 장면에서 구분이 어렵다. 모자 색과 모양을 계열별로 확연히 다르게 한다(예: Luna 은빛 귀마개, Claude 코랄 비니)
-3. **craft** · 방 3상태 장면의 캐릭터 4명과 배지 → 방 안 캐릭터가 약 25px 높이로 작고 배지 글자(GPT-5.6 Sol 등)가 읽히지 않는다. 장면에서 캐릭터 스케일을 키우거나 배지를 더 크게 그린다
-4. **originality** · 캐릭터 몸체와 시계 소품 → 네 캐릭터가 같은 몸체 틀에 색만 바꾼 형태이고, 시계는 일반 빨간 알람시계라 hook이라는 의미가 없다. 에이전트 역할별 소지품(예: 스캐너는 돋보기)을 하나씩 쥐게 하고, 시계에 hook을 뜻하는 모양(고리, 끊어진 태엽)을 넣는다
-5. **depth** · 규칙 소품 타일(scroll, board, clock)과 배경 벽/바닥 → 소품 타일에서 소품이 벽에 떠 있고, 접지 그림자와 겹침 AO가 약하다. 두루마리와 카드 판 아래에 벽 그림자를 넣고 바닥 접촉면에 어두운 부드러운 타원을 추가한다
+## To fix (fix only these; do not widen the scope)
+1. **craft** · the 5 agent poses (seated/working/waiting) → the seated, working and waiting tiles have almost the same torso and legs, and only the arm positions differ a little. Make working lean or spread its legs, and make waiting raise one arm clearly above the head, so they can be told apart by silhouette alone
+2. **craft** · the Luna (#3) and Claude Opus (#4) characters → both have blue beanies and blue-ish hats, and differ only in their green/purple scarves. They are hard to tell apart in the 470px-wide room scene. Make the hat color and shape clearly different per family (e.g. silver earmuffs for Luna, a coral beanie for Claude)
+3. **craft** · the 4 characters and badges in the 3 room-state scenes → the characters in the room are small, about 25px tall, and the badge text (GPT-5.6 Sol, etc.) cannot be read. Scale the characters up in the scene or draw the badges larger
+4. **originality** · character bodies and the clock prop → the four characters are the same body template with only the colors changed, and the clock is an ordinary red alarm clock with no sense of "hook". Give each agent one item for its role (e.g. a magnifying glass for the scanner), and give the clock a shape that means hook (a hook, a broken spring)
+5. **depth** · the rule prop tiles (scroll, board, clock) and the background wall/floor → in the prop tiles the props float on the wall, and the contact shadows and overlap AO are weak. Add a wall shadow under the scroll and the card board, and a dark, soft ellipse where things touch the floor
 
-## 참고
-- 잘한 점(유지): 방사형 그라데이션, 하이라이트 점, 외곽선 없는 둥근 형태가 캐릭터·모니터·트리에 일관되게 적용됨 / 마지막 단계에서 Bayer 디더, 4단계 뼈색 팔레트, 액센트 빨강이 평상시와 큰 낙차를 만들고 실루엣이 틈 사이로만 보임 / 소품이 cute에서 scary로 갈수록 바래고, 번지는 중 장면에서 캐릭터가 오염에서 보호됨
-- 평가자 메모: 확대 확인한 결과 클레이 질감과 공포 대비는 좋으나, 포즈 간 차이와 캐릭터 간 구분이 작고 방 안 캐릭터가 너무 작다. 마지막 단계 바닥의 큰 빨간 영역은 의도된 액센트로 보고 감점하지 않았다.
-- 기준표: docs/design/RUBRIC.md · 증거: docs/design/gallery-eval-1.png
+## Notes
+- Done well (keep): radial gradients, highlight dots and rounded shapes without outlines are applied consistently to the characters, monitors and tree / at the final stage, the Bayer dither, the 4-level bone palette and the accent red make a big drop from normal, and the silhouette shows only through the cracks / the props fade from cute to scary, and the characters are protected from corruption in the spreading scene
+- Evaluator note: on close inspection the clay texture and horror contrast are good, but the differences between poses and between characters are small, and the characters in the room are too small. The large red area on the floor at the final stage was taken as the intended accent and not penalized.
+- Rubric: docs/design/RUBRIC.md · Evidence: docs/design/gallery-eval-1.png

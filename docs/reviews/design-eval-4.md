@@ -1,15 +1,15 @@
-# 디자인 평가 4회차 — 미달 (기준 4점)
+# Design evaluation round 4 — failed (pass mark 4)
 
-점수: depth 4 · craft 3 · horror 4 · originality 4
-미달 기준: craft
+Scores: depth 4 · craft 3 · horror 4 · originality 4
+Failed criteria: craft
 
-## 고칠 것 (이것만 고친다. 범위를 넓히지 않는다)
-1. **craft** · 방 3상태 중 평상시/번지는 중, Luna(3번) 옆의 모니터와 책상 → Luna 오른쪽에 모니터의 초록 화면이 붙어 있고 책상이 Luna와 Claude Opus 뒤를 가로질러 두 캐릭터 경계가 흐려진다(3회차 지적이 남아 있음). 모니터와 책상을 캐릭터 머리 높이 아래로 내리거나 Luna의 x를 모니터에서 떼어 놓는다
-2. **craft** · 포즈 타일 seated / working (4명 모두) → working이 seated와 몸통 크기와 다리 폭이 거의 같고 다리 각도와 손 위치만 다르다. working은 몸통을 앞으로 5~8도 기울이고 다리를 seated보다 넓게 벌려 실루엣만으로 구분되게 한다. blocked와 waiting은 구분된다
-3. **horror** · 번지는 중 장면, 보호된 에이전트 영역 경계 → 캐릭터 영역이 오염 안에서 직사각형으로 오려져 경계가 각져 보이고 위쪽 스포트라이트 대비가 약하다. 보호 마스크를 캐릭터 몸에 맞춘 둥근 모양으로 바꾸고, 오염 중심 위쪽 밝기를 올려 대비를 키운다
-4. **depth** · 규칙 소품 타일(scroll, board, clock) → 소품 아래에 접지 그림자는 보이지만 벽 쪽 드롭 그림자가 약해 소품이 벽에서 약간 떠 보인다. 소품 아래·오른쪽에 불투명도 0.25~0.35의 부드러운 벽 그림자를 추가한다
+## To fix (fix only these; do not widen the scope)
+1. **craft** · normal/spreading of the 3 room states, the monitor and desk next to Luna (#3) → the monitor's green screen is stuck to Luna's right side and a desk crosses behind Luna and Claude Opus, blurring the edge between the two characters (the round 3 issue remains). Lower the monitors and desks below the characters' head height, or move Luna's x away from the monitor
+2. **craft** · the seated / working pose tiles (all 4 characters) → working has almost the same torso size and leg width as seated, and only the leg angle and hand position differ. Make working lean its torso forward 5~8 degrees and spread its legs wider than seated, so they can be told apart by silhouette alone. blocked and waiting are distinct
+3. **horror** · the spreading scene, edges of the protected agent areas → the character areas are cut out of the corruption as rectangles with hard-looking edges, and the spotlight contrast at the top is weak. Change the protection mask to a rounded shape that fits the character's body, and raise the brightness above the corruption center to increase contrast
+4. **depth** · the rule prop tiles (scroll, board, clock) → a contact shadow shows under the props, but the drop shadow on the wall is weak, so the props look slightly detached from the wall. Add a soft wall shadow with opacity 0.25~0.35 below and to the right of the props
 
-## 참고
-- 잘한 점(유지): clock 소품에 갈고리 모양 손잡이가 붙어 hook의 의미가 읽히고, 두루마리·카드 판·시계가 단계별로 바랜다 / 캐릭터마다 모자·목도리·장식·소지품이 달라 즉시 구분되고, blocked(웅크림+작은 유령)와 waiting(올린 팔)이 실루엣으로 읽힌다 / 마지막 단계에서 Bayer 디더, 뼈색 팔레트, 액센트 빨강이 평상시와 큰 낙차를 만들고 배지 글자가 일부 치환된다
-- 평가자 메모: 갤러리 전체 페이지 스크린샷으로 확인했다. 방 3상태의 개별 확대 캡처는 하지 않았고, 방 안 겹침과 보호 영역 경계는 전체 페이지에서 본 수준으로 판단했다.
-- 기준표: docs/design/RUBRIC.md · 증거: docs/design/gallery-eval-4.png
+## Notes
+- Done well (keep): the clock prop has a hook-shaped handle, so "hook" reads, and the scroll, card board and clock fade by stage / each character has a different hat, scarf, ornament and item, so they are told apart at once, and blocked (hunched + small ghost) and waiting (raised arm) read as silhouettes / at the final stage, the Bayer dither, the bone palette and the accent red make a big drop from normal, and some badge letters are replaced
+- Evaluator note: checked with a full-page screenshot of the gallery. No separate zoomed captures of the 3 room states were made; the in-room overlap and protected-area edges were judged at full-page level.
+- Rubric: docs/design/RUBRIC.md · Evidence: docs/design/gallery-eval-4.png

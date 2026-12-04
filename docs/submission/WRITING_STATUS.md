@@ -34,6 +34,7 @@
 | 테스트 419를 "PIPELINE_REPORT에서" | 리포트는 391. 419는 12/3 20:25 `npx vitest run` | 직접 실행 |
 | 훅 975 | 리포트(05:48 UTC) 값. 12/3 저녁 `hooks.jsonl` 1,423 (write 1,157 · Stop 255 · self-scan 11) | `.still-kiroween/hooks.jsonl` |
 | 표본 "not a perfect random draw" | 1,292개 코퍼스에서 150개 무작위 추출, clone된 146개 스캔. 한계는 "코드 검색이 모든 저장소를 색인하지 않는다" | `docs/field-study/README.md` |
+| "옛 블록에 나중에 넣은 금지는 무시된다" (Devpost·Kiro 글·블로그 영·한) | 업그레이드가 다시 돌 때 `permissions`로 옮겨진다. 생성된 규칙을 손으로 고친 뒤에만 자동으로 옮기지 않는다(out of sync) | kiro.dev/docs/cli/v3/upgrade-agent "Refreshing upgraded agents", 12/4 kiro-cli 3.8.1 실측 |
 
 ## 채워야 할 자리
 - `[[2,000]]` 디자인 크레딧 (Devpost, Kiro 글, 블로그 2편): `kiro.dev/account/usage`에서 날짜별로 확인

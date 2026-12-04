@@ -1,0 +1,50 @@
+# Kiro 활용 기록 — main 브랜치
+
+## 2024-11-27
+- **기능**: spec-driven development (ghost-scanner task 1)
+- **내용**: paths, dates, snapshot 정규화 모듈과 테스트 픽스처 작성 (44개 테스트)
+- **결과**: 스냅샷 정규화 로직 완성, buildSnapshot 도우미로 확장·스크립트·테스트가 같은 형식 공유
+- 2026-12-02 | spec-driven development: haunted-panel task 8 connected the production scanner and clay scene to the panel, generated the demo snapshot, and added 1 integration test covering all 5 ghost types.
+- 2026-12-02 | spec-driven development: haunted-panel task 9 regenerated the dogfooding snapshot and added a 196-event recorded pipeline replay for the web demo.
+- 2026-12-02 | spec-driven development: haunted-panel task 10 added 1 Playwright scenario covering demo load, rot progression, exorcism, and 4 captured screenshots.
+- 2026-12-02 | spec-driven development: kiro-extension task 9 wired the extension engine to the production scanner, updated the boundary expectation, and added 1 haunted-demo integration test asserting 5 diagnostics.
+- 2026-12-02 | verification loop: clay-skin preflight reran the scene performance check 3 times and the 284-test full suite once, confirming the 4 ms gate passes without cross-spec changes.
+- 2026-12-02 | spec-driven development: ghost-scanner task 10 added 1 performance test proving a 5,000-file snapshot scans within the 200 ms limit.
+- 2026-12-02 | spec-driven development: clay-skin task 9.3 resolved 5 final design findings with distinct pose silhouettes, rounded protection masks, separated room layers, a broken hook prop, and stronger wall AO; 286 tests pass.
+- 2026-12-02 | spec-driven development: clay-skin task 9.4 separated the desk from Luna, sharpened working silhouettes, rounded 4 protection masks, strengthened the horror spotlight, and added wall shadows to 3 props; 287 tests pass.
+- 2026-12-02 | 디자인 평가 피드백 반영(바이브 코딩, 사람 지시) | design-eval-5 craft 3점 지적 4개를 코드 스킨에서 수정하고 방 3상태를 2배 확대 캡처로 확인 | verify 291개 통과, 변경 파일 6개
+  - surprise: 시간 측정 테스트 3개가 기계 부하(load average 12)에서만 실패했다. 코드 문제가 아니라 부하가 내려간 뒤 재실행해 통과
+- 2026-12-02 | 이미지 생성·에셋 검증(바이브 코딩, Higgsfield + 사용자 제공 OpenAI image_gen 결과) | 비인간형 클레이 마스코트 3종×5포즈와 방·소품·유령 25개를 크기·RGBA·투명도 검사 후 raw 에셋으로 채택 | 25/25 파일 검증, verify 291개 통과
+  - surprise: Higgsfield로 seated 후보 3개를 먼저 생성했지만, 사용자가 제공한 all-assets 세트가 15개 포즈 전체에서 재질과 캐릭터 일관성이 더 높아 해당 세트로 교체
+- 2026-12-02 | 이미지 스킨 연결(바이브 코딩, 사람 지시) | Skin 인터페이스 뒤에 clay-image 스킨을 끼우고 코드 스킨을 폴백으로 유지, 방 3상태를 실제 브라우저로 캡처해 보호 영역·소품 겹침을 찾아 수정 | 테스트 291→304개, 에셋 25개 번들(총 1.6MB)
+  - surprise: 이미지 배경에서는 보호 영역의 직사각형 경계가 훨씬 눈에 띄었다. field 계약은 그대로 두고 렌더 단계에서만 모서리를 둥글게 해결
+- 2026-12-02 | 공포 캐릭터 레이어(바이브 코딩, 사람 방향 전환) | 보호 구멍을 제거하고 15개 정상 포즈와 알파가 같은 공포 포즈를 만들어 4×4 오염 셀로 clip, 배경·책상·소품·유령 포함 에셋 40개 모두 번들 | 테스트 310개 통과, 공포 레이어 15/15 알파 바이트 일치, 런타임 에셋 2.0MB
+  - surprise: 생성형 모델로 공포 포즈를 다시 그리면 픽셀 정렬이 깨지므로 Pillow의 결정적 Bayer 변환이 레이어 합성에 더 적합했다
+- 2026-12-02 | 배치·애니메이션·상호작용(웹 검색 + 인터뷰로 방향 확정, 바이브 코딩) | vscode-pets·idle-web-animation·game-feel 스킬을 조사해 실제 에셋 목업 3안을 만든 뒤 사용자 선택(A, 두 줄, 추천 전부)으로 구현 | 테스트 312→333개, 겹침 0(줄마다 등간격·앞뒷줄 상자 비겹침 테스트), 30fps 상한
+  - surprise: 퇴마된 유령이 패널 상태에서 즉시 빠져 장면이 소품 위치를 잃었다. 직전 상태의 레이아웃으로 반짝이 원점을 기억해 해결
+- 2026-12-03 | 호러 화면 P0-1(바이브 코딩, 사람 지시) | 240×150 4톤 디더를 12fps 캐시·2렌더 deferred readback으로 구현하고 URL haunt 촬영 모드와 2배 CSS 캔버스를 검증 | 디더 평균 0.53ms, 전체 프레임 최대 9.20ms, 스크린샷 4장, 테스트 352개 통과
+  - surprise: Kiro CLI가 Playwright 이미지 결과 뒤 `write ERANGE`로 응답을 누락했지만 도구 부작용은 유지되어 작은 배치 호출로 검증을 완료
+- 2026-12-03 | Kiro CLI 세션 사용량 스냅샷 | 완료된 `usage_summary` 19개에서 824.09 credits(성공 293.24·실패 530.84), 모델 요청 760회, 도구 사용 754회, 실행 17.10시간 확인 | 원시 input/output token 필드는 없어 추정하지 않음
+- 2026-12-03 | kiro-cli 무인 실행 + 에이전트 permissions로 병렬 작업 6건(T4, W1, W2, scene-fix, panel-fix, panel-design) | 쓰기 폴더가 묶인 scene-dev/panel-dev를 별도 worktree에서 동시에 돌려 병합 충돌 0, 보호 경로 diff 0 | 테스트 352 → 382
+  - surprise: Kiro CLI가 데모 저장소 tester.json을 첫 로드 때 V3로 자동 변환하면서 `git push*`만 deny하고 shell 전체를 allow로 만들었다. toolsSettings에만 있던 금지 명령이 조용히 사라지는 바로 그 상황을 Kiro가 직접 재현했다.
+  - surprise: 백그라운드로 띄운 kiro-cli 두 개가 부모 도구 호출이 끊기자 함께 종료돼 20분간 아무 로그 없이 멈춰 있었다. 이어서 `--resume`으로 같은 세션을 살리자 남은 작업만 마무리했다.
+  - surprise: 14:15 kiro-cli가 `Internal error (code -32603): write ERANGE`로 두 에이전트를 동시에 멈췄다(큰 출력 추정). "큰 출력은 파일로 돌려 tail로 읽어라"를 붙여 --resume하자 재발 없음.
+- 2026-12-03 | Kiro IDE에 VSIX 설치 후 실측 | 테스트 156개가 통과하던 확장이 IDE에서 활성화 실패(`type: module` + CJS 번들). Kiro IDE exthost.log로 원인 확인 후 `.cjs`로 수정 | 설치 1회로 발견
+  - surprise: 단위 테스트로는 잡히지 않은 두 가지가 실제 IDE에서만 드러났다. 확장 활성화 실패, 그리고 확장 호스트의 퇴마 연결이 임시 값(`null`/`false`)으로 남아 Quick Fix가 아예 안 뜨던 것.
+- 2026-12-03 | 8인 엘프 캐스트·Cute 데모 기본값(바이브 코딩, 사람 지시) | Holly→Fir→Clove→Frost→Plum→Pip→Bell→Snow 순서로 8명×5포즈 40개를 공유 웹/VSIX 장면에 연결하고, 심사용 웹 데모는 5개 근거를 유지한 채 0% Cute에서 시작하도록 변경 | 단위 테스트 403개·Playwright 6개 통과, 데스크톱/좁은 화면 Cute·100% haunted 4상태 캡처
+  - surprise: 승인 폴더에는 manifest와 달리 seated 8개가 없고 나머지 포즈 32개만 있었다. 기존에 옮겨진 seated 6개는 유지하고 Bell·Snow seated 2개는 승인 preview에서 투명 256×384로 복원해 16px 기준선과 눈 좌표를 다시 검증했다.
+- 2026-12-03 | 8인 엘프 seated 에셋 재검수(바이브 코딩, 사람 검수) | 승인 preview 첫 열에서 Holly·Fir·Clove·Frost·Plum·Pip의 실제 seated 포즈를 투명 256×384로 복원하고 눈 좌표와 SHA-256 회귀 테스트를 수정 | 8명×5포즈 40개 해시 고유, 단위 테스트 404개·Playwright 6개 통과
+  - surprise: 첫 통합의 seated 6개가 waiting 파일과 바이트 단위로 같았다. 승인 contact sheet와 Cute 데스크톱·좁은 화면을 함께 확인해 수정했다.
+- 2026-12-03 | 8인 엘프 리뷰 후속 수정(바이브 코딩, 코드 리뷰) | 심사용 스냅샷의 수정일을 scannedAt과 맞춰 날짜 우회를 제거하고 8명×5포즈 40개를 파일명별 SHA-256으로 고정 | 집중 테스트 25개·verify·Playwright 6개 통과, Cute 0%·유령 5개·최종 100% 확인
+- 2026-12-03 | 장면 비율·접지·유기적 배치 개선(바이브 코딩, 사람 지시 + Kiro 코드 리뷰) | 650×330 호스트를 528×330으로 contain-fit하고 40개 PNG 알파 지지선을 측정해 공통 기하 경로와 시드 배치를 적용 | 단위 테스트 412개·Playwright 7개·뷰포트 4종 증거 통과
+  - surprise: V3 리뷰어 세션에 fs_read·shell이 노출되지 않아 두 리뷰어가 추측을 거부했다. 범위 제한 patch를 프롬프트에 직접 넣어 코드 리뷰와 TypeScript 리뷰를 완료했다.
+- 2026-12-03 | 웹 데모 마무리: 선택 근거 줄 고정·레터박스 제거·안광 트리거(바이브 코딩, 사람 지시) | 선택 근거를 한 줄 고정 슬롯으로 바꾸고 웹 스테이지 프레임을 맞춘 캔버스 크기로 줄였으며, 빙의된 에이전트의 눈이 CELL_FULL 칸에 들어갈 때만 안광을 켬 | 단위 테스트 419개·Playwright 10개 통과, 3개 뷰포트에서 선택 전후 캔버스 박스 동일
+  - surprise: 디더 경계 칸은 phase마다 바뀌어 눈 칸 판정에 쓰면 안광이 깜빡인다. phase와 무관한 CELL_FULL만 세도록 정했다.
+- 2026-12-03 | 확장 레이아웃·퇴마 수정(바이브 코딩, 사람 지시) | 패널 퇴마가 열린 문서 버퍼만 고치고 저장하지 않아 디스크 기준 재스캔에서 유령이 남던 문제를 "열기→편집→저장"으로 고침. 규칙·diff는 장면 탭이 아닌 왼쪽 그룹에 열고, 오른쪽 아래 그룹에 Kiro 채팅(`kiroAgent.sessions.moveToEditor`)을 옮기며 실패하면 터미널로 대체. legacy-agent 퇴마 결과를 2칸 들여쓰기 JSON으로 저장 | self-scan 샘플에서 legacy-agent 8개 퇴마 후 유령 9→1, 단위 테스트 419개 통과
+  - surprise: Kiro 채팅은 `kiro.views.agentChat` 커스텀 에디터라 에디터 그룹에 놓을 수 있지만, 열리는 그룹을 고르는 인자가 없어 활성 그룹을 먼저 3번으로 옮겨야 했다.
+- 2026-12-03 | 웹 데모 마무리 2: 퇴마 알림 고정 슬롯·배지 이름·아이콘 부착·소품 재배치(바이브 코딩, 사람 지시) | 퇴마 알림을 힌트와 같은 고정 슬롯에 넣어 100dvh 장면이 줄지 않게 하고, Cute 단계 배지 글리치 제거, 배지를 "API Dev · Terra"로, 상태 아이콘을 배지 오른쪽 3px에 붙이고, 벽 소품을 창문·트리 밖 6자리로 옮김. 근거 줄·컨트롤을 맞춘 장면 폭에 정렬 | 단위 테스트 431개·Playwright 21개 통과, 1440x900·1024x768·1024x640·390x844에서 선택·퇴마 전후 캔버스 박스 동일
+  - surprise: 1024x640처럼 페이지가 스크롤되는 폭에서는 Dismiss 클릭이 버튼을 스크롤해 보여 주면서 캔버스 뷰포트 좌표가 31px 바뀌었다. 레이아웃 이동이 아니라서 e2e는 페이지 좌표(scroll 더함)로 비교하게 했다.
+- 2026-12-03 | 서브에이전트(사실 검증·편집 검토, 깨끗한 컨텍스트) + 바이브 코딩 | 제출 글 4편(Devpost, Kiro 활용 글, 블로그 영·한)을 원본 기록·코드와 대조해 다시 쓰고, Kiro 활용 글을 규칙의 질문 순서로 재배치 | 사실 오류 17건 수정(`docs/submission/WRITING_STATUS.md` 대조표)
+  - surprise: 사실 검증 서브에이전트가 글에 쓴 "전구가 하나씩 꺼지고 램프 하나만 남는" 연출이 코드와 git 기록 어디에도 없다는 것을 찾았다. 계획 문서에만 있던 장면이었다.
+- 2026-12-04 | 바이브 코딩 + Playwright MCP·gh CLI | README 최종본(영상 배지, 데모 GIF, 현재 화면 3장, 숫자 갱신), v0.1.0 릴리스(.vsix), 제출 자동화(`docs/submission/remote/`: 붙여넣기 파일 생성 build.mjs, 링크·문구·숫자 검사 check.mjs, 원격 실행서 RUNBOOK.md) | check 19개 통과, 테스트 433개
+  - surprise: 커밋되지 않은 12/3 코드(녹화 모드, 퇴마 저장, dead-path 수정)가 영상과 .vsix에는 들어가 있었다. 저장소와 릴리스를 맞추려고 verify 통과 후 함께 커밋했다.

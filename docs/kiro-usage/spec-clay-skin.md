@@ -1,11 +1,11 @@
-# Kiro 활용 기록 — spec/clay-skin 브랜치
+# Kiro usage log — spec/clay-skin branch
 
-- 2026-12-02 | spec/steering/agent | spec 기반으로 공포 팔레트, 결정적 클레이 기본 도형 7개, 기록형 Canvas 테스트 하네스를 구현 | 신규 테스트 7개, 전체 56개 통과
-- 2026-12-02 | spec/steering/agent | 시차·눈·전구·모니터를 결정적으로 그리는 클레이 방 배경과 책상을 구현 | 신규 테스트 7개, 전체 63개 통과
-- 2026-12-02 | spec/steering/agent | 포즈 5종·모자 4종·모델 장식 4계열의 결정적 클레이 캐릭터를 60×80 경계 안에 구현 | 신규 테스트 9개, 전체 72개 통과
-- 2026-12-02 | spec/steering/agent | 규칙 소품 3종에 단계별 바램, 접지·겹침 그림자, 결정적 퇴마 복원 연출을 구현 | 신규 테스트 11개, 전체 83개 통과
-- 2026-12-02 | spec/steering/agent | 결정적 글리치 배지, 움직임 축소를 따르는 작은 유령, 빨간 눈 실루엣을 클레이 도형으로 구현 | 신규 테스트 11개, 전체 94개 통과
-- 2026-12-02 | spec/steering/agent | 결정적 클레이 에셋을 Skin 계약으로 조립하고 전체 프레임의 6ms 성능 한도를 검증 | 신규 테스트 4개, 전체 98개 통과
-- 2026-12-02 | spec/steering/agent | 결정적 Canvas 갤러리에 캐릭터 20종, 소품 9종, 공포 3단계 방과 4배 입체감 확대를 구성 | 신규 테스트 3개, 전체 101개 통과
-- 2026-12-02 | spec/steering/design-eval | 1회차 평가의 5개 지적만 반영해 포즈·모자·역할 소지품·hook 시계·소품 그림자·470px 방 가독성을 개선 | 신규 테스트 5개, 전체 106개 통과
-- 2026-12-02 | spec/steering/design-eval | 2회차 평가의 5개 지적만 반영해 방 캐릭터를 1.6배로 확대하고 포즈·역할 소지품·hook 시계·접촉 그림자를 강화 | 전체 106개 통과
+- 2026-12-02 | spec/steering/agent | from the spec, implemented the horror palette, 7 deterministic basic clay shapes and a recording Canvas test harness | 7 new tests, 56 in total passed
+- 2026-12-02 | spec/steering/agent | implemented the clay room background and desks, drawing parallax, snow, lights and monitors deterministically | 7 new tests, 63 in total passed
+- 2026-12-02 | spec/steering/agent | implemented deterministic clay characters with 5 poses, 4 hats and model decorations for 4 families, within a 60×80 boundary | 9 new tests, 72 in total passed
+- 2026-12-02 | spec/steering/agent | implemented per-stage fading, contact and overlap shadows, and a deterministic exorcism restore effect for the 3 rule props | 11 new tests, 83 in total passed
+- 2026-12-02 | spec/steering/agent | implemented a deterministic glitch badge, a small ghost that respects reduced motion, and a red-eyed silhouette with clay shapes | 11 new tests, 94 in total passed
+- 2026-12-02 | spec/steering/agent | assembled the deterministic clay assets through the Skin contract and verified the 6ms performance limit for a full frame | 4 new tests, 98 in total passed
+- 2026-12-02 | spec/steering/agent | built a deterministic Canvas gallery with 20 character tiles, 9 prop tiles, the room in 3 horror stages and a 4x depth close-up | 3 new tests, 101 in total passed
+- 2026-12-02 | spec/steering/design-eval | applied only the 5 issues from evaluation round 1: improved poses, hats, role items, the hook clock, prop shadows and room readability at 470px | 5 new tests, 106 in total passed
+- 2026-12-02 | spec/steering/design-eval | applied only the 5 issues from evaluation round 2: scaled the room characters up 1.6x and strengthened poses, role items, the hook clock and contact shadows | 106 in total passed
