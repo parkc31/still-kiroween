@@ -10,6 +10,7 @@
 [![Demo video](https://img.shields.io/badge/▶_Demo_video-2_min-c4302b?style=for-the-badge)](https://youtu.be/4WKPetjhF8s)
 [![Install](https://img.shields.io/badge/Kiro_IDE-install_.vsix-6f42c1?style=for-the-badge)](#install-the-extension)
 [![Pipeline report](https://img.shields.io/badge/How_it_was_built-pipeline_report-d4a017?style=for-the-badge)](docs/PIPELINE_REPORT.md)
+[![Blog](https://img.shields.io/badge/Build_story-blog-0a0a0a?style=for-the-badge)](https://dev.to/chan_park/still-kiroween-my-hackathon-ran-into-finals-week-so-kiro-agents-worked-while-i-studied-3eb5)
 
 ![License MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Kiroween 2026](https://img.shields.io/badge/Kiroween_2026-Costume_Contest-orange)
@@ -123,6 +124,8 @@ The subject is rules that steer agents, so the project was built that way. Five 
 Generated from run logs by `npm run report`. Read it in [`docs/PIPELINE_REPORT.md`](docs/PIPELINE_REPORT.md). The specs, steering, hooks and agents are in [`.kiro/`](.kiro). How each Kiro feature was used: [`docs/submission/KIRO_WRITEUP.md`](docs/submission/KIRO_WRITEUP.md).
 
 It was built during finals week. The agents worked while I studied, and I made the calls they stopped for. The demo video was also made in Kiro: a Kiro IDE session wrote the recording scripts, drove the IDE, added the captions and cut the video.
+
+The full story, from the rules I wrote to where the design got stuck, is in the blog post: [English (dev.to)](https://dev.to/chan_park/still-kiroween-my-hackathon-ran-into-finals-week-so-kiro-agents-worked-while-i-studied-3eb5) · [한국어 (velog)](https://velog.io/@parkc31/Still-Kiroween-%EC%8B%9C%ED%97%98%EA%B8%B0%EA%B0%84%EA%B3%BC-%EA%B2%B9%EC%B9%9C-%ED%95%B4%EC%BB%A4%ED%86%A4%EC%9D%98-%EC%95%85%EB%AA%BD-%EA%B7%B8%EB%A6%AC%EA%B3%A0-%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94-%EB%8F%99%EC%95%88-%EC%9D%BC%ED%95%9C-Kiro-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EB%93%A4).
 
 ## How it works
 
